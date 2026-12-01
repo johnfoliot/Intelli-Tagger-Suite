@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Dev Tool: move screen-header prose into help.mfi (v2, one-off)
+# Intelli-Tagger Studio Dev Tool: move screen-header prose into help.mfi (v2, one-off)
 # Physical Location: \dev\move_header_prose.py
 # ======================================================================
 """

@@ -1,6 +1,6 @@
 # --- START OF FILE biography.py ---
 # ======================================================================
-# MetaForge Tool: Biography Builder Logic
+# Intelli-Tagger Studio Tool: Biography Builder Logic
 # File Location: \tools\biography\biography.py
 # v2 (2026-11-15, John's answers):
 #  - Bios are written with Gemini + Google Search grounding (like Personnel's

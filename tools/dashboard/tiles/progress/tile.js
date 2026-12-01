@@ -2,7 +2,7 @@
 // Dashboard tile: How much is tagged? (v2, 2026-11-16)
 // Registers { render, detail, scanProgress } with the Dashboard; `kit` is
 // the Dashboard's helper set (see dashboard.js).
-window.metaforge.dashboardTiles.progress = {
+window.intellitagger.dashboardTiles.progress = {
     render(t, d, kit) {
         const { h, fmt } = kit;
         const cats = d.categories;

@@ -1,6 +1,6 @@
 # --- START OF FILE janitor_engine.py ---
 # ======================================================================
-# MetaForge Spoke: Janitor Engine
+# Intelli-Tagger Studio Spoke: Janitor Engine
 # Role: Final folder sanitation, asset siloing, and legacy deletion.
 # Build 7.3.0: Source-Class Preservation (janitor never deletes sources).
 # Physical Location: \tools\unpack_convert\engines\janitor_engine.py
@@ -14,7 +14,7 @@ from common.mf_events import event, signal   # v2: events, not HTML (see common/
 # --- [ CONFIGURATION ] ---
 ART_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.pdf', '.tiff', '.bmp'}
 ART_FOLDER_NAMES = {'scans', 'covers', 'artwork', 'graphics', 'images'}
-SYSTEM_FILES = {"MetaForge.log", "manifest.json"}
+SYSTEM_FILES = {"Intelli-Tagger.log", "MetaForge.log", "manifest.json"}   # MetaForge.log: the log's name before the December 2026 rename
 
 # Source-class files: anything that IS (or contains) original audio.
 # Build 7.3.0 rule: the janitor never deletes these. Only the engine that
@@ -104,7 +104,7 @@ def execute_cleanup(root, report_data):
                     pass
                 continue
 
-            # B. Never touch finished output or MetaForge's own files
+            # B. Never touch finished output or Intelli-Tagger Studio's own files
             if ext == '.mp3' or f in SYSTEM_FILES:
                 continue
 
@@ -171,7 +171,7 @@ def execute_cleanup(root, report_data):
     if preserved_failed > 0:
         one = preserved_failed == 1
         yield event("warning", f"{preserved_failed} source file{'' if one else 's'} {'was' if one else 'were'} kept "
-                               f"because processing failed. The summary in MetaForge.log lists {'it' if one else 'them'}")
+                               f"because processing failed. The summary in Intelli-Tagger.log lists {'it' if one else 'them'}")
 
     if unprocessed_sources:
         n_unproc = len(unprocessed_sources)

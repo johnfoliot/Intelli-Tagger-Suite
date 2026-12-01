@@ -345,7 +345,7 @@ def open_mb_relationship_seed_window():
     # page, then a one-shot script injection once it loads, so the
     # window is created with url= (real navigation), not html=. No
     # js_api -- there's nothing for the page to call back into
-    # MetaForge for, and the crash investigation earlier the same day
+    # Intelli-Tagger Studio for, and the crash investigation earlier the same day
     # found js_api unsafe against live third-party pages; musicbrainz.org
     # itself has never shown that issue in this tool's existing
     # open_mb_seeded_window usage, but there's no need to risk it here
@@ -386,7 +386,7 @@ def mb_report(token):
 def open_verify_window():
     # Personnel Scout's "click to verify" flow (John, 2026-07-11) -- see
     # project_mb_contribution_tool memory for why this exists: Gemini's
-    # grounding terms don't let MetaForge cite or retain what Google's
+    # grounding terms don't let Intelli-Tagger Studio cite or retain what Google's
     # search surfaced, so a human has to look at the actual source
     # themselves and record their OWN judgment. urls is capped at 3 by
     # ai_engine.py's _credit_candidate_uris.
@@ -818,8 +818,8 @@ class VerifyWindowAPI:
     def _finish(self, result):
         try:
             self.main_window.evaluate_js(
-                "if (window.metaforge && window.metaforge.personnel) "
-                f"window.metaforge.personnel.onVerifyModalResult({json.dumps(result)});"
+                "if (window.intellitagger && window.intellitagger.personnel) "
+                f"window.intellitagger.personnel.onVerifyModalResult({json.dumps(result)});"
             )
         except Exception as ex:
             print(f"⚠️ Verify modal result callback failed: {ex}")
@@ -829,7 +829,7 @@ class VerifyWindowAPI:
             pass
 
 
-class MetaForgeAPI:
+class IntelliTaggerAPI:
     def open_external_url(self, url):
         # Fixes a real bug (John, 2026-07-13): plain <a target="_blank">
         # links don't reliably open anything from inside a pywebview
@@ -880,16 +880,16 @@ class MetaForgeAPI:
         # and shows alert() for its own status; nothing needs to call
         # back into Python. events.loaded triggers the one-shot injection
         # once the real page has actually finished loading.
-        # background_color='#ffffff', not MetaForge's usual '#141414' --
+        # background_color='#ffffff', not Intelli-Tagger Studio's usual '#141414' --
         # confirmed live 2026-07-17 (verify window, same pattern) that a
         # dark window background_color shows through as an ugly dark
         # striped artifact on any region of a loaded third-party page
         # that doesn't explicitly set its own background (falling back to
         # the browser-default white the page's own author assumed, not
         # this window's dark base). '#141414' is correct for windows
-        # loading MetaForge's OWN html (matches the app's real background,
+        # loading Intelli-Tagger Studio's OWN html (matches the app's real background,
         # see open_verify_window/the main window below) -- wrong for a
-        # window loading a real external page MetaForge doesn't control
+        # window loading a real external page Intelli-Tagger Studio doesn't control
         # the CSS of, where matching ordinary browser convention (white)
         # is the safer default.
         seed_window = webview.create_window(title, url=url, width=1280, height=900, background_color='#ffffff')
@@ -914,7 +914,7 @@ class MetaForgeAPI:
         # against the same URL. js_api works by injecting pywebview's
         # bridge script into every frame of the loaded page -- fine for
         # MB Submit's own locally-built HTML, unsafe for a live
-        # third-party page whose frames MetaForge doesn't control. The
+        # third-party page whose frames Intelli-Tagger Studio doesn't control. The
         # overlay now talks to this app over plain fetch() to the
         # /verify_action/* routes instead (CORS-enabled there, see
         # _verify_action_cors) -- same docked-bar-in-one-window UX, safer
@@ -927,7 +927,7 @@ class MetaForgeAPI:
             window, urls, MANUAL_VERIFICATION_TIERS,
             on_close=lambda: setattr(self, '_active_verify_api', None),
         )
-        # background_color='#ffffff', not MetaForge's usual '#141414' --
+        # background_color='#ffffff', not Intelli-Tagger Studio's usual '#141414' --
         # confirmed live 2026-07-17: a dark window background_color shows
         # through as an ugly dark striped artifact on any region of a
         # loaded third-party page that doesn't explicitly set its own
@@ -936,7 +936,7 @@ class MetaForgeAPI:
         # the identical fix + fuller explanation on
         # open_mb_relationship_seed_window's window a few lines up --
         # same root cause, same fix, both windows load real external
-        # pages MetaForge doesn't control the CSS of.
+        # pages Intelli-Tagger Studio doesn't control the CSS of.
         verify_window = webview.create_window(
             title, url=urls[0], width=1280, height=800,
             background_color='#ffffff',
@@ -959,7 +959,7 @@ if __name__ == '__main__':
     
     # (v2: no startup update check; see SECTION 3.)
 
-    api_bridge = MetaForgeAPI()
+    api_bridge = IntelliTaggerAPI()
     threading.Thread(target=run_flask, daemon=True).start()
     
     window = webview.create_window('Intelli-Tagger Studio', 'http://127.0.0.1:5000', js_api=api_bridge, width=1280, height=800, maximized=True, background_color='#141414')

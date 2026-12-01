@@ -1,15 +1,15 @@
-// --- START OF FILE [D:\MetaForge Suite\ui\js\metaforge_core.js] ---
+// --- START OF FILE [D:\MetaForge Suite\ui\js\intellitagger_core.js] ---
 /**
- * MetaForge Master Logic (V.Core)
+ * Intelli-Tagger Studio Master Logic (V.Core)
  * Orchestration Engine. Build 4.9.3: Modern Event Delegation & Sanitization.
  * Accessibility: WCAG 2.2 AA | COGA 4.3.1
  */
 
 // --- GLOBAL UTILITIES ---
 
-window.metaforge = window.metaforge || {};
+window.intellitagger = window.intellitagger || {};
 
-window.checkMetaForgeBridge = function() {
+window.checkIntelliTaggerBridge = function() {
     if (!window.pywebview || !window.pywebview.api) return false;
     return true;
 };
@@ -18,11 +18,11 @@ window.checkMetaForgeBridge = function() {
 // links don't reliably open a real browser tab from inside a pywebview
 // window -- there's no OS-level "new tab" concept for pywebview to hand
 // off to. Routes through the main window's own js_api bridge instead
-// (see ui/app.py's MetaForgeAPI.open_external_url, which calls Python's
+// (see ui/app.py's IntelliTaggerAPI.open_external_url, which calls Python's
 // webbrowser.open()). Falls back to a plain window.open() only if the
 // bridge genuinely isn't available yet, so a link never becomes
 // completely inert while the page is still loading.
-window.metaforge.openExternalLink = function(url) {
+window.intellitagger.openExternalLink = function(url) {
     if (window.pywebview && window.pywebview.api && window.pywebview.api.open_external_url) {
         window.pywebview.api.open_external_url(url);
     } else {
@@ -50,7 +50,7 @@ window.applyTheme = function(themeId) {
     if (logo) logo.src = `/theme_logo/${encodeURIComponent(themeId)}?v=${stamp}`;
 };
 
-window.initializeMetaForgeBranding = async function() {
+window.initializeIntelliTaggerBranding = async function() {
     try {
         const response = await fetch('/run_tool_logic/settings/get_prefs');
         if (response.ok) {
@@ -100,7 +100,7 @@ window.addEventListener('beforeunload', (e) => { if (window.MFLeaveGuard.active)
 
 window.mfSwitchMode = async function(mode) {
     const guard = window.MFLeaveGuard;
-    if (guard.active && mode !== window.metaforge_current_tool) {
+    if (guard.active && mode !== window.intellitagger_current_tool) {
         if (guard.asking) return;
         guard.asking = true;
         let ok = false;
@@ -204,7 +204,7 @@ window.mfSetToolbarLabels = async function(on) {
         const result = await res.json();
         return result.status === 'success';
     } catch (e) {
-        console.warn('MetaForge: toolbar_labels not saved', e);
+        console.warn('Intelli-Tagger Studio: toolbar_labels not saved', e);
         return false;
     }
 };
@@ -231,10 +231,10 @@ document.addEventListener('keydown', function(e) {
  * Allows autonomous tools to trigger a global mode switch with context passing.
  */
 window.mfAdvanceWorkflow = function(targetToolId, contextPath = null) {
-    console.log(`%c METAFORGE: Advancing workflow to ${targetToolId}... `, 'background: #cc9900; color: #000; font-weight: bold;');
+    console.log(`%c INTELLI-TAGGER STUDIO: Advancing workflow to ${targetToolId}... `, 'background: #cc9900; color: #000; font-weight: bold;');
     
     if (contextPath) {
-        console.log(`METAFORGE: Path context cached for next tool: ${contextPath}`);
+        console.log(`INTELLI-TAGGER STUDIO: Path context cached for next tool: ${contextPath}`);
         window.mf_context_path = contextPath;
     }
 
@@ -267,7 +267,7 @@ window.MFHelp = {
         try {
             const response = await fetch(`/tool_asset/${encodeURIComponent(toolId)}/help.mfi?v=${Date.now()}`);
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            // help.mfi is MetaForge's own local documentation file, not user or
+            // help.mfi is Intelli-Tagger Studio's own local documentation file, not user or
             // remote data, so it is inserted as HTML.
             body.innerHTML = await response.text();
             this.prepare(body);
@@ -305,14 +305,14 @@ document.addEventListener('click', function(e) {
     if (e.target.closest('[data-mf-about]')) {
         // Timed, so a request the user cancels (unsaved changes elsewhere)
         // can't redirect a later visit to Settings.
-        window.metaforge.settingsStartTab = { tab: 'about', at: Date.now() };
+        window.intellitagger.settingsStartTab = { tab: 'about', at: Date.now() };
         window.mfSwitchMode('settings');     // asks about unsaved changes first, like the toolbar
         return;
     }
     // An outside link in help text: inside the app window a plain link
     // can't reach a real browser, so hand it to Python (openExternalLink).
     const link = e.target.closest('.mf-help-doc a[href^="http"]');
-    if (link) { e.preventDefault(); window.metaforge.openExternalLink(link.href); }
+    if (link) { e.preventDefault(); window.intellitagger.openExternalLink(link.href); }
 });
 
 // --- SHARED: TOOL ICON IN THE SCREEN HEADER (v2, John 2026-11-15) ---
@@ -343,17 +343,17 @@ window.loadTool = async function(toolId) {
     if (!stage) return;
 
     // Track the currently active tool ID to manage cleanup scoping
-    const previousToolId = window.metaforge_current_tool;
+    const previousToolId = window.intellitagger_current_tool;
     
     // Lifecycle Event: Fire teardown hook if the outgoing tool namespace exposed one
-    if (previousToolId && window.metaforge && window.metaforge[previousToolId]) {
-        const prevNamespace = window.metaforge[previousToolId];
+    if (previousToolId && window.intellitagger && window.intellitagger[previousToolId]) {
+        const prevNamespace = window.intellitagger[previousToolId];
         if (typeof prevNamespace.destroy === 'function') {
-            console.log(`METAFORGE: Tearing down Lifecycle for ${previousToolId}`);
+            console.log(`INTELLI-TAGGER STUDIO: Tearing down Lifecycle for ${previousToolId}`);
             try {
                 prevNamespace.destroy();
             } catch (err) {
-                console.error(`MetaForge Teardown Error inside ${previousToolId}:`, err);
+                console.error(`Intelli-Tagger Studio Teardown Error inside ${previousToolId}:`, err);
             }
         }
     }
@@ -365,7 +365,7 @@ window.loadTool = async function(toolId) {
         window.mfAddHeaderIcon(stage, toolId);
 
         // Update global tracking context to the new module ID
-        window.metaforge_current_tool = toolId;
+        window.intellitagger_current_tool = toolId;
 
         const scriptId = `script-${toolId}`;
         let script = document.getElementById(scriptId);
@@ -377,14 +377,14 @@ window.loadTool = async function(toolId) {
                 if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
                 
                 // --- INTEGRATION: Common Component Initialization ---
-                if (window.metaforge.ui && typeof window.metaforge.ui.initCommonComponents === 'function') {
-                    window.metaforge.ui.initCommonComponents();
+                if (window.intellitagger.ui && typeof window.intellitagger.ui.initCommonComponents === 'function') {
+                    window.intellitagger.ui.initCommonComponents();
                 }
 
                 // Build 4.9.3: Physical Lifecycle Handshake
-                const toolNamespace = window.metaforge ? window.metaforge[toolId] : null;
+                const toolNamespace = window.intellitagger ? window.intellitagger[toolId] : null;
                 if (toolNamespace && typeof toolNamespace.init === 'function') {
-                    console.log(`METAFORGE: Synchronizing Lifecycle for ${toolId}`);
+                    console.log(`INTELLI-TAGGER STUDIO: Synchronizing Lifecycle for ${toolId}`);
                     toolNamespace.init();
                 }
             }, 30); // 30ms paint guard
@@ -402,7 +402,7 @@ window.loadTool = async function(toolId) {
         }
         
     } catch (error) {
-        console.error("MetaForge Load Error:", error);
+        console.error("Intelli-Tagger Studio Load Error:", error);
         stage.innerHTML = `<div style="color:var(--status-error); padding: 20px;">⚠️ Failed to load tool: ${toolId}</div>`;
     }
 };
@@ -512,8 +512,8 @@ window.MFScrollbar = {
     }
 };
 
-window.metaforge.ui = window.metaforge.ui || {};
-window.metaforge.ui.initCommonComponents = function() {
+window.intellitagger.ui = window.intellitagger.ui || {};
+window.intellitagger.ui.initCommonComponents = function() {
     window.MFScrollbar.autoAttachAll();
 };
 
@@ -542,7 +542,7 @@ window.MFAnnounce = function(message, { urgent = false } = {}) {
 //            html  -> legacy 1.x engine output, inserted as before until
 //                     that engine is converted
 //            signal -> not drawn; handed to opts.onSignal(name, data)
-// The same events are written to the album's MetaForge.log server-side.
+// The same events are written to the album's Intelli-Tagger.log server-side.
 window.MFEvents = {
     // Hidden prefixes so the kind isn't conveyed by colour/glyph alone.
     LABEL: { error: 'Error: ', warning: 'Warning: ' },
@@ -697,7 +697,7 @@ window.MFEvents = {
 // --- AUTO-START TRIGGER ---
 
 document.addEventListener('DOMContentLoaded', () => {
-    window.initializeMetaForgeBranding();
+    window.initializeIntelliTaggerBranding();
     setTimeout(() => { window.mfSwitchMode('dashboard'); }, 150);
 });
-// --- END OF FILE [D:\MetaForge Suite\ui\js\metaforge_core.js] ---
+// --- END OF FILE [D:\MetaForge Suite\ui\js\intellitagger_core.js] ---

@@ -6,7 +6,7 @@
  * the app's version; required updates can't be dismissed.
  */
 (function () {
-    const S = window.metaforge.settings;
+    const S = window.intellitagger.settings;
     const $ = (id) => document.getElementById(id);
     let latest = null;
 
@@ -17,7 +17,7 @@
             if (!btn.dataset.wired) {
                 btn.dataset.wired = 'true';
                 btn.addEventListener('click', () => this.run());
-                $('set-upd-open').addEventListener('click', () => { if (latest && latest.url) window.metaforge.openExternalLink(latest.url); });
+                $('set-upd-open').addEventListener('click', () => { if (latest && latest.url) window.intellitagger.openExternalLink(latest.url); });
                 $('set-upd-dismiss').addEventListener('click', () => this.dismiss());
             }
             try {

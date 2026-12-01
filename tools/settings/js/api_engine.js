@@ -10,7 +10,7 @@
  *    be false security (John; a Settings login is on the to-do list).
  */
 (function () {
-    const S = window.metaforge.settings;
+    const S = window.intellitagger.settings;
     const $ = (id) => document.getElementById(id);
     const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
     let loaded = {};
@@ -44,7 +44,7 @@
             ...(f.hint ? [f.hint + ' '] : []), 'Stored as ', el('code', { textContent: f.key }), '.');
         if (f.link) {
             const a = el('a', { href: f.link[1], textContent: f.link[0] });
-            a.addEventListener('click', (e) => { e.preventDefault(); window.metaforge.openExternalLink(a.href); });
+            a.addEventListener('click', (e) => { e.preventDefault(); window.intellitagger.openExternalLink(a.href); });
             hint.append(' ', a, '.');
         }
         if (f.kind === 'consent') {

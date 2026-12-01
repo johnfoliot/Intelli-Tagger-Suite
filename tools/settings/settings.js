@@ -1,6 +1,6 @@
 // --- START OF FILE settings.js ---
 /**
- * MetaForge Tool: Settings (hub)
+ * Intelli-Tagger Studio Tool: Settings (hub)
  * v2 (2026-11-15): loads the panel engines (js/*.js), runs the tabs, and
  * provides the shared helpers they use: say() (visible status + announcer)
  * and confirm() (native modal <dialog>, never window.confirm).
@@ -8,11 +8,11 @@
  * WebView2): this file only keeps aria-selected / hidden in step and loads
  * nothing on tab change, because every panel is loaded once at start.
  */
-window.metaforge = window.metaforge || {};
-window.metaforge.settings = window.metaforge.settings || { booted: false, booting: null };
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.settings = window.intellitagger.settings || { booted: false, booting: null };
 
 (function () {
-    const S = window.metaforge.settings;
+    const S = window.intellitagger.settings;
 
     S.boot = async function () {
         if (S.booted) return true;
@@ -116,7 +116,7 @@ window.metaforge.settings = window.metaforge.settings || { booted: false, bootin
         for (const t of tabs()) panelFor(t).addEventListener('beforematch', () => S.selectTab(t));
     }
 
-    // Called by the app (metaforge_core.js) every time Settings is opened;
+    // Called by the app (intellitagger_core.js) every time Settings is opened;
     // this script itself is only loaded once.
     S.init = async function () {
         await S.boot();
@@ -132,9 +132,9 @@ window.metaforge.settings = window.metaforge.settings || { booted: false, bootin
         S.about && S.about.load();
         // Another screen asked for a particular tab (the footer's "About &
         // licences" link sets this, then opens Settings).
-        const want = window.metaforge.settingsStartTab;
+        const want = window.intellitagger.settingsStartTab;
         if (want) {
-            delete window.metaforge.settingsStartTab;
+            delete window.intellitagger.settingsStartTab;
             const tab = Date.now() - want.at < 10000 && document.getElementById(`set-tab-${want.tab}`);
             if (tab) { S.selectTab(tab); tab.focus(); }
         }

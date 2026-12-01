@@ -19,7 +19,7 @@ const BACKLOG_LISTS = {
     }
 };
 
-window.metaforge.dashboardTiles.backlog = {
+window.intellitagger.dashboardTiles.backlog = {
     render(t, d, kit) {
         const { h, fmt } = kit;
         const asOf = d.lines.find((l) => l.as_of)?.as_of;

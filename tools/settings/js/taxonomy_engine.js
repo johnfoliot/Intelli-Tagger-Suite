@@ -14,7 +14,7 @@
  * the saved names in the database) still line up.
  */
 (function () {
-    const S = window.metaforge.settings;
+    const S = window.intellitagger.settings;
     const SEP = '\u001f';
     let genres = [];
     let selectedId = null;

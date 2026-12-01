@@ -1,6 +1,6 @@
 # --- START OF FILE youtube_mp3.py ---
 # ======================================================================
-# MetaForge Tool Logic: YouTube to MP3
+# Intelli-Tagger Studio Tool Logic: YouTube to MP3
 # v2 (2026-11-16): built (the 1.x tool was an empty shell). John's
 # decisions the same day: V0 MP3s saved straight into an album folder the
 # user makes and names (never a folder made by the tool), ready for Unpack

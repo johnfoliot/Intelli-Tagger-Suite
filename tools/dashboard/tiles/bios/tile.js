@@ -2,7 +2,7 @@
 // Dashboard tile: Who needs a bio? (v2, 2026-11-16)
 // "Build bio" hands the artist to Bio Builder (window.mf_context_artist_id,
 // read by biography.js ingestContext), as Database Tools does.
-window.metaforge.dashboardTiles.bios = {
+window.intellitagger.dashboardTiles.bios = {
     render(t, d, kit) {
         const { h, fmt } = kit;
         t.body.append(

@@ -1,16 +1,16 @@
-# MetaForge Engine: Intelli-Tagger Context (Phase 1)
-# Role: Manages the Audit Pair (manifest.json & MetaForge.log)
+# Intelli-Tagger Studio Engine: Intelli-Tagger Context (Phase 1)
+# Role: Manages the Audit Pair (manifest.json & Intelli-Tagger.log)
 # Build 1.1.1: hardened file IO + safe audit hook
 
 import json
 from pathlib import Path
-from common.mf_events import event, signal   # v2: events, not HTML (see common/mf_events.py)
+from common.mf_events import event, signal, album_log_path   # v2: events, not HTML (see common/mf_events.py)
 from datetime import datetime
 
 
 def initialize_audit_pair(root_path, seeds):
     manifest_path = root_path / "manifest.json"
-    log_path = root_path / "MetaForge.log"
+    log_path = album_log_path(root_path)
 
     manifest_data = {}
 
@@ -44,7 +44,7 @@ def initialize_audit_pair(root_path, seeds):
         try:
             with open(log_path, 'w', encoding='utf-8') as f:
                 f.write(
-                    "METAFORGE FORENSIC LOG\n"
+                    "INTELLI-TAGGER STUDIO FORENSIC LOG\n"
                     f"Initialized: {datetime.now()}\n"
                 )
         except Exception:
@@ -90,7 +90,7 @@ def update_audit_trail(
     inside_run=False
 ):
     """
-    Appends an "Intelli-Tagger" block to MetaForge.log -- same header/
+    Appends an "Intelli-Tagger" block to Intelli-Tagger.log -- same header/
     footer convention as Unpack & Convert's own block (context_engine.
     write_audit_log) and MusicBrainz ID's (musicbrainz_id._write_mb_id_
     audit_log). Replaced the old terse "AUDIT RUN" summary entirely
@@ -99,7 +99,7 @@ def update_audit_trail(
     tracks, or whether any of them came out with real MB/AcoustID data
     attached vs silently falling back to nothing).
     """
-    log_path = root_path / "MetaForge.log"
+    log_path = album_log_path(root_path)
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     if inside_run:
@@ -109,8 +109,8 @@ def update_audit_trail(
     else:
         log_content = [
             f"\n{'='*60}",
-            f"METAFORGE AUDIT LOG | {timestamp}",
-            "MetaForge Process: Intelli-Tagger",
+            f"INTELLI-TAGGER STUDIO AUDIT LOG | {timestamp}",
+            "Intelli-Tagger Studio Process: Intelli-Tagger",
             f"{'-'*60}",
         ]
     log_content += [

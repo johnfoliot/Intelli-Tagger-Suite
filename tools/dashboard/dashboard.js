@@ -1,24 +1,24 @@
 // --- START OF FILE dashboard.js ---
-// MetaForge Tool: Dashboard (v2, 2026-11-16)
+// Intelli-Tagger Studio Tool: Dashboard (v2, 2026-11-16)
 //
 // The frame. Tiles are plug-ins in tools\dashboard\tiles\<id>\ (see
 // dashboard.py). The frame asks which tiles exist and how they're laid out
 // (Settings > Dashboard), loads each shown tile's tile.js (and tile.css if
 // it has one), then lets each tile draw itself. A tile.js registers:
 //
-//   window.metaforge.dashboardTiles.<id> = {
+//   window.intellitagger.dashboardTiles.<id> = {
 //       render(t, data, kit)        t = { body, footer } of its <article>
 //       detail(body, data, kit)     optional: fills the detail dialog
 //       scanProgress(status, kit)   optional: called while the disk count runs
 //   };
 //
 // `kit` (below) is everything a tile may use from the frame.
-window.metaforge = window.metaforge || {};
-window.metaforge.dashboardTiles = window.metaforge.dashboardTiles || {};
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.dashboardTiles = window.intellitagger.dashboardTiles || {};
 
 (function () {
     const API = '/run_tool_logic/dashboard/';
-    const REG = window.metaforge.dashboardTiles;
+    const REG = window.intellitagger.dashboardTiles;
 
     /** Small DOM builder: h('p', {class: 'x'}, 'text', child). Text is always text (no HTML). */
     function h(tag, props, ...kids) {
@@ -213,6 +213,6 @@ window.metaforge.dashboardTiles = window.metaforge.dashboardTiles || {};
         }, 2000);
     };
 
-    window.metaforge.dashboard = D;
+    window.intellitagger.dashboard = D;
 })();
 // --- END OF FILE dashboard.js ---

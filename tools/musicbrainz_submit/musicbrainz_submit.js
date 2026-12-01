@@ -1,16 +1,16 @@
 /* --- START OF FILE musicbrainz_submit.js --- */
 /**
  * Intelli-Tagger Studio: MusicBrainz Submit
- * v2 (2026-11-16): album pass. Choose an album; MetaForge checks
+ * v2 (2026-11-16): album pass. Choose an album; Intelli-Tagger Studio checks
  * MusicBrainz (what's already there, which artist each name is, which
  * instrument names exist); the rest are selected checkboxes grouped by
  * relationship; "Open in MusicBrainz" sends up to 25 to the release's
  * relationship editor, where the user clicks "Enter edit".
  * The tool's script loads once per page; init() runs on every visit.
  */
-window.metaforge = window.metaforge || {};
+window.intellitagger = window.intellitagger || {};
 
-window.metaforge.musicbrainz_submit = {
+window.intellitagger.musicbrainz_submit = {
     BATCH: 25,
     SORT_KEY: 'mbs-sort',
     albums: new Map(),      // mf_id -> {data, li}
@@ -311,7 +311,7 @@ window.metaforge.musicbrainz_submit = {
             : c.name;
         const meta = document.createElement('span');
         meta.className = 'mbs-meta';
-        const own = c.provenance === 'MetaForge (Manual)' || c.provenance === 'Submitter Confirmed';
+        const own = c.provenance === 'Intelli-Tagger Studio (Manual)' || c.provenance === 'Submitter Confirmed';
         const bits = [own ? c.source : `From ${c.source}`];
         if (c.role && c.relationship.kind !== 'instrument' && c.role.toLowerCase() !== c.relationship.label.toLowerCase()) bits.push(`credited as "${c.role}"`);
         meta.textContent = bits.join(', ');

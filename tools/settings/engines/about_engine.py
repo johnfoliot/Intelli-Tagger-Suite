@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Mini-Engine: Settings > About
+# Intelli-Tagger Studio Mini-Engine: Settings > About
 # Physical Location: \tools\settings\engines\about_engine.py
 # ======================================================================
 """

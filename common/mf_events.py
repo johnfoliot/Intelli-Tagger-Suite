@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Common: Event stream (v2, 2026-11-13)
+# Intelli-Tagger Studio Common: Event stream (v2, 2026-11-13)
 # Physical Location: \common\mf_events.py
 # ======================================================================
 """
@@ -13,17 +13,17 @@ Engines report what happened as EVENTS instead of building HTML:
 
 run_stream() wraps a tool's generator and turns every item into:
   1. one complete JSON line for the screen (NDJSON). The shared renderer in
-     ui/js/metaforge_core.js (MFEvents) draws it, escaped and themed. A line
+     ui/js/intellitagger_core.js (MFEvents) draws it, escaped and themed. A line
      is always complete, so an HTML tag can never be split across network
      reads (the 1.x "split-tag" bug).
-  2. one plain, timestamped line appended to the album's MetaForge.log, so
+  2. one plain, timestamped line appended to the album's Intelli-Tagger.log, so
      the human-readable log records everything the screen shows (John's
-     original intent: manifest.json is for the tool, MetaForge.log is for
+     original intent: manifest.json is for the tool, Intelli-Tagger.log is for
      people). Progress ticks and other signals are not logged.
 
 Migration: engines that still yield 1.x HTML strings keep working. Each
 legacy HTML chunk is passed through as an "html" event (drawn as before)
-and its TEXT is written to MetaForge.log, and legacy marker comments
+and its TEXT is written to Intelli-Tagger.log, and legacy marker comments
 (<!-- PROGRESS:a:b:c -->, <!-- ART_READY -->, ...) become signals. So the
 log is complete for a whole tool immediately, and engines are converted
 one at a time with nothing breaking in between.
@@ -42,7 +42,7 @@ from pathlib import Path
 
 KINDS = {"step", "info", "detail", "success", "warning", "error", "done", "track"}
 
-# Plain-text prefixes for MetaForge.log (ASCII, so the log reads cleanly in
+# Plain-text prefixes for Intelli-Tagger.log (ASCII, so the log reads cleanly in
 # any editor). Steps stand out; outcomes are tagged; details are indented.
 _LOG_PREFIX = {
     "step":    "",
@@ -103,9 +103,24 @@ def html_to_text(fragment):
 
 
 # --- the log writer ---------------------------------------------------------
+# The per-album log. It was "MetaForge.log" before the suite was renamed
+# (December 2026). An album that already has the old file keeps using it,
+# so its history stays in one place; every other album gets the new name.
+ALBUM_LOG = "Intelli-Tagger.log"
+OLD_ALBUM_LOG = "MetaForge.log"
+
+
+def album_log_path(root):
+    """The album folder's log file: the old-named one if that is the only
+    one there, otherwise the current name."""
+    root = Path(root)
+    new, old = root / ALBUM_LOG, root / OLD_ALBUM_LOG
+    return old if (old.exists() and not new.exists()) else new
+
+
 class _LogWriter:
     def __init__(self, root, tool):
-        self.path = Path(root) / "MetaForge.log"
+        self.path = album_log_path(root)
         self.tool = tool
         self.f = None
         try:
@@ -140,7 +155,7 @@ class _LogWriter:
 def run_stream(source, tool, log_root=None):
     """
     Wrap a tool's generator. Yields NDJSON lines for the screen and writes
-    MetaForge.log in log_root (if given and it exists).
+    Intelli-Tagger.log in log_root (if given and it exists).
     """
     log = _LogWriter(log_root, tool) if log_root else None
     finished = False

@@ -106,7 +106,7 @@ h1.main:focus { outline:none!important; }
     gap: 0.5rem;
 }
 /* The tool's own icon before its heading (added by mfAddHeaderIcon,
-   metaforge_core.js). Sized in em so it grows with the heading text. */
+   intellitagger_core.js). Sized in em so it grows with the heading text. */
 .mf-page-icon {
     flex: none;
     width: 1.15em;
@@ -348,7 +348,7 @@ html[data-toolbar-labels="on"] .mf-rail-toggle { width: 2.6rem; margin-inline-st
 
 /* Collapsed: the name is a tooltip to the right of the icon */
 .mf-toolbar .mf-nav-label {
-    /* position:fixed + coordinates set by metaforge_core.js (positionRailTip),
+    /* position:fixed + coordinates set by intellitagger_core.js (positionRailTip),
        so the scrolling list can't clip the tooltip */
     position: fixed; left: var(--tip-x, 0px); top: var(--tip-y, 0px); translate: 0 -50%;
     z-index: 1000;
@@ -538,7 +538,7 @@ input, textarea, select {
    Scout (phantom duplicate buttons, total invisibility, working buttons
    with invisible icons, ignored explicit sizing) before being abandoned
    there for real DOM. Generalized into one shared implementation instead
-   of copy-pasted per tool -- see metaforge_core.js's MFScrollbar for the
+   of copy-pasted per tool -- see intellitagger_core.js's MFScrollbar for the
    JS half. A tool only needs to markup its scrollable target + this
    sibling structure (see any of Personnel Scout / Unpack & Convert /
    Intelli-Tagger for a live example) -- no per-tool JS required, the
@@ -609,7 +609,7 @@ input, textarea, select {
 }
 
 /* --- SECTION 11: ACTIVITY LOG EVENTS (v2, Phase 0.3) ---
-   Rows drawn by MFEvents (metaforge_core.js) from the engine event stream.
+   Rows drawn by MFEvents (intellitagger_core.js) from the engine event stream.
    Time | mark | text (+ file name in the mono face). Kind is never colour
    alone: a glyph shows it and a hidden "Error:"/"Warning:" label speaks it. */
 .mf-ev {

@@ -1,6 +1,6 @@
 # --- START OF FILE acoustic_engine.py ---
 # ======================================================================
-# MetaForge Engine: Acoustic Forensics (Phase 5)
+# Intelli-Tagger Studio Engine: Acoustic Forensics (Phase 5)
 # Role: CPU-intensive harmonic analysis (BPM, Key, Intensity).
 # Build 1.1.0: Fragment-based analysis (20s) for performance optimization.
 # Physical Location: \tools\intelli-tagger\engines\acoustic_engine.py
@@ -57,7 +57,7 @@ def analyze_file(file_path):
         key = _calculate_key(y, sr)
 
         # Step 4: Intensity Calculation (RMS Energy)
-        # Maps average energy to a 1-10 scale (MetaForge Standard)
+        # Maps average energy to a 1-10 scale (Intelli-Tagger Studio Standard)
         intensity = _calculate_intensity(y)
 
         return {
@@ -124,7 +124,7 @@ def _calculate_intensity(y):
     try:
         rms = librosa.feature.rms(y=y)[0]
         avg_rms = np.mean(rms)
-        # Scale and clip to MetaForge 1-10 standard
+        # Scale and clip to Intelli-Tagger Studio 1-10 standard
         val = int(np.clip((avg_rms * 50), 1, 10))
         return val
     except:

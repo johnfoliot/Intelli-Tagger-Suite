@@ -1,6 +1,6 @@
 # --- START OF FILE scrub_engine.py ---
 # ======================================================================
-# MetaForge Engine: Whitelist Scrub (Phase 3)
+# Intelli-Tagger Studio Engine: Whitelist Scrub (Phase 3)
 # Role: Destructive removal of non-whitelisted ID3 legacy metadata.
 # Build 1.0.4: Syntax Error Resolution (Comma Fix) | Forensic Sync.
 # Physical Location: \tools\intelli-tagger\engines\scrub_engine.py
@@ -23,7 +23,7 @@ WHITELIST = [
     'TKEY',   # Key
     'APIC',   # Embedded Album cover
     'UFID',   # MusicBrainz Recording ID (Track ID)
-    'COMM',   # MetaForge Forensic Signature
+    'COMM',   # Intelli-Tagger Studio Forensic Signature
     'TYER',   # Release Year
     'TORY',   # Original Year
     'TPUB',   # Historical Label

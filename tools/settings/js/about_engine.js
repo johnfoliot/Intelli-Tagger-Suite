@@ -1,7 +1,7 @@
 // --- START OF FILE about_engine.js ---
 /**
  * Settings > About (2026-11-19). The page's wording is tools/settings/about.mfi
- * (trusted, shipped with MetaForge, so it is inserted as HTML, like a help
+ * (trusted, shipped with Intelli-Tagger Studio, so it is inserted as HTML, like a help
  * file). The lists of programs, libraries, fonts and images are data from
  * the licenses/ folder: they are built here as DOM, text only.
  *
@@ -10,7 +10,7 @@
  * returns focus to the button that opened it.
  */
 (function () {
-    const S = window.metaforge.settings;
+    const S = window.intellitagger.settings;
 
     function el(tag, props = {}, ...kids) {
         const n = Object.assign(document.createElement(tag), props);
@@ -22,7 +22,7 @@
         return /^https?:\/\//.test(url || '') ? el('a', { href: url, textContent: text }) : document.createTextNode(text);
     }
 
-    /** The licence cell: a button that opens the text when MetaForge has it, plain text when it doesn't. */
+    /** The licence cell: a button that opens the text when Intelli-Tagger Studio has it, plain text when it doesn't. */
     function licenceCell(row) {
         if (!row.text) return el('td', {}, row.licence || '');
         const b = el('button', { type: 'button', className: 'set-link-btn', textContent: row.licence || 'Licence' });

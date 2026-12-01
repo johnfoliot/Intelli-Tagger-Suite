@@ -1,6 +1,6 @@
 # --- START OF FILE ai_engine.py ---
 # ======================================================================
-# MetaForge Engine: AI Taxonomy Mapping (Phase 4)
+# Intelli-Tagger Studio Engine: AI Taxonomy Mapping (Phase 4)
 # Role: Semantic Classification Layer (Authority-Locked)
 # Build 2.0.1: Stable Gemini client + strict semantic enforcement
 # ======================================================================

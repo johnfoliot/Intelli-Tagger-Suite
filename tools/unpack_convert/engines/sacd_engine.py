@@ -1,6 +1,6 @@
 # --- START OF FILE sacd_engine.py ---
 # ======================================================================
-# MetaForge Spoke: SACD Engine
+# Intelli-Tagger Studio Spoke: SACD Engine
 # Role: Extracts Super Audio CD ISO images (via the external sacd_extract
 # tool) to stereo DSD, then downsamples to FLAC via the bundled ffmpeg so
 # the result flows into the normal pipeline exactly like a CUE-split album.

@@ -1,6 +1,6 @@
 # --- START OF FILE fingerprint_engine.py ---
 # ======================================================================
-# MetaForge Engine: Acoustic Fingerprint Resolver (Phase 6.5)
+# Intelli-Tagger Studio Engine: Acoustic Fingerprint Resolver (Phase 6.5)
 # Role: Generates AcoustID via fpcalc + lookup
 # Build 1.1.0: Correct duration coercion + hard diagnostics
 # ======================================================================

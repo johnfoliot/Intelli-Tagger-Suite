@@ -1,7 +1,7 @@
 > **⚠️ SUPERSEDED (2026-11-13).** This report is out of date and must not be relied on. Its claims were self-attested rather than tested, and several tools and many UI changes postdate it. Measurements on 2026-11-13 contradict it, e.g. hard-coded `#888` log text is 3.78:1 on the dark theme and 1.86:1 on the light theme (WCAG AA requires 4.5:1). A new, evidence-based report will replace it at the end of the UI review project (`D:\MetaForge Work files\UI_Guidance_Review_Plan.md`).
 
 <!-- --- START OF FILE Intelli-Tagger_Conformance.md --- -->
-# MetaForge Conformance Report: Intelli-Tagger
+# Intelli-Tagger Studio Conformance Report: Intelli-Tagger
 
 **Date:** May 9, 2026  
 **Audit Standard 1:** WCAG 2.2 (Level AA)  
@@ -11,7 +11,7 @@
 ---
 
 ## 1. Executive Summary
-The MetaForge **Intelli-Tagger** has undergone a comprehensive dual-standard accessibility audit following its 7-Phase architectural refactor. This tool, the principal forensic engine of the MetaForge suite, is responsible for acoustic bitstream analysis, AI-driven taxonomy mapping, and relational database synchronization. The evaluation verifies that the tool maintains a high-density "Professional Toolbench" aesthetic while utilizing **UUID-based precision** to eliminate the cognitive friction associated with manual metadata reconciliation.
+The Intelli-Tagger Studio **Intelli-Tagger** has undergone a comprehensive dual-standard accessibility audit following its 7-Phase architectural refactor. This tool, the principal forensic engine of the Intelli-Tagger Suite, is responsible for acoustic bitstream analysis, AI-driven taxonomy mapping, and relational database synchronization. The evaluation verifies that the tool maintains a high-density "Professional Toolbench" aesthetic while utilizing **UUID-based precision** to eliminate the cognitive friction associated with manual metadata reconciliation.
 
 ## 2. Conformance Statement
 The Intelli-Tagger **mechanically conforms** to the **WCAG 2.2 Level AA** success criteria. Technical implementation of the Toggle Switch Primitive (V.1) and the 2-line high-density console satisfies requirements for both programmatic accessibility and visual clarity. The tool further demonstrates superior adherence to **COGA** standards through the implementation of a forensic "Health Gatekeeper" and automated seed-recovery from the system manifest.
@@ -38,7 +38,7 @@ The Intelli-Tagger **mechanically conforms** to the **WCAG 2.2 Level AA** succes
 ## 4. Cognitive Conformance (COGA)
 
 ### MODULE 1: Identification & Purpose (COGA 4.2.1)
-The Toggle Primitive (V.1) uses literal, binary labeling ("Also Write to MetaForge Database: On/Off"). Actions are outcome-oriented and match professional workbench metaphors.
+The Toggle Primitive (V.1) uses literal, binary labeling ("Also Write to Intelli-Tagger Studio Database: On/Off"). Actions are outcome-oriented and match professional workbench metaphors.
 
 ### MODULE 2: Wayfinding & Navigation (COGA 4.3.1)
 The removal of the "Move to next step" button in **Build 3.0.6** provides a clear signal of the workflow's terminal state, preventing cognitive "dead-ends" and orienting the user to completion.

@@ -1,6 +1,6 @@
 # --- START OF FILE music-sharing.py ---
 # ======================================================================
-# MetaForge Tool Logic: Music Sharing
+# Intelli-Tagger Studio Tool Logic: Music Sharing
 # v2 (2026-11-16): rebuilt (John's decisions the same day: embedded cover
 # first, ask before replacing a video, copy the song's info into the MP4).
 #

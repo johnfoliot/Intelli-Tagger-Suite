@@ -1,6 +1,6 @@
 # --- START OF FILE context_engine.py ---
 # ======================================================================
-# MetaForge Spoke: Context Engine
+# Intelli-Tagger Studio Spoke: Context Engine
 # Role: Manages .env parsing, manifest generation, and forensic auditing.
 # Build 7.5.0: Audit Log Records Failed + Preserved Sources.
 # Physical Location: \tools\unpack_convert\engines\context_engine.py
@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 from flask import jsonify
 from common import config_handler
+from common.mf_events import album_log_path
 
 def _read_env_fresh(env_path):
     """
@@ -98,18 +99,18 @@ def handle_interview_fetch(env_path):
 
 def write_audit_log(root, report_data, inside_run=False):
     """
-    Writes or Appends to the forensic MetaForge.log.
+    Writes or Appends to the forensic Intelli-Tagger.log.
     Build 7.4.0: Maintained forensic track count logging.
     Build 7.5.0 (2026-10-01 review): now also records
       - FAILED: report_data['failed_targets'] -- sources an engine tried
         and could not process. janitor_engine's SAFETY ALERT has always
-        said "Check MetaForge.log" for these, but they were never
+        said "Check Intelli-Tagger.log" for these, but they were never
         actually written here.
       - PRESERVED: report_data['preserved'] -- source files no engine
         processed at all (janitor_engine Build 7.3.0 keeps them instead
         of deleting), plus any CUE sheet kept alongside them for retry.
     """
-    log_path = root / "MetaForge.log"
+    log_path = album_log_path(root)
     timestamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
 
     if inside_run:
@@ -121,8 +122,8 @@ def write_audit_log(root, report_data, inside_run=False):
     else:
         log_content = [
             f"\n{'='*60}",
-            f"METAFORGE AUDIT LOG | {timestamp}",
-            f"MetaForge Process: {report_data.get('phase', 'Unpack & Convert')}",
+            f"INTELLI-TAGGER STUDIO AUDIT LOG | {timestamp}",
+            f"Intelli-Tagger Studio Process: {report_data.get('phase', 'Unpack & Convert')}",
             f"{'-'*60}"
         ]
 

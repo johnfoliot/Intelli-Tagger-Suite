@@ -2,10 +2,10 @@
 /**
  * Settings > Help files. v2 (2026-11-15): DOM-built <details> per tool.
  * The help bodies are the tools' own local help.mfi files (trusted, shipped
- * with MetaForge), so they're inserted as HTML; tool names are text.
+ * with Intelli-Tagger Studio), so they're inserted as HTML; tool names are text.
  */
 (function () {
-    const S = window.metaforge.settings;
+    const S = window.intellitagger.settings;
     S.help = {
         load: async function () {
             const box = document.getElementById('help-aggregator');

@@ -1,6 +1,6 @@
 # --- START OF FILE theme_template.py ---
 # ======================================================================
-# MetaForge Mini-Engine: Theme template (single source of truth)
+# Intelli-Tagger Studio Mini-Engine: Theme template (single source of truth)
 # Physical Location: \tools\settings\engines\theme_template.py
 # v2 (2026-11-15, John): every theme has the same 17 colours. This file
 # defines them once: plain-language name, group, what it's for, starting
@@ -147,7 +147,7 @@ def render_css(name, values, stamp):
             ["   Saved BELOW the contrast guidelines (text 4.5:1, borders and focus",
              "   ring 3:1) by choice. Hard to see: " + ", ".join(short) + ". */"])
     lines = [
-        f"/* --- METAFORGE THEME: {name.upper()} --- */",
+        f"/* --- INTELLI-TAGGER STUDIO THEME: {name.upper()} --- */",
         "/* Made with Settings > Theme > Create a theme (" + stamp + ").",
         *note,
         ":root {",

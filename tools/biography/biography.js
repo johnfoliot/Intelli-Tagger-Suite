@@ -1,7 +1,7 @@
 // --- START OF FILE biography.js ---
 /**
  * ======================================================================
- * MetaForge Logic Bridge: Bio Builder
+ * Intelli-Tagger Studio Logic Bridge: Bio Builder
  * v2 (2026-11-15): per-tool pass.
  *  - Grounded bios with their sources; an unsourced bio is flagged.
  *  - The portrait is a draft until Save (nothing on disk changes before).
@@ -12,8 +12,8 @@
  * ======================================================================
  */
 
-window.metaforge = window.metaforge || {};
-window.metaforge.biography = {
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.biography = {
     currentArtist: null,
     savedText: '',          // what's in the database, to spot unsaved edits
     draftPhoto: false,      // a draft portrait is waiting for Save
@@ -349,5 +349,5 @@ window.metaforge.biography = {
     }
 };
 
-window.metaforge.biography.init();
+window.intellitagger.biography.init();
 // --- END OF FILE biography.js ---

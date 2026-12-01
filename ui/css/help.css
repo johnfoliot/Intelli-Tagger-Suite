@@ -4,7 +4,7 @@
    Location: \ui\css\help.css
    v2 (2026-11-13): ONE native <dialog> in the app shell (ui/html/index.html)
    replaces the 8 per-tool help panels. It is opened by MFHelp.open() in
-   metaforge_core.js from any tool's standard header Help button. The
+   intellitagger_core.js from any tool's standard header Help button. The
    browser provides the modal behaviour: Esc and click-outside close it,
    focus stays inside while open and returns to the Help button on close.
    v3 (2026-11-17, help overhaul, John): ALL help styling lives here. A
@@ -86,7 +86,7 @@
      a tool's name .......... <strong class="tool">Intelli-Tagger</strong>
      a note ................. <p class="note">…</p>
      a tip / bonus box ...... <aside class="tip">…</aside>
-     a file name or path .... <code>MetaForge.log</code>
+     a file name or path .... <code>Intelli-Tagger.log</code>
      an outside link ........ <a href="https://…">…</a> (opens in the browser;
                               MFHelp adds the icon and "opens in your browser")
      another tool's help .... <button type="button" class="see-also"

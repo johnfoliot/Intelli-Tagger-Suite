@@ -1,6 +1,6 @@
 # --- START OF FILE dashboard.py ---
 # ======================================================================
-# MetaForge Tool Logic: Dashboard (v2, 2026-11-16)
+# Intelli-Tagger Studio Tool Logic: Dashboard (v2, 2026-11-16)
 #
 # The Dashboard is a frame; the tiles are plug-ins, found the same way the
 # app finds tools. Each tile is a folder:

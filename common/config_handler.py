@@ -1,6 +1,6 @@
 # --- START OF FILE config_handler.py ---
 # ======================================================================
-# MetaForge Global Configuration (FIXED RUNTIME SAFE VERSION)
+# Intelli-Tagger Studio Global Configuration (FIXED RUNTIME SAFE VERSION)
 # ======================================================================
 
 import os
@@ -91,7 +91,7 @@ SACD_EXTRACT_EXE = BIN_DIR / "sacd_extract.exe"
 
 
 def check_system():
-    print("--- MetaForge Suite: System Check ---")
+    print("--- Intelli-Tagger Suite: System Check ---")
     print(f"Root: {PROJECT_ROOT}")
     print(f"DB: {'OK' if DB_PATH.exists() else 'MISSING'}")
     print(f"ACOUSTID (application): {'OK' if ACOUSTID_APPLICATION_KEY() else 'MISSING'}")

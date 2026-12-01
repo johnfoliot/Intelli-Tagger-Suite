@@ -1,6 +1,6 @@
 <!-- --- START OF FILE musicbrainz_id.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: MusicBrainz IDs (pipeline step 2 of 3)
+     Intelli-Tagger Studio Interface: MusicBrainz IDs (pipeline step 2 of 3)
      v2 (2026-11-13): per-tool pass. No inline styles; shared type scale;
      search results are a table with a radio per release; country flags
      are local (ui/images/flags, flag-icons, MIT) with the country name as
@@ -378,8 +378,8 @@
 
 <script>
     (function boot() {
-        if (window.metaforge?.musicbrainz_id?.init) {
-            window.metaforge.musicbrainz_id.init();
+        if (window.intellitagger?.musicbrainz_id?.init) {
+            window.intellitagger.musicbrainz_id.init();
         } else {
             setTimeout(boot, 50);
         }

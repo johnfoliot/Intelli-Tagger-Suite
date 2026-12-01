@@ -1,6 +1,6 @@
 > **⚠️ SUPERSEDED (2026-11-13).** This report is out of date and must not be relied on. Its claims were self-attested rather than tested, and several tools and many UI changes postdate it. Measurements on 2026-11-13 contradict it, e.g. hard-coded `#888` log text is 3.78:1 on the dark theme and 1.86:1 on the light theme (WCAG AA requires 4.5:1). A new, evidence-based report will replace it at the end of the UI review project (`D:\MetaForge Work files\UI_Guidance_Review_Plan.md`).
 
-# MetaForge Conformance Report: Unified Suite Summary
+# Intelli-Tagger Studio Conformance Report: Unified Suite Summary
 
 **Date:** May 9, 2026
 **Audit Standard 1:** WCAG 2.2 (Level AA)
@@ -10,10 +10,10 @@
 ---
 
 ## 1. Executive Summary
-The MetaForge Suite has undergone a comprehensive dual-standard accessibility audit across its core modules: **Unpack & Convert**, **MusicBrainz IDs**, **Intelli-Tagger**, **AcoustID Manager**, **Audio Repair Workbench**, and **Settings Studio**. The suite functions as a hardened, "Professional Toolbench" for high-volume audio archival and metadata normalization. Evaluation verifies that the integrated tools mitigate cognitive load through automated discovery and provide a sanitized, high-fidelity linguistic stream for Assistive Technology (AT).
+The Intelli-Tagger Suite has undergone a comprehensive dual-standard accessibility audit across its core modules: **Unpack & Convert**, **MusicBrainz IDs**, **Intelli-Tagger**, **AcoustID Manager**, **Audio Repair Workbench**, and **Settings Studio**. The suite functions as a hardened, "Professional Toolbench" for high-volume audio archival and metadata normalization. Evaluation verifies that the integrated tools mitigate cognitive load through automated discovery and provide a sanitized, high-fidelity linguistic stream for Assistive Technology (AT).
 
 ## 2. Conformance Statement
-The existing MetaForge suite **mechanically conforms** to the **WCAG 2.2 Level AA** success criteria. The technical implementation across all tools maintains consistency in roles, states, and properties. Furthermore, the suite demonstrates superior adherence to the **COGA** 'Making Content Usable' guidance through the implementation of intelligent context discovery, side-by-side verification viewports, and automated manifest recovery.
+The existing Intelli-Tagger Suite **mechanically conforms** to the **WCAG 2.2 Level AA** success criteria. The technical implementation across all tools maintains consistency in roles, states, and properties. Furthermore, the suite demonstrates superior adherence to the **COGA** 'Making Content Usable' guidance through the implementation of intelligent context discovery, side-by-side verification viewports, and automated manifest recovery.
 
 ## 3. Technical Conformance (WCAG 2.2 AA)
 
@@ -25,7 +25,7 @@ The existing MetaForge suite **mechanically conforms** to the **WCAG 2.2 Level A
 
 ### Principle 2: Operable
 * **SC 2.1.1 (Keyboard):** Full functional parity is maintained across the suite. All triggers use native elements with dual-input parity (Enter/Space) for activation.
-* **SC 2.4.3 (Focus Order):** Implementation of the **MetaForge Focus Guard** and **10ms Paint Guard** ensures focus is managed only after stable DOM cycles, including circular traps in help silos and physical restoration to initiating buttons.
+* **SC 2.4.3 (Focus Order):** Implementation of the **Intelli-Tagger Studio Focus Guard** and **10ms Paint Guard** ensures focus is managed only after stable DOM cycles, including circular traps in help silos and physical restoration to initiating buttons.
 * **SC 2.5.8 (Target Size):** All interactive triggers meet or exceed the WCAG 2.2 requirement for a 24x24 CSS pixel minimum.
 
 ### Principle 3: Understandable
@@ -58,6 +58,6 @@ The final suite score is a weighted synthesis of individual tool performance (60
 | **AGGREGATE TOTAL** | **100%** | **99.4%** | **99.7%** |
 
 ## 6. Audit Status: COMPLIANT
-Based on the synthesized scores, the MetaForge Suite is fully compliant with the established accessibility protocols. The suite represents a high standard of technical and cognitive reliability, though individual users may still encounter issues specific to their unique assistive technology configurations.
+Based on the synthesized scores, the Intelli-Tagger Suite is fully compliant with the established accessibility protocols. The suite represents a high standard of technical and cognitive reliability, though individual users may still encounter issues specific to their unique assistive technology configurations.
 
 **Role:** Professional Computer Scientist / Accessibility SME

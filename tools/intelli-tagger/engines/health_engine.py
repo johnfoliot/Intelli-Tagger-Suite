@@ -1,6 +1,6 @@
 # --- START OF FILE health_engine.py ---
 # ======================================================================
-# MetaForge Engine: Forensic Health (Phase 2)
+# Intelli-Tagger Studio Engine: Forensic Health (Phase 2)
 # Role: Bitstream validation and header repair using mp3val.
 # Build 1.0.5: REMEDIATED: Synchronized with Track-Level Orchestration.
 # Physical Location: \tools\intelli-tagger\engines\health_engine.py
@@ -27,7 +27,7 @@ def check_health(root_path, health_summary=None):
 
     health_summary, if given a dict, is populated in place with this
     run's counts (vanished/queued/repaired) -- lets the caller fold the
-    outcome into MetaForge.log's own "Intelli-Tagger" audit block later
+    outcome into Intelli-Tagger.log's own "Intelli-Tagger" audit block later
     (John's request, 2026-08-08) without this generator's own console-
     only yields being the only record of what happened.
     """

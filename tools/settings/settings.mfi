@@ -1,6 +1,6 @@
 <!-- --- START OF FILE settings.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: Settings
+     Intelli-Tagger Studio Interface: Settings
      v2 (2026-11-15): per-tool pass.
       - One row of real tabs (focusgroup="tablist": arrow keys move between
         them, Tab goes into the panel) replaces the role=button list items

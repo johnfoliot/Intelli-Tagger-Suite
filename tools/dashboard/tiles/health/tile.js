@@ -1,6 +1,6 @@
 // --- START OF FILE tiles/health/tile.js ---
 // Dashboard tile: What looks wrong? (v2, 2026-11-16)
-window.metaforge.dashboardTiles.health = {
+window.intellitagger.dashboardTiles.health = {
     render(t, d, kit) {
         const { h, fmt } = kit;
         t.body.append(h('ul', { class: 'db-list db-list-2' }, d.checks.map((c) => h('li', {},

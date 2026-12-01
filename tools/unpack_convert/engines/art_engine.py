@@ -1,6 +1,6 @@
 # --- START OF FILE art_engine.py ---
 # ======================================================================
-# MetaForge Engine: Artwork Orchestrator
+# Intelli-Tagger Studio Engine: Artwork Orchestrator
 # Role: Manages local art discovery and Discogs cloud recovery.
 # Build 2.1.1: Forensic Loop Verification (Physical APIC Embedding).
 # Physical Location: \tools\unpack_convert\engines\art_engine.py

@@ -5,9 +5,9 @@
  * Stop, and an "OK to leave?" question while a run is going.
  * The tool's script loads once per page; init() runs on every visit.
  */
-window.metaforge = window.metaforge || {};
+window.intellitagger = window.intellitagger || {};
 
-window.metaforge.acoustid = {
+window.intellitagger.acoustid = {
     running: false,
 
     init: function () {

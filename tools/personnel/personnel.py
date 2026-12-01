@@ -63,7 +63,7 @@ MANUAL_CONFIRM_CONFIDENCE = 0.9
 # short truncated labels ("Explicit"/"Inferred"/"Anecdotal"), not a free-
 # text box -- John's own call: free text adds friction that discourages
 # use by anyone but him, AND (a bonus, not the original reason) a fixed
-# set of MetaForge-authored option text can never accidentally contain
+# set of Intelli-Tagger Studio-authored option text can never accidentally contain
 # copy-pasted content from the source page, which a free-text box could.
 # "explicit" is deliberately the same 0.9 as MANUAL_CONFIRM_CONFIDENCE --
 # both represent the same "a human directly confirms this" judgment, just
@@ -887,7 +887,7 @@ def _commit_one(p, name, mf_id, _maybe_log_candidate):
             role = (p.get('role') or '').strip()
             if not role: return count
             confidence = p.get('confidence', 0.9)
-            provenance = p.get('provenance', 'MetaForge')
+            provenance = p.get('provenance', 'Intelli-Tagger Studio')
             evidence_scope = p.get('evidence_scope')
             evidence_detail = p.get('evidence_detail')
             edge_store.upsert_edge(

@@ -1,6 +1,6 @@
 <!-- --- START OF FILE database_tools.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: Database Tools
+     Intelli-Tagger Studio Interface: Database Tools
      v2 (2026-11-15): per-tool pass after the Database Tools audit.
       - One screen, three real tabs (focusgroup tablist, like Settings)
         instead of three fragments fetched into the page by script.

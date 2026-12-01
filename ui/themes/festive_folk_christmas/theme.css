@@ -1,4 +1,4 @@
-/* --- METAFORGE THEME: FESTIVE FOLK CHRISTMAS (Rich Evergreen & Ruby) --- */
+/* --- INTELLI-TAGGER STUDIO THEME: FESTIVE FOLK CHRISTMAS (Rich Evergreen & Ruby) --- */
 /* Palette by John; contrast pass 2026-11-15 (lightness-only nudges, same
    hues except muted text). Every text colour is 4.5:1 or better on all three
    surfaces (bg-main, bg-stage, bg-accent); borders, focus ring and the
@@ -39,5 +39,5 @@
 }
 
 /* The top bar's baubles picture (christmas.png in this folder) is named in
-   manifest.json as header_image; MetaForge adds that background itself, so
+   manifest.json as header_image; Intelli-Tagger Studio adds that background itself, so
    this file stays colours only (2026-11-17). */

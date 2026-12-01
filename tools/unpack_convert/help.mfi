@@ -43,7 +43,7 @@
 <p>Unpack &amp; Convert handles a single album or a multi-disc box set in one pass. If the album folder has a sub-folder for each disc, the disc structure is kept: the files are numbered 101, 102, 103… for disc 1, 201, 202, 203… for disc 2, and so on, so they sort correctly on disk. The track numbers in the tags run straight through the whole set (for example, if disc 1 has 26 tracks, file 201 is track 27).</p>
 
 <h3>The audit trail</h3>
-<p>The clean-up deletes original archives and junk files to save space. So Unpack &amp; Convert keeps a permanent record of every file it creates, converts or deletes. It's in the album folder: <code>MetaForge.log</code>.</p>
+<p>The clean-up deletes original archives and junk files to save space. So Unpack &amp; Convert keeps a permanent record of every file it creates, converts or deletes. It's in the album folder: <code>Intelli-Tagger.log</code>.</p>
 
 <section class="faq" aria-labelledby="upk-faq">
     <h3 id="upk-faq">Questions</h3>

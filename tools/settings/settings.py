@@ -1,6 +1,6 @@
 # --- START OF FILE settings.py ---
 # ======================================================================
-# MetaForge Tool Hub: Settings
+# Intelli-Tagger Studio Tool Hub: Settings
 # Primary Role: Router / Dispatcher
 # Physical Location: \tools\settings\settings.py
 # v2 (2026-11-15):
@@ -92,7 +92,7 @@ def run_logic(action, tools_dir, env_path):
     if action == "last_update_check":
         return update_engine.last_checked()
 
-    # H. About (the licence, and the licences of everything MetaForge uses)
+    # H. About (the licence, and the licences of everything Intelli-Tagger Studio uses)
     if action == "get_about":
         return about_engine.info()
     if action == "licence_text":

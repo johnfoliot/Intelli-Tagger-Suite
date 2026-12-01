@@ -11,7 +11,7 @@
  * by the handle. Moves keep focus on the button used (or the other one when
  * it becomes disabled) and are announced once.
  */
-window.metaforge.settings.dashboard = {
+window.intellitagger.settings.dashboard = {
     data: null,
     drag: null,
 
@@ -39,7 +39,7 @@ window.metaforge.settings.dashboard = {
     },
 
     say: function (msg, kind = '') {
-        window.metaforge.settings.say('set-dashboard-status', msg, kind);
+        window.intellitagger.settings.say('set-dashboard-status', msg, kind);
     },
 
     el: function (tag, props = {}, ...kids) {

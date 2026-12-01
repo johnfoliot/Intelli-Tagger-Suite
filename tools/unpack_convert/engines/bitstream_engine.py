@@ -1,6 +1,6 @@
 # --- START OF FILE bitstream_engine.py ---
 # ======================================================================
-# MetaForge Spoke: Bitstream Engine
+# Intelli-Tagger Studio Spoke: Bitstream Engine
 # Role: Executes FFmpeg conversion and surgical ID3 enforcement.
 # Build 7.5.0: Per-Disc Track Count Reporting (multi-disc offset source).
 # ======================================================================

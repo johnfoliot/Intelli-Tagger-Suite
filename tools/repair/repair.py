@@ -1,6 +1,6 @@
 # --- START OF FILE repair.py ---
 # ======================================================================
-# MetaForge Tool Logic: Audio Repair
+# Intelli-Tagger Studio Tool Logic: Audio Repair
 # v2 (2026-11-16): rebuilt (John's decisions the same day: rebuild first,
 # keep a copy of every original, files can be taken off the list).
 #
@@ -198,7 +198,7 @@ def _copy_tags(src, dst):
 
 
 class _Run:
-    """One repair run: backup folder and per-album MetaForge.log writers, made on first use."""
+    """One repair run: backup folder and per-album Intelli-Tagger.log writers, made on first use."""
 
     def __init__(self):
         self.stamp = datetime.now().strftime("%Y-%m-%d %H%M%S")

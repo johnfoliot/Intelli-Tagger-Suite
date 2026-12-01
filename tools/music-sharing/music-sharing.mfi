@@ -1,6 +1,6 @@
 <!-- --- START OF FILE music-sharing.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: Music Sharing
+     Intelli-Tagger Studio Interface: Music Sharing
      v2 (2026-11-16): rebuilt. Left: the track (a real <form>: Enter makes
      the video), its details, progress, Stop and the Activity log. Right:
      a true preview of the 1080x1080 frame (the same picture and caption

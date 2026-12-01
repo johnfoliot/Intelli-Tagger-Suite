@@ -1,6 +1,6 @@
 # --- START OF FILE image_processor.py ---
 # ======================================================================
-# MetaForge Shared Primitive: Image Processor
+# Intelli-Tagger Studio Shared Primitive: Image Processor
 # Role: Enforces Archival Fit (500x500) and JPEG standardization.
 # Physical Location: \common\image_processor.py
 # Build 1.0.1: Standardized Letterboxing Protocol (replaces Crop-Fit).

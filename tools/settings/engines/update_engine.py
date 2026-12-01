@@ -1,6 +1,6 @@
 # --- START OF FILE update_engine.py ---
 # ======================================================================
-# MetaForge Mini-Engine: Update Check
+# Intelli-Tagger Studio Mini-Engine: Update Check
 # Physical Location: \tools\settings\engines\update_engine.py
 # v2 (2026-11-15) rewrite. 1.x problems fixed:
 #  - It crashed on every check ("System config mismatch": it relied on a

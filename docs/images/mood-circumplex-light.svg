@@ -2,7 +2,7 @@
   <rect x="0" y="0" width="720" height="720" rx="12" fill="#fcfcfb"/>
 
   <text x="360" y="42" text-anchor="middle" font-size="21" font-weight="600" fill="#0b0b0b">Russell's Circumplex Model, Discretized</text>
-  <text x="360" y="66" text-anchor="middle" font-size="13" fill="#52514e">MetaForge's 6 Mood anchors, placed by valence and arousal</text>
+  <text x="360" y="66" text-anchor="middle" font-size="13" fill="#52514e">Intelli-Tagger Studio's 6 Mood anchors, placed by valence and arousal</text>
 
   <!-- Reference circle -->
   <circle cx="360" cy="380" r="230" fill="none" stroke="#e1e0d9" stroke-width="1.5" stroke-dasharray="4 5"/>

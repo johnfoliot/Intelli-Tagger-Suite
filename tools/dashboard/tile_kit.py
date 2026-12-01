@@ -1,6 +1,6 @@
 # --- START OF FILE tile_kit.py ---
 # ======================================================================
-# MetaForge Dashboard: the tile kit (v2, 2026-11-16)
+# Intelli-Tagger Studio Dashboard: the tile kit (v2, 2026-11-16)
 #
 # What every tile's tile.py may use. The Dashboard hands this module to a
 # tile as `kit`:   def run(kit, detail, args) -> dict
@@ -29,7 +29,7 @@ DETAIL_LIMIT = 500               # rows per list in a detail dialog
 # --- [ FILES ] ---------------------------------------------------------------
 
 def data_dir():
-    """MetaForge's data folder (other tools' queues live under it)."""
+    """Intelli-Tagger Studio's data folder (other tools' queues live under it)."""
     return Path(config_handler.DATA_DIR)
 
 

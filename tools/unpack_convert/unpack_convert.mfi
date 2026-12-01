@@ -1,6 +1,6 @@
 <!-- --- START OF FILE unpack_convert.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: Unpack & Convert
+     Intelli-Tagger Studio Interface: Unpack & Convert
      v2 (2026-11-13): per-tool pass. No inline styles; shared type scale;
      native checkboxes; the form's Start button is its submit button (Enter
      starts the run); progress status is plain text beside a named
@@ -344,7 +344,7 @@
                     <p class="upk-log-intro">Provide album details and select a source directory to begin.</p>
                 </div>
                 <!-- Custom scrollbar, shared implementation (layout.css
-                     section 10, MFScrollbar in metaforge_core.js). -->
+                     section 10, MFScrollbar in intellitagger_core.js). -->
                 <div class="mf-custom-scrollbar" aria-hidden=\"true\" aria-controls="unpacker-console">
                     <button type="button" class="mf-scroll-btn" aria-label="Scroll up" tabindex="-1">▲</button>
                     <div class="mf-scroll-track">
@@ -366,8 +366,8 @@
 
 <script>
     (function fragmentAwakener() {
-        if (window.metaforge?.unpack_convert?.init) {
-            window.metaforge.unpack_convert.init();
+        if (window.intellitagger?.unpack_convert?.init) {
+            window.intellitagger.unpack_convert.init();
         } else {
             setTimeout(fragmentAwakener, 50);
         }

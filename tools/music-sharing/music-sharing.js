@@ -7,9 +7,9 @@
  * progress, Stop, "OK to leave?" while rendering, and Show the video.
  * The tool's script loads once per page; init() runs on every visit.
  */
-window.metaforge = window.metaforge || {};
+window.intellitagger = window.intellitagger || {};
 
-window.metaforge['music-sharing'] = {
+window.intellitagger['music-sharing'] = {
     running: false,
     track: null,      // the last /info answer for the chosen MP3
     lastVideo: '',    // full path of the video made this visit (for Show)

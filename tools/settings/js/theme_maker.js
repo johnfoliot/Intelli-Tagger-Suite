@@ -24,7 +24,7 @@
  *    runs them rather than Save; their messages show beside them.
  */
 (function () {
-    const S = window.metaforge.settings;
+    const S = window.intellitagger.settings;
     const $ = (id) => document.getElementById(id);
     const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
     const LOGO = 'logo';

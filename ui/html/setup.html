@@ -10,7 +10,7 @@
         First-run setup, v2 rebuild (2026-11-17). Shown by app.py whenever
         there is no settings file (.env). Three short steps, each a real
         <form> (Enter moves on). The server half is ui/setup_engine.py via
-        /setup/scan and /setup/save; both refuse once MetaForge is set up.
+        /setup/scan and /setup/save; both refuse once Intelli-Tagger Studio is set up.
         The three service keys are strictly required and checked with each
         service before anything is saved (John, 2026-11-17).
     -->
@@ -305,7 +305,7 @@
         input.addEventListener('input', () => { setError(input, errId, ''); if (also) also(); });
     }
 
-    // --- links open in the user's browser (a link can't open a tab inside MetaForge's window)
+    // --- links open in the user's browser (a link can't open a tab inside Intelli-Tagger Studio's window)
     document.addEventListener('click', (e) => {
         const a = e.target.closest('a.su-link');
         if (!a) return;
@@ -358,7 +358,7 @@
             return false;
         }
         scanned = { path, policy: data.policy, folders: data.folders };
-        // The suggestion, marked as what MetaForge found.
+        // The suggestion, marked as what Intelli-Tagger Studio found.
         document.querySelectorAll('.su-found').forEach((s) => s.remove());
         const radio = document.querySelector(`input[name="policy"][value="${data.policy}"]`);
         radio.checked = true;
@@ -492,7 +492,7 @@
     // ================= STEP 3 =================
     $('su-form-3').addEventListener('submit', (e) => {
         e.preventDefault();
-        location.replace('/');      // the settings file now exists, so this opens MetaForge
+        location.replace('/');      // the settings file now exists, so this opens Intelli-Tagger Studio
     });
 
     lib.focus();

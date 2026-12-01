@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Mini-Engine: Toolbar Discovery & Persistence
+# Intelli-Tagger Studio Mini-Engine: Toolbar Discovery & Persistence
 # Physical Location: \tools\settings\engines\toolbar_engine.py
 # ======================================================================
 import json

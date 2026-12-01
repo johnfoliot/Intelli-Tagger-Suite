@@ -1,6 +1,6 @@
 # --- START OF FILE dsf_engine.py ---
 # ======================================================================
-# MetaForge Spoke: DSF Engine
+# Intelli-Tagger Studio Spoke: DSF Engine
 # Role: Decodes discrete DSD files (.dsf / .dff) to FLAC via the bundled
 # ffmpeg so they flow into the normal pipeline exactly like SACD- or
 # CUE-produced tracks.

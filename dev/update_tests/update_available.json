@@ -4,6 +4,6 @@
     "released": "2026-12-01",
     "priority": "optional",
     "title": "Intelli-Tagger Studio 2.0.1",
-    "notes": "TEST SCENARIO. The first fully remediated v2 release: a new accessible interface, the event-based Activity log and MetaForge.log, and many data-integrity fixes.",
+    "notes": "TEST SCENARIO. The first fully remediated v2 release: a new accessible interface, the event-based Activity log and Intelli-Tagger.log, and many data-integrity fixes.",
     "url": "https://github.com/johnfoliot/MetaForge-Suite/releases/tag/v2.0.1"
 }

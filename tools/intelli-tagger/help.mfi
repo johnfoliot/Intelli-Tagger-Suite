@@ -36,7 +36,7 @@
 <p>The log lists it in red, with the reason. Fix the problem, then run the Intelli-Tagger on the album again. The next steps are only offered after a clean run.</p>
 
 <h3>Where the details go</h3>
-<p>Each run is added to the album's <code>MetaForge.log</code>, with a summary at the end. A track AcoustID doesn't know yet goes on <strong class="tool">AcoustID Manager</strong>'s list, so you can submit it.</p>
+<p>Each run is added to the album's <code>Intelli-Tagger.log</code>, with a summary at the end. A track AcoustID doesn't know yet goes on <strong class="tool">AcoustID Manager</strong>'s list, so you can submit it.</p>
 
 <section class="faq" aria-labelledby="it-faq">
     <h3 id="it-faq">Questions</h3>

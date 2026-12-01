@@ -1,6 +1,6 @@
 # --- START OF FILE intelli-tagger.py ---
 # ======================================================================
-# MetaForge Tool Hub: Intelli-Tagger
+# Intelli-Tagger Studio Tool Hub: Intelli-Tagger
 # Role: Master Orchestrator for Forensic Analysis & Metadata Mapping.
 # Build 4.2.5: Label resolution via MBResolutionEngine
 # ======================================================================
@@ -48,7 +48,7 @@ def run_logic(action, tools_dir, env_path):
     if action == "run_batch":
         data = request.json
         # v2: one event stream -> the screen's Activity log (MFEvents) AND
-        # the album's MetaForge.log (common/mf_events.run_stream).
+        # the album's Intelli-Tagger.log (common/mf_events.run_stream).
         return Response(
             stream_with_context(run_stream(_orchestrate_tagger_batch(data, env_path),
                                            "Intelli-Tagger", log_root=data.get('path'))),
@@ -395,7 +395,7 @@ def _orchestrate_tagger_batch(data, env_path):
                                  inside_run=True) if hasattr(it_context_engine, "update_audit_trail") else None
 
     yield signal("progress", percent=90, label="Writing the tags")
-    # The MetaForge.log SUMMARY is written by this controller at the very
+    # The Intelli-Tagger.log SUMMARY is written by this controller at the very
     # end (below), not by the commit engine mid-run, so the log reads in
     # order: events, then SUMMARY, then the run's "Finished" footer.
     commit = yield from commit_engine.execute_commit(
@@ -440,7 +440,7 @@ def _orchestrate_tagger_batch(data, env_path):
                      label=primary.get('label', 'Unknown'), personnel=primary.get('personnel', []),
                      db_write=bool(commit.get("db_ok")), release_year=release_year)
         except Exception as ex:
-            yield event("warning", f"The MetaForge.log summary couldn't be written: {ex}")
+            yield event("warning", f"The Intelli-Tagger.log summary couldn't be written: {ex}")
     yield signal("batch_complete")
 
 
@@ -487,7 +487,7 @@ def _track_event(idx, total, filename, data):
     One "track" event per file (John, 2026-11-13: per-track entries, file
     name as the headline, nothing cut short, IDs kept on screen). The
     screen draws `details` as three labelled lines; `text` carries the same
-    values in one line for MetaForge.log. 1.x truncated genre (13 chars),
+    values in one line for Intelli-Tagger.log. 1.x truncated genre (13 chars),
     sonic texture (8), emotional flavour (10) etc. to fit a space-padded
     monospace grid.
     """

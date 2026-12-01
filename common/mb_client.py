@@ -1,6 +1,6 @@
 # ======================================================================
-# MetaForge Common: MusicBrainz HTTP client
-# Role: The ONE way MetaForge talks to the MusicBrainz web service.
+# Intelli-Tagger Studio Common: MusicBrainz HTTP client
+# Role: The ONE way Intelli-Tagger Studio talks to the MusicBrainz web service.
 # Physical Location: \common\mb_client.py
 # ======================================================================
 """
@@ -91,7 +91,7 @@ def get(endpoint_or_url, params=None, headers=None, timeout=TIMEOUT):
     url = endpoint_or_url if endpoint_or_url.startswith("http") else BASE_URL + endpoint_or_url.lstrip("/")
     params = dict(params or {})
     params.setdefault("fmt", "json")
-    # Every MusicBrainz request identifies MetaForge the same way, with the
+    # Every MusicBrainz request identifies Intelli-Tagger Studio the same way, with the
     # user's email as MusicBrainz asks (config_handler.USER_AGENT).
     hdrs = {"User-Agent": config_handler.USER_AGENT(with_email=True), "Accept": "application/json"}
     if headers:

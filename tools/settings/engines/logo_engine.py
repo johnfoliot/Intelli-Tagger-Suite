@@ -1,6 +1,6 @@
 # --- START OF FILE logo_engine.py ---
 # ======================================================================
-# MetaForge Mini-Engine: Theme logo (PNG)
+# Intelli-Tagger Studio Mini-Engine: Theme logo (PNG)
 # Physical Location: \tools\settings\engines\logo_engine.py
 # v2 (2026-11-17, theme folders): makes a theme's 3-D logo as a PNG from
 # one master, ui/images/logo_master.png: John's silver logo (option B),

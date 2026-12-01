@@ -1,7 +1,7 @@
 > **⚠️ SUPERSEDED (2026-11-13).** This report is out of date and must not be relied on. Its claims were self-attested rather than tested, and several tools and many UI changes postdate it. Measurements on 2026-11-13 contradict it, e.g. hard-coded `#888` log text is 3.78:1 on the dark theme and 1.86:1 on the light theme (WCAG AA requires 4.5:1). A new, evidence-based report will replace it at the end of the UI review project (`D:\MetaForge Work files\UI_Guidance_Review_Plan.md`).
 
 <!-- --- START OF FILE Conformance_Report.md --- -->
-# MetaForge Conformance Report: Settings Studio
+# Intelli-Tagger Studio Conformance Report: Settings Studio
 
 **Date:** May 5, 2026  
 **Audit Standard 1:** WCAG 2.2 (Level AA)  
@@ -11,7 +11,7 @@
 ---
 
 ## 1. Executive Summary
-The MetaForge **Settings Studio** has undergone a comprehensive dual-standard accessibility audit. As the central hub for the MetaForge Suite, this tool manages environmental security, UI personalization, archival taxonomy, and system-level updates. The evaluation verifies that the tool effectively provides an inclusive user experience through high-fidelity visual design, predictable focus management, and a sanitized linguistic stream for Assistive Technology (AT).
+The Intelli-Tagger Studio **Settings Studio** has undergone a comprehensive dual-standard accessibility audit. As the central hub for the Intelli-Tagger Suite, this tool manages environmental security, UI personalization, archival taxonomy, and system-level updates. The evaluation verifies that the tool effectively provides an inclusive user experience through high-fidelity visual design, predictable focus management, and a sanitized linguistic stream for Assistive Technology (AT).
 
 ## 2. Conformance Statement
 The Settings Studio **mechanically conforms** to the **WCAG 2.2 Level AA** success criteria. Technical implementation of roles, states, and properties is consistent with the standard, though final qualitative judgment of certain criteria remains with the Lead Architect. The tool further demonstrates comprehensive adherence to the **COGA** 'Making Content Usable' guidance.

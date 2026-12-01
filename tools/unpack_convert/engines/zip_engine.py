@@ -1,6 +1,6 @@
 # --- START OF FILE zip_engine.py ---
 # ======================================================================
-# MetaForge Spoke: ZIP Engine
+# Intelli-Tagger Studio Spoke: ZIP Engine
 # Role: Extracts archives, executes ACR Discovery, and logs audit.
 # Build 7.4.0: Same-Drive Staging + Cumulative Counts + Failure Registry.
 # ======================================================================

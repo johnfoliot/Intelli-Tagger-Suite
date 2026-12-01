@@ -1,14 +1,14 @@
 # ======================================================================
-# MetaForge Dev Tool: UI-only server (no WebView2 window)
+# Intelli-Tagger Studio Dev Tool: UI-only server (no WebView2 window)
 # Physical Location: \dev\serve_ui_only.py
 # ======================================================================
 """
-Runs MetaForge's Flask server WITHOUT opening the desktop window, so the
+Runs Intelli-Tagger Studio's Flask server WITHOUT opening the desktop window, so the
 UI can be reviewed in an ordinary browser (used for v2 UI verification:
 screenshots, keyboard walk-throughs, contrast checks).
 
-Uses port 5050 so it never collides with a real MetaForge window (5000).
-Nothing here changes how MetaForge is normally launched. Pages that call
+Uses port 5050 so it never collides with a real Intelli-Tagger Studio window (5000).
+Nothing here changes how Intelli-Tagger Studio is normally launched. Pages that call
 the desktop bridge (folder pickers etc.) won't work in a plain browser;
 everything else does. It uses the same live database as the real app, so
 avoid pressing buttons that run jobs or write data while reviewing.
@@ -55,5 +55,5 @@ if FRESH:
     mf.initialize_database()
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 5050
-print(f"[dev] MetaForge UI-only server for {ROOT} on http://127.0.0.1:{port}")
+print(f"[dev] Intelli-Tagger Studio UI-only server for {ROOT} on http://127.0.0.1:{port}")
 mf.app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False, threaded=True)   # this PC only (see ui/app.py run_flask)

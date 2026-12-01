@@ -5,11 +5,11 @@
  * A new name is previewed (counts of albums, tracks, credits and files)
  * and confirmed before the server applies it; see engines/identity_ops.py.
  */
-window.metaforge = window.metaforge || {};
-window.metaforge.database_tools = window.metaforge.database_tools || {};
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.database_tools = window.intellitagger.database_tools || {};
 
 (function () {
-    const D = window.metaforge.database_tools;
+    const D = window.intellitagger.database_tools;
     const A = D.artist = { current: null, mergeOther: null };
     let tracker;
 

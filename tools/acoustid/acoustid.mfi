@@ -1,6 +1,6 @@
 <!-- --- START OF FILE acoustid.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: AcoustID Manager
+     Intelli-Tagger Studio Interface: AcoustID Manager
      v2 (2026-11-16): rebuilt. Two steps on the left, each saying how many
      tracks are waiting; progress, Stop and the shared Activity log
      (MFEvents) on the right. No inline styles, no HTML from the server.

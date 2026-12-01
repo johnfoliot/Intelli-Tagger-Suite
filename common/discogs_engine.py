@@ -1,6 +1,6 @@
 # --- START OF FILE discogs_engine.py ---
 # ======================================================================
-# MetaForge Shared Primitive: Discogs Engine
+# Intelli-Tagger Studio Shared Primitive: Discogs Engine
 # Role: Fetches high-fidelity primary covers from Discogs.
 # Physical Location: \common\discogs_engine.py
 # Build 1.0.3: Flattened Functional Structure (Compatibility Restore).
@@ -122,7 +122,7 @@ def _search_for_image_url(artist, album):
 
 # --- [ DIAGNOSTIC SUITE ] ---
 if __name__ == "__main__":
-    print("\n--- MetaForge Primitive Diagnostic: Discogs Engine (Build 1.0.3) ---")
+    print("\n--- Intelli-Tagger Studio Primitive Diagnostic: Discogs Engine (Build 1.0.3) ---")
     
     print(f"[1/2] API Key Check...", end=" ")
     if TOKEN: print("PASS")

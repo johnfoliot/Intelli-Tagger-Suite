@@ -10,9 +10,9 @@
  *  - MusicBrainz IDs disclosure: collapsed when the IDs arrive filled in.
  */
 
-window.metaforge = window.metaforge || {};
+window.intellitagger = window.intellitagger || {};
 
-window.metaforge.intelli_tagger = {
+window.intellitagger.intelli_tagger = {
     state: {
         isProcessing: false,
         observer: null,
@@ -88,7 +88,7 @@ window.metaforge.intelli_tagger = {
                 this.state.releaseGroupSecondaryTypes = [];
             }
         } catch (err) {
-            console.error("METAFORGE: Context ingestion failure:", err);
+            console.error("INTELLI-TAGGER STUDIO: Context ingestion failure:", err);
         } finally {
             window.mf_context_path = null;
             this.validate(true);
@@ -132,7 +132,7 @@ window.metaforge.intelli_tagger = {
                 this.ingestContext();
             }
         } catch (err) {
-            console.error("METAFORGE: Folder selection failed:", err);
+            console.error("INTELLI-TAGGER STUDIO: Folder selection failed:", err);
         }
     },
 
@@ -150,7 +150,7 @@ window.metaforge.intelli_tagger = {
             const data = await res.json();
             if (data.status === "success") genres = data.genres || [];
         } catch (err) {
-            console.error("METAFORGE: Taxonomy fetch failed:", err);
+            console.error("INTELLI-TAGGER STUDIO: Taxonomy fetch failed:", err);
         }
         const dialog = document.getElementById('it-genre-dialog');
         const select = document.getElementById('it-genre-select');
@@ -297,5 +297,5 @@ window.metaforge.intelli_tagger = {
     }
 };
 
-window.metaforge.intelli_tagger.init();
+window.intellitagger.intelli_tagger.init();
 /* --- END OF FILE intelli-tagger.js --- */

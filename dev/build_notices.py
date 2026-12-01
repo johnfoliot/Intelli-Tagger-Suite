@@ -1,9 +1,9 @@
 # ======================================================================
-# MetaForge Dev Tool: third-party library list for the About page
+# Intelli-Tagger Studio Dev Tool: third-party library list for the About page
 # Physical Location: \dev\build_notices.py
 # ======================================================================
 """
-Writes licenses/python_libraries.json: every Python library MetaForge runs
+Writes licenses/python_libraries.json: every Python library Intelli-Tagger Studio runs
 on, with its version, licence and home page, read from the installed
 packages (the virtual environment and the vendored common/lib folder).
 
@@ -12,7 +12,7 @@ library is added, removed or upgraded, and commit the result.
 
     venv\\Scripts\\python.exe dev\\build_notices.py
 
-Tools that only build MetaForge (PyInstaller and friends) are left out:
+Tools that only build Intelli-Tagger Studio (PyInstaller and friends) are left out:
 they are not part of the running program.
 """
 import json
@@ -106,7 +106,7 @@ def main():
         entry = {"name": name, "version": dist.version, "licence": licence or "Not stated", "url": _url(md)}
         if key in USED_FOR:
             entry["used_for"] = USED_FOR[key]
-        # The vendored copy (scanned second) wins when both exist: it is the one MetaForge loads.
+        # The vendored copy (scanned second) wins when both exist: it is the one Intelli-Tagger Studio loads.
         found[key] = entry
     libs = sorted(found.values(), key=lambda e: e["name"].lower())
     OUT.parent.mkdir(parents=True, exist_ok=True)

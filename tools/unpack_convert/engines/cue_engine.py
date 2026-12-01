@@ -1,6 +1,6 @@
 # --- START OF FILE cue_engine.py ---
 # ======================================================================
-# MetaForge Spoke: CUE Engine
+# Intelli-Tagger Studio Spoke: CUE Engine
 # Role: Parses CUE sheets and executes FFmpeg splitting.
 # Build 7.4.1: Accurate out-of-spec timestamp warning wording.
 # ======================================================================

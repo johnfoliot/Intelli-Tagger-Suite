@@ -1,6 +1,6 @@
 # --- START OF FILE id_engine.py ---
 # ======================================================================
-# MetaForge Engine: Identity Recovery (Phase 6)
+# Intelli-Tagger Studio Engine: Identity Recovery (Phase 6)
 # Role: Deterministic Identity Resolver (NON-DESTRUCTIVE)
 # Build 2.2.1: Schema preservation + MB field normalization fix
 # Physical Location: \tools\intelli-tagger\engines\id_engine.py

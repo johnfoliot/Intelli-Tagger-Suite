@@ -1,6 +1,6 @@
 # --- START OF FILE [D:\MetaForge Suite\common\io_bridge.py] ---
 # ======================================================================
-# MetaForge Shared Primitive: IO Bridge
+# Intelli-Tagger Studio Shared Primitive: IO Bridge
 # Physical Location: \common\io_bridge.py
 # Build 1.0.0: Standardized path validation and directory scanning.
 # ======================================================================
@@ -50,7 +50,7 @@ def get_audio_targets(folder_path, recursive=False):
 # --- [ DIAGNOSTIC SUITE ] ---
 
 def run_diagnostics():
-    print("\n--- MetaForge Primitive Diagnostic: IO Bridge ---")
+    print("\n--- Intelli-Tagger Studio Primitive Diagnostic: IO Bridge ---")
     
     # Test 1: Path Validation
     print("[1/2] Testing Path Validation...", end=" ")

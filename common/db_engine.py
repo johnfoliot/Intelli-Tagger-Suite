@@ -1,6 +1,6 @@
 # --- START OF FILE db_engine.py ---
 # ======================================================================
-# MetaForge Shared Primitive: Database Engine
+# Intelli-Tagger Studio Shared Primitive: Database Engine
 # Physical Location: \common\db_engine.py
 # Build 1.0.2: Implemented Path Bootstrap for standalone unit testing.
 # ======================================================================
@@ -62,7 +62,7 @@ def execute_query(query, params=(), commit=False):
 # This block only runs when the file is executed directly.
 
 def run_diagnostics():
-    print("\n--- MetaForge Primitive Diagnostic: Database Engine ---")
+    print("\n--- Intelli-Tagger Studio Primitive Diagnostic: Database Engine ---")
     
     # Test 1: Connectivity
     print("[1/2] Testing Connection to Master DB...", end=" ")

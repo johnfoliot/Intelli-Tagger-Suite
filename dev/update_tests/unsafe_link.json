@@ -3,6 +3,6 @@
     "latest_version": "2.0.1",
     "priority": "optional",
     "title": "TEST SCENARIO: a link that isn't GitHub",
-    "notes": "The link below points away from GitHub, so MetaForge must refuse to show it.",
+    "notes": "The link below points away from GitHub, so Intelli-Tagger Studio must refuse to show it.",
     "url": "https://example.com/not-github"
 }

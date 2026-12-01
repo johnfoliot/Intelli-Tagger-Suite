@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Mini-Engine: Preferences Handler
+# Intelli-Tagger Studio Mini-Engine: Preferences Handler
 # Physical Location: \tools\settings\engines\pref_engine.py
 # v2 (2026-11-17, theme folders): the chosen theme is saved as theme_id
 # (its folder name). An older preferences file is carried over once: its

@@ -5,7 +5,7 @@
  * Build 5.2.3: Accessibility Hardening (Emoji Scrub) and Persistence Sync.
  */
 
-window.metaforge.settings.toolbar = {
+window.intellitagger.settings.toolbar = {
     /**
      * Entry Point: Fetches tool manifests and saved layout from Python.
      */
@@ -38,7 +38,7 @@ window.metaforge.settings.toolbar = {
     /**
      * v2 (2026-11-13): "Show names under toolbar icons". Saved as
      * toolbar_labels in preferences.json (default off) and applied
-     * immediately via mfApplyToolbarLabels (metaforge_core.js).
+     * immediately via mfApplyToolbarLabels (intellitagger_core.js).
      */
     initLabelsPref: async function() {
         const box = document.getElementById('pref-toolbar-labels');
@@ -53,7 +53,7 @@ window.metaforge.settings.toolbar = {
 
         box.addEventListener('change', async () => {
             const on = box.checked;
-            // Same shared path as the rail toggle and Ctrl+B (metaforge_core.js)
+            // Same shared path as the rail toggle and Ctrl+B (intellitagger_core.js)
             const saved = await window.mfSetToolbarLabels(on);
             status.textContent = !saved
                 ? "The setting is applied for now but couldn't be saved."
@@ -163,7 +163,7 @@ window.metaforge.settings.toolbar = {
     },
 
     say: function(msg, kind = '') {
-        window.metaforge.settings.say('set-toolbar-status', msg, kind);
+        window.intellitagger.settings.say('set-toolbar-status', msg, kind);
     },
 
     /**

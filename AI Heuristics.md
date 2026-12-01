@@ -88,4 +88,4 @@ The philosophy behind the suite of tools that comprise Intelli-Tagger Studio is 
 
 Intelli-Tagger Studio is a personal tool, not a bot account, and every edit it helps produce goes through a real person reading a real MusicBrainz page before submission. This document exists so that claim doesn't have to be taken on faith — the methodology above is what actually runs, and it's linked directly from the edit notes it produces.
 
-Questions or concerns about a specific edit are welcome — see the [MetaForge Suite repository](https://github.com/johnfoliot/MetaForge-Suite) for contact details.
+Questions or concerns about a specific edit are welcome — see the [Intelli-Tagger Suite repository](https://github.com/johnfoliot/MetaForge-Suite) for contact details.

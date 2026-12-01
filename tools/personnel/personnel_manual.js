@@ -5,8 +5,8 @@
  * Physical Location: \tools\personnel\personnel_manual.js
  */
 
-window.metaforge = window.metaforge || {};
-window.metaforge.personnel_manual = {
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.personnel_manual = {
 
     open: function() {
         const modal = document.getElementById('p-manual-modal');
@@ -31,10 +31,10 @@ window.metaforge.personnel_manual = {
 
         if (name && role) {
             // Push directly to the primary Personnel state
-            window.metaforge.personnel.state.mapping.push({ name: name, role: role });
+            window.intellitagger.personnel.state.mapping.push({ name: name, role: role });
             
             // Re-render the main mapping UI using the existing function
-            window.metaforge.personnel.renderMapping();
+            window.intellitagger.personnel.renderMapping();
             
             // Activate the commit button (mirroring your existing logic)
             const commitBtn = document.getElementById('p-commit-btn');

@@ -15,9 +15,9 @@
  * ======================================================================
  */
 
-window.metaforge = window.metaforge || {};
+window.intellitagger = window.intellitagger || {};
 
-window.metaforge.musicbrainz_id = {
+window.intellitagger.musicbrainz_id = {
     state: {
         localPath: "",
         localTrackCount: 0,
@@ -613,5 +613,5 @@ window.metaforge.musicbrainz_id = {
     }
 };
 
-window.metaforge.musicbrainz_id.init();
+window.intellitagger.musicbrainz_id.init();
 /* --- END OF FILE musicbrainz_id.js --- */

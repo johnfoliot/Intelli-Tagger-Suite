@@ -1,6 +1,6 @@
 # --- START OF FILE unpack_convert.py ---
 # ======================================================================
-# MetaForge Tool Hub: Unpack & Convert
+# Intelli-Tagger Studio Tool Hub: Unpack & Convert
 # Role: Primary tool orchestrator for ingestion and standardization.
 # Build 7.10.0: Audio-Bearing Disc Detection + DSD Engine + Offset Source.
 # Physical Location: \tools\unpack_convert\unpack_convert.py
@@ -46,7 +46,7 @@ def run_logic(action, tools_dir, env_path):
     if action == "run_unpack":
         data = request.json
         # v2: one event stream -> the on-screen Activity log (NDJSON, drawn
-        # by MFEvents in metaforge_core.js) AND the album's MetaForge.log.
+        # by MFEvents in intellitagger_core.js) AND the album's Intelli-Tagger.log.
         return Response(
             stream_with_context(run_stream(_orchestrate_workflow(data, env_path),
                                            TOOL_NAME, log_root=data.get('path'))),

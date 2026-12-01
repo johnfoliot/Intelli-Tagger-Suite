@@ -1,6 +1,6 @@
 # --- START OF FILE acoustid.py ---
 # ======================================================================
-# MetaForge Tool Logic: AcoustID Manager
+# Intelli-Tagger Studio Tool Logic: AcoustID Manager
 # v2 (2026-11-16): rebuilt.
 #   Step 1 submits fingerprints AcoustID doesn't know yet and KEEPS the
 #   submission number AcoustID returns. Step 2 asks AcoustID for the status

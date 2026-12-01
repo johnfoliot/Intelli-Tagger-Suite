@@ -5,11 +5,11 @@
  * type "remove" to confirm. The server backs up first and never touches
  * music files (engines/fixer_engine.py, engines/identity_ops.py).
  */
-window.metaforge = window.metaforge || {};
-window.metaforge.database_tools = window.metaforge.database_tools || {};
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.database_tools = window.intellitagger.database_tools || {};
 
 (function () {
-    const D = window.metaforge.database_tools;
+    const D = window.intellitagger.database_tools;
     const R = D.remove = { items: new Map() };
     const GROUPS = [['artist', 'Artists'], ['album', 'Albums'], ['track', 'Tracks'], ['credit', 'Credits']];
     const ONE = { artist: 'artist', album: 'album', track: 'track', credit: 'credit' };

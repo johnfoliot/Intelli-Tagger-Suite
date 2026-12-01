@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Dev Tool: v2 standard screen header + shared Help (one-off)
+# Intelli-Tagger Studio Dev Tool: v2 standard screen header + shared Help (one-off)
 # Physical Location: \dev\standardize_headers.py
 # ======================================================================
 """
@@ -147,8 +147,8 @@ for tool_id, title in TITLES.items():
     if js_text is not None:
         js_new, gone = remove_js_members(js_text, ["openHelp", "closeHelp", "trapFocus"])
         js_new, gone2 = remove_js_statements(js_new, [
-            "window.metaforge.database_tools.openHelp", "window.metaforge.database_tools.closeHelp",
-            "window.metaforge.database"])
+            "window.intellitagger.database_tools.openHelp", "window.intellitagger.database_tools.closeHelp",
+            "window.intellitagger.database"])
         if gone or gone2:
             changes.append("js removed: " + ", ".join(gone + [g.split('.')[-1] for g in gone2]))
     man = tdir / "manifest.json"

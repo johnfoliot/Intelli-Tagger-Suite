@@ -9,7 +9,7 @@
  * closed "isn't offered" disclosure with the reason.
  */
 (function () {
-    const S = window.metaforge.settings;
+    const S = window.intellitagger.settings;
     const $ = (id) => document.getElementById(id);
     const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
     const LABELS = {

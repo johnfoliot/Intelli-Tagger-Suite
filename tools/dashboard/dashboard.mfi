@@ -1,5 +1,5 @@
 <!-- ======================================================================
-     MetaForge Tool UI: Dashboard
+     Intelli-Tagger Studio Tool UI: Dashboard
      v2 (2026-11-16). The frame: tiles are plug-ins in tiles\<id>\ (found
      like tools are), laid out in Settings > Dashboard
      (data\dashboard\layout.json); each loads its own data. Plan:
@@ -144,7 +144,7 @@
 </dialog>
 
 <script>
-    if (window.metaforge && window.metaforge.dashboard) {
-        window.metaforge.dashboard.init();
+    if (window.intellitagger && window.intellitagger.dashboard) {
+        window.intellitagger.dashboard.init();
     }
 </script>

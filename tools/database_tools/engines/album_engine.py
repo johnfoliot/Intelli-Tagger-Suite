@@ -379,7 +379,7 @@ def _save_album():
     # Personnel sync -- targeted per-row update/insert/delete, NOT a blanket
     # delete-all-then-reinsert-all. The old approach wiped every edge for
     # the album on every save (even an unrelated cover-art fix), relabeling
-    # every row's provenance to "MetaForge" and losing confidence/
+    # every row's provenance to "Intelli-Tagger Studio" and losing confidence/
     # evidence_scope/evidence_detail regardless of source -- it also
     # bypassed edge_normalizer's classify_role() in favor of a separate,
     # narrower ROLE_MAP. Only rows the user actually added, edited, or
@@ -454,7 +454,7 @@ def _save_album():
             relation_type, confidence = classify_role(role, role_config)
             edge_store.update_edge_by_id(
                 edge_id, target_id=tid, relation_type=relation_type,
-                role=role, confidence=confidence, provenance="MetaForge (Manual)",
+                role=role, confidence=confidence, provenance="Intelli-Tagger Studio (Manual)",
                 evidence_scope=evidence_scope, evidence_detail=evidence_detail
             )
         else:
@@ -465,7 +465,7 @@ def _save_album():
             edge_store.upsert_edge(
                 source_type="album", source_id=mf_id, target_type="artist", target_id=tid,
                 relation_type=relation_type, role=role,
-                confidence=confidence, provenance="MetaForge (Manual)",
+                confidence=confidence, provenance="Intelli-Tagger Studio (Manual)",
                 evidence_scope=evidence_scope, evidence_detail=evidence_detail
             )
 

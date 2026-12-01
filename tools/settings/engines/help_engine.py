@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Mini-Engine: Documentation Aggregator
+# Intelli-Tagger Studio Mini-Engine: Documentation Aggregator
 # Physical Location: \tools\settings\engines\help_engine.py
 # ======================================================================
 import json

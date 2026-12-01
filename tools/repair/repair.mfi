@@ -1,6 +1,6 @@
 <!-- --- START OF FILE repair.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: Audio Repair
+     Intelli-Tagger Studio Interface: Audio Repair
      v2 (2026-11-16): rebuilt. The list on the left (each file's album and
      why it was queued, with Remove); Repair pinned under it; progress,
      Stop and the shared Activity log (MFEvents) on the right. Native

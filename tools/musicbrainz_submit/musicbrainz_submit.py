@@ -25,7 +25,7 @@
 #             editor in a companion window; the script adds them, writes one
 #             edit note, and STOPS. The user clicks "Enter edit". Nothing
 #             here submits itself.
-#   Done:     afterwards MetaForge re-reads the release; credits now on
+#   Done:     afterwards Intelli-Tagger Studio re-reads the release; credits now on
 #             MusicBrainz are marked submitted and written to the
 #             remediation log. No "Mark Submitted" button.
 #
@@ -59,11 +59,11 @@ REMEDIATION_LOG = MB_DIR / "remediation_log.jsonl"
 ARTIST_MATCH_CACHE = MB_DIR / "artist_match_cache.json"
 ARTIST_CACHE_DAYS = 30
 
-METAFORGE_HEURISTICS_URL = "https://github.com/johnfoliot/MetaForge-Suite/blob/main/AI%20Heuristics.md"
+INTELLITAGGER_HEURISTICS_URL = "https://github.com/johnfoliot/MetaForge-Suite/blob/main/AI%20Heuristics.md"
 BATCH_SIZE = 25
 
 # --- [ QUEUE RULE ] ---------------------------------------------------------
-QUEUE_SOURCES = {"Discogs", "AllMusic", "Wikipedia", "MetaForge (Manual)"}
+QUEUE_SOURCES = {"Discogs", "AllMusic", "Wikipedia", "Intelli-Tagger Studio (Manual)"}
 # AI-found credits (and ones confirmed with Personnel's quick toggle) are sent
 # only after the submitter checked a source page and found it explicit or
 # inferred evidence. Anecdotal checks and no-source confirmations stay home.
@@ -73,11 +73,11 @@ SOURCE_PHRASE = {
     "Discogs": "Discogs release credits",
     "AllMusic": "AllMusic album credits",
     "Wikipedia": "the Wikipedia article on this album",
-    "MetaForge (Manual)": "the submitter's own research",
+    "Intelli-Tagger Studio (Manual)": "the submitter's own research",
     "Submitter Confirmed": "a source the submitter checked",
     "AI Web Search": "a source the submitter checked",
 }
-SOURCE_LABEL = {"MetaForge (Manual)": "Your entry", "Submitter Confirmed": "Confirmed by you"}
+SOURCE_LABEL = {"Intelli-Tagger Studio (Manual)": "Your entry", "Submitter Confirmed": "Confirmed by you"}
 
 VERIFICATION_TIER_EDIT_NOTE_TEXT = {
     "explicit": "The submitter directly confirmed this against an independent source.",
@@ -316,7 +316,7 @@ def _log_remediation(payload):
 # --- [ THE QUEUE ] ----------------------------------------------------------
 
 def _build_queue():
-    """Every queue credit, latest log line per key, still believed by MetaForge's own DB.
+    """Every queue credit, latest log line per key, still believed by Intelli-Tagger Studio's own DB.
 
     1.x took ~100 s here: one edges query per album (77 s) and the junk-role
     regexes rebuilt 5.3 million times (47 s). Now: one edges query, one
@@ -362,7 +362,7 @@ def _build_queue():
                     and _norm(name) == _norm(c.get("artist"))):
                 continue   # "the artist performed on their own album": MusicBrainz already knows
             if (c.get("target_id"), role.strip().lower()) not in live.get(mf_id, ()):
-                continue   # deleted from MetaForge's database since it was logged
+                continue   # deleted from Intelli-Tagger Studio's database since it was logged
             key = _candidate_key(c)
             old = by_key.get(key)
             if not old or c.get("timestamp", "") >= old.get("timestamp", ""):
@@ -874,7 +874,7 @@ def _batch():
     head = "Release relationships added from published credits for this release:"
     foot = ("Artists were matched by MusicBrainz ID, by a unique exact name match, "
             "or chosen by the submitter.\n\n"
-            f"Proposed with Intelli-Tagger Studio. Methodology: {METAFORGE_HEURISTICS_URL}")
+            f"Proposed with Intelli-Tagger Studio. Methodology: {INTELLITAGGER_HEURISTICS_URL}")
     report = request.host_url.rstrip("/") + f"/mb_report/{token}"
     script = _automation_js(items, head, foot, report)
     return jsonify({"status": "ok", "token": token, "count": len(items),

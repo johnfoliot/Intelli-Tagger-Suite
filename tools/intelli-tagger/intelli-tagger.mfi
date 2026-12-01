@@ -1,6 +1,6 @@
 <!-- --- START OF FILE intelli-tagger.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: Intelli-Tagger (pipeline step 3 of 3)
+     Intelli-Tagger Studio Interface: Intelli-Tagger (pipeline step 3 of 3)
      v2 (2026-11-13): per-tool pass. No inline styles; shared field and
      type tokens (1.x inline color:#000 made typed text black-on-black in
      the v2 dark theme); the form is a real <form> (Enter starts the run)
@@ -309,8 +309,8 @@
 
 <script>
 (function awakener() {
-    if (window.metaforge?.intelli_tagger?.init) {
-        window.metaforge.intelli_tagger.init();
+    if (window.intellitagger?.intelli_tagger?.init) {
+        window.intellitagger.intelli_tagger.init();
     } else {
         setTimeout(awakener, 50);
     }

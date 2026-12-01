@@ -1,6 +1,6 @@
 <!-- --- START OF FILE musicbrainz_submit.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: MusicBrainz Submit
+     Intelli-Tagger Studio Interface: MusicBrainz Submit
      v2 (2026-11-16): album pass. Left: albums with credits MusicBrainz
      doesn't have (search, order, skipped). Right: one album's credits as
      selected checkboxes grouped by relationship; "Open in MusicBrainz" sends

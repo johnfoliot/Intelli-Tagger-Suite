@@ -11,11 +11,11 @@
  *  - Per-track artists are shown only on compilations: on a single-artist
  *    album every track has the album's artist.
  */
-window.metaforge = window.metaforge || {};
-window.metaforge.database_tools = window.metaforge.database_tools || {};
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.database_tools = window.intellitagger.database_tools || {};
 
 (function () {
-    const D = window.metaforge.database_tools;
+    const D = window.intellitagger.database_tools;
     const B = D.album = { current: null, coverPath: null, taxonomy: null, moods: null };
     const KEEP = '__keep__';
     const KEYS = (() => {

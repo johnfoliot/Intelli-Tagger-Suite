@@ -56,7 +56,7 @@ def initialize_routes(app, window_func, TOOLS_DIR, ENV_PATH, set_file_attribute)
 
         except Exception:
             error_trace = traceback.format_exc()
-            print(f"🔥 MetaForge Dispatcher Error [{tool_id}]:\n{error_trace}")
+            print(f"🔥 Intelli-Tagger Studio Dispatcher Error [{tool_id}]:\n{error_trace}")
             return jsonify({
                 "status": "error", 
                 "message": "Python Execution Error. Check Terminal.",
@@ -64,7 +64,7 @@ def initialize_routes(app, window_func, TOOLS_DIR, ENV_PATH, set_file_attribute)
             }), 500
 
     # --- [ FIRST-RUN SETUP (v2 rebuild, 2026-11-17) ] ---
-    # Used by ui/html/setup.html only, and only until MetaForge is set up:
+    # Used by ui/html/setup.html only, and only until Intelli-Tagger Studio is set up:
     # once the settings file exists both routes refuse (setup can never
     # overwrite real settings). The work is in ui/setup_engine.py.
     import setup_engine
@@ -85,7 +85,7 @@ def initialize_routes(app, window_func, TOOLS_DIR, ENV_PATH, set_file_attribute)
         body, code = setup_engine.save(ENV_PATH, ENV_PATH.parent, request.get_json(silent=True) or {})
         if code == 200:
             # The tools read the keys from the environment: load them now,
-            # so MetaForge works straight away without a restart.
+            # so Intelli-Tagger Studio works straight away without a restart.
             from dotenv import load_dotenv
             load_dotenv(ENV_PATH, override=True)
         return jsonify(body), code

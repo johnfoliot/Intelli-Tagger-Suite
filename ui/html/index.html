@@ -11,7 +11,7 @@
 
     <link rel="stylesheet" href="/ui/css/help.css?v={{ version_id }}">
 	
-    <script src="/ui/js/metaforge_core.js?v={{ version_id }}"></script>
+    <script src="/ui/js/intellitagger_core.js?v={{ version_id }}"></script>
 </head>
 <body>
 
@@ -76,14 +76,14 @@
     </main>
 </div>
 
-    <!-- v2 shared announcer (MFAnnounce, metaforge_core.js): the app's only
+    <!-- v2 shared announcer (MFAnnounce, intellitagger_core.js): the app's only
          live regions. <main> is NOT live any more: the whole tool area being
          a live region read out every change, including whole tool screens. -->
     <div id="mf-announcer" class="mf-visually-hidden" role="status"></div>
     <div id="mf-announcer-urgent" class="mf-visually-hidden" role="alert"></div>
 
     <!-- v2 shared Help dialog: the ONE help panel for every tool, opened by
-         MFHelp.open() (metaforge_core.js) from each tool's header Help button.
+         MFHelp.open() (intellitagger_core.js) from each tool's header Help button.
          Native modal <dialog>: Esc / click outside close it, focus is held
          inside while open and returns to the Help button on close. -->
     <dialog id="mf-help-dialog" class="mf-help-dialog" aria-labelledby="mf-help-title" closedby="any">
@@ -106,6 +106,6 @@
         </span>
     </footer>
     <!-- v2: the 1.x inline switchMode() bridge was removed; toolbar buttons are
-         wired by one delegated listener in metaforge_core.js. -->
+         wired by one delegated listener in intellitagger_core.js. -->
 </body>
 </html>

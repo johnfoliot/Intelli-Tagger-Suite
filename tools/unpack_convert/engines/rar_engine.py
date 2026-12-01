@@ -1,6 +1,6 @@
 # --- START OF FILE rar_engine.py ---
 # ======================================================================
-# MetaForge Spoke: RAR Engine
+# Intelli-Tagger Studio Spoke: RAR Engine
 # Role: Extracts RAR archives, handles spanned volumes, real-time progress.
 # Build 1.2.0: Verified-Success Deletion + Same-Drive Staging.
 # Physical Location: \tools\unpack_convert\engines\rar_engine.py

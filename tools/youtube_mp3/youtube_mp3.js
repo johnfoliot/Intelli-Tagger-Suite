@@ -7,9 +7,9 @@
  * every start time can be played and corrected before the MP3s are made.
  * The tool's script loads once per page; init() runs on every visit.
  */
-window.metaforge = window.metaforge || {};
+window.intellitagger = window.intellitagger || {};
 
-window.metaforge.youtube_mp3 = {
+window.intellitagger.youtube_mp3 = {
     running: false,
     info: null,          // the last lookup
     stage: null,         // song | playlist | album-list | album-review

@@ -18,8 +18,8 @@
  *    offers Bio Builder only when the artist has no bio yet (John).
  */
 
-window.metaforge = window.metaforge || {};
-window.metaforge.personnel = {
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.personnel = {
     state: {
         localPath: "",
         mapping: [],
@@ -432,7 +432,7 @@ window.metaforge.personnel = {
         const scope = row.evidence_scope === 'track' && row.evidence_detail ? `Track ${row.evidence_detail}`
                     : (row.evidence_scope === 'album' ? 'Album-wide' : '');
         const tier = row.verification_tier ? `Verified: ${row.verification_tier.charAt(0).toUpperCase()}${row.verification_tier.slice(1)}` : '';
-        const facts = [row.provenance || 'MetaForge (Manual)',
+        const facts = [row.provenance || 'Intelli-Tagger Studio (Manual)',
                        row.confidence !== undefined ? `confidence ${row.confidence}` : '', scope, tier].filter(Boolean).join(' · ');
         meta.append(el('span', '', facts));
         roleTd.append(meta);
@@ -522,7 +522,7 @@ window.metaforge.personnel = {
     },
 
     addManualRow: function() {
-        this.state.mapping.push({ name: "", role: "", provenance: "MetaForge (Manual)" });
+        this.state.mapping.push({ name: "", role: "", provenance: "Intelli-Tagger Studio (Manual)" });
         this.renderMapping({ idx: this.state.mapping.length - 1, sel: '.p-map-name' });
     },
 
@@ -556,8 +556,8 @@ window.metaforge.personnel = {
         const album = this.$('p-album-input').value.trim();
         const query = encodeURIComponent(`${artist} ${album}`.trim());
         // Just a URL for a companion window, the same as typing into
-        // AllMusic's own search; MetaForge never fetches AllMusic itself.
-        window.open(`https://www.allmusic.com/search/albums/${query}`, 'metaforge_allmusic_lookup');
+        // AllMusic's own search; Intelli-Tagger Studio never fetches AllMusic itself.
+        window.open(`https://www.allmusic.com/search/albums/${query}`, 'intellitagger_allmusic_lookup');
         const dlg = this.$('p-allmusic-dialog');
         this.$('p-allmusic-paste').textContent = '';
         dlg.returnValue = '';
@@ -645,7 +645,7 @@ window.metaforge.personnel = {
                 this.updateStatus(data.message || "Nothing was saved.", "error", true);
             }
         } catch (e) {
-            console.error("MetaForge Commit Error:", e);
+            console.error("Intelli-Tagger Studio Commit Error:", e);
             this.updateStatus(`Nothing was saved: ${e.message}`, "error", true);
         } finally {
             this.state.isLocked = false;
@@ -662,8 +662,8 @@ window.metaforge.personnel = {
 };
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => window.metaforge.personnel.init());
+    document.addEventListener('DOMContentLoaded', () => window.intellitagger.personnel.init());
 } else {
-    window.metaforge.personnel.init();
+    window.intellitagger.personnel.init();
 }
 /* --- END OF FILE personnel.js --- */

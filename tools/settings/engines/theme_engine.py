@@ -1,6 +1,6 @@
 # --- START OF FILE theme_engine.py ---
 # ======================================================================
-# MetaForge Mini-Engine: Themes
+# Intelli-Tagger Studio Mini-Engine: Themes
 # Physical Location: \tools\settings\engines\theme_engine.py
 # v2 (2026-11-17, John): a theme is a FOLDER, found the way tools are:
 #   <themes>/<id>/manifest.json   name, id, version, description, logo_colour
@@ -8,7 +8,7 @@
 #   <themes>/<id>/logo.png        optional: a hand-made logo always wins
 #   manifest "header_image"       optional, rare (Festive, 2026-11-17): a
 #                                 picture in the folder behind the top bar.
-#                                 MetaForge adds that rule itself, so a
+#                                 Intelli-Tagger Studio adds that rule itself, so a
 #                                 theme's own CSS stays colours only.
 #   manifest "style_of"           optional (John, 2026-11-17): what the theme
 #                                 imitates, e.g. "Winamp"; the card shows
@@ -144,7 +144,7 @@ def css_text(theme_id):
         return None
     css = (t["folder"] / "theme.css").read_text(encoding="utf-8")
     if t["header_image"]:
-        css += (f"\n/* Added by MetaForge: header_image from manifest.json */\n"
+        css += (f"\n/* Added by Intelli-Tagger Studio: header_image from manifest.json */\n"
                 f":root {{ --theme-header-image: url(\"/theme_header/{t['id']}\"); }}\n")
     return css
 

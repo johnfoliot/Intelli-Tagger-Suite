@@ -5,9 +5,9 @@
  * event-stream run (MFEvents), Stop, and "OK to leave?" while running.
  * The tool's script loads once per page; init() runs on every visit.
  */
-window.metaforge = window.metaforge || {};
+window.intellitagger = window.intellitagger || {};
 
-window.metaforge.repair = {
+window.intellitagger.repair = {
     running: false,
     count: 0,
 

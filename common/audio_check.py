@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Common: audio checks (v2, 2026-11-16)
+# Intelli-Tagger Studio Common: audio checks (v2, 2026-11-16)
 # Physical Location: \common\audio_check.py
 # ======================================================================
 """

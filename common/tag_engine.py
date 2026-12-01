@@ -1,6 +1,6 @@
 # --- START OF FILE tag_engine.py ---
 # ======================================================================
-# MetaForge Shared Primitive: Tag Engine (Forensic ID3v2.3)
+# Intelli-Tagger Studio Shared Primitive: Tag Engine (Forensic ID3v2.3)
 # Physical Location: \common\tag_engine.py
 # Build 1.0.3: Binary APIC Support & UTF-16 BOM Compliance.
 # ======================================================================
@@ -36,7 +36,7 @@ def update_tags(file_path, metadata):
         except ID3NoHeaderError:
             tags = ID3()
 
-        # Mapping internal MetaForge keys to ID3v2.3 Frames
+        # Mapping internal Intelli-Tagger Studio keys to ID3v2.3 Frames
         mapping = {
             'title': (TIT2, 'TIT2'),
             'artist': (TPE1, 'TPE1'),
@@ -83,7 +83,7 @@ def update_tags(file_path, metadata):
                 tags.delall("UFID:http://musicbrainz.org")
                 tags.add(UFID(owner="http://musicbrainz.org", data=str(value).encode("utf-8")))
 
-            # Handle custom MetaForge Forensic IDs (TXXX)
+            # Handle custom Intelli-Tagger Studio Forensic IDs (TXXX)
             elif key.startswith('mf_'):
                 tags.add(TXXX(encoding=1, desc=key.upper(), text=[str(value)]))
 
@@ -152,7 +152,7 @@ def sanitize_file(file_path, preserve_list):
 # --- [ DIAGNOSTIC SUITE ] ---
 
 def run_diagnostics():
-    print("\n--- MetaForge Primitive Diagnostic: Tag Engine (Build 1.0.3) ---")
+    print("\n--- Intelli-Tagger Studio Primitive Diagnostic: Tag Engine (Build 1.0.3) ---")
     
     test_file = PROJECT_ROOT / "temp_diag_test.mp3"
     test_file.write_bytes(b'\x00' * 1024) 

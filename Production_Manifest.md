@@ -1,7 +1,7 @@
-# MetaForge Suite: Production & Engineering Standards
+# Intelli-Tagger Suite: Production & Engineering Standards
 
 ## 1. Architectural Philosophy
-MetaForge is a **Plugin-Based Suite**. The core system (Shell) acts as an orchestrator, while functionality is siloed into independent tool modules.
+Intelli-Tagger Studio is a **Plugin-Based Suite**. The core system (Shell) acts as an orchestrator, while functionality is siloed into independent tool modules.
 
 ### Directory Structure
 - `\ui`: The Application Shell (Flask, Global CSS, Base Templates).
@@ -22,7 +22,7 @@ Every tool must contain a `manifest.json`. The Shell performs a "Discovery Scan"
 
 
 ### UI Fragments (.mfi)
-- Tool UIs are authored as `.mfi` (MetaForge Include) files.
+- Tool UIs are authored as `.mfi` (Intelli-Tagger Studio Include) files.
 - **Elastic Layouts:** Fragments must not use hardcoded `vh` heights. They must be designed to fill the "Stage" container provided by the Shell.
 - **Scoped CSS:** All tool-specific styles must be scoped to the tool's ID to prevent global style leakage.
 
@@ -31,7 +31,7 @@ Every tool must contain a `manifest.json`. The Shell performs a "Discovery Scan"
 ## 3. UI/UX & Accessibility Standards
 - **Compliance:** All UI output content MUST (RFC 2119) comply with WCAG 2.2 (https://www.w3.org/TR/WCAG21/). Interactive components must either use native elements (&lt;button&gt;) or include the appropriate ARIA markup (https://www.w3.org/TR/wai-aria-1.3/) Structural decisions and communication strategies reference the W3C Making Content Usable for People with Cognitive and Learning Disabilities (https://www.w3.org/TR/coga-usable/)
 - **Typography:** `text-align: justify` is strictly prohibited.
-- **Color System:** All styles must reference the MetaForge Unified Palette via CSS Variables.
+- **Color System:** All styles must reference the Intelli-Tagger Studio Unified Palette via CSS Variables.
 - **Hierarchy:** Use semantic HTML (`<thead>`, `<main>`, `<section>`) to ensure WCAG compliance and professional-grade document structure.
 - **Responsiveness:** Use Flexbox/Grid for "elastic" containers that adapt to window resizing.
 

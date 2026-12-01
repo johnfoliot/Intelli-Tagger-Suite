@@ -1,17 +1,17 @@
 /* --- START OF FILE unpack_convert.js --- */
 /**
  * ======================================================================
- * MetaForge Logic Bridge: Unpack & Convert
+ * Intelli-Tagger Studio Logic Bridge: Unpack & Convert
  * Build 8.2.2: Removed stray Intelli-Tagger path reference in run().
  * Role: Transitions path context to Step 2 (MusicBrainz IDs).
  * Accessibility: WCAG 2.2 AA | COGA 4.5.10 (Feedback Loops)
  * ======================================================================
  */
 
-console.log("METAFORGE: unpack_convert.js Build 8.2.2 active...");
+console.log("INTELLI-TAGGER STUDIO: unpack_convert.js Build 8.2.2 active...");
 
-window.metaforge = window.metaforge || {};
-window.metaforge.unpack_convert = {
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.unpack_convert = {
     lastTrigger: null,
     observer: null,
 
@@ -127,7 +127,7 @@ window.metaforge.unpack_convert = {
                 this.validate();
 
             } catch (e) {
-                console.error("METAFORGE: Sync Failure:", e);
+                console.error("INTELLI-TAGGER STUDIO: Sync Failure:", e);
                 if (toolHeader) toolHeader.removeAttribute('data-synced');
             }
         }, 10);
@@ -308,7 +308,7 @@ window.metaforge.unpack_convert = {
             });
 
             // v2: events + signals via MFEvents; the "ready for tagging"
-            // line comes from the server (and so is in MetaForge.log too).
+            // line comes from the server (and so is in Intelli-Tagger.log too).
             await window.MFEvents.read(res, {
                 log: consoleBox,
                 onSignal: (name) => {
@@ -472,7 +472,7 @@ window.metaforge.unpack_convert = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ category: this.lockedCategoryValue })
-        }).catch(err => console.error("METAFORGE: Failed to persist category lock:", err));
+        }).catch(err => console.error("INTELLI-TAGGER STUDIO: Failed to persist category lock:", err));
     },
 
     /**
@@ -530,7 +530,7 @@ window.metaforge.unpack_convert = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ artist: this.lockedArtistValue })
-        }).catch(err => console.error("METAFORGE: Failed to persist artist lock:", err));
+        }).catch(err => console.error("INTELLI-TAGGER STUDIO: Failed to persist artist lock:", err));
     },
 
     populateSelect: function(select, items) {
@@ -569,7 +569,7 @@ window.metaforge.unpack_convert = {
         if (label) label.innerText = 'Starting Unpack & Convert...';
         if (consoleBox) consoleBox.replaceChildren();
         // No explicit scrollbar sync needed here -- MFScrollbar's
-        // MutationObserver (metaforge_core.js) auto-detects this console
+        // MutationObserver (intellitagger_core.js) auto-detects this console
         // reset and resyncs the shared custom scrollbar itself.
 
         document.getElementById('upk-cover-step')?.remove();
@@ -596,7 +596,7 @@ window.metaforge.unpack_convert = {
             });
 
             // v2 (Phase 0.3): the engines send events, not HTML. MFEvents
-            // (metaforge_core.js) draws them and hands the control signals
+            // (intellitagger_core.js) draws them and hands the control signals
             // here; the 1.x hidden-marker scanning (PROGRESS / ART_READY /
             // "ready for tagging." text matches) is gone.
             let hasArtReady = false;
@@ -629,11 +629,11 @@ window.metaforge.unpack_convert = {
 
 
     // Custom scrollbar for #unpacker-console is no longer wired here --
-    // it now uses the shared MFScrollbar utility (metaforge_core.js),
+    // it now uses the shared MFScrollbar utility (intellitagger_core.js),
     // auto-attached via unpack_convert.mfi's .mf-custom-scrollbar markup.
 };
 
-window.metaforge.unpack_convert.init();
-window.metaforge.unpack_convert.setupReentryWatcher();
+window.intellitagger.unpack_convert.init();
+window.intellitagger.unpack_convert.setupReentryWatcher();
 
 // --- END OF FILE unpack_convert.js ---

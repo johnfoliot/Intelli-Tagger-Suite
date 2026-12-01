@@ -1,6 +1,6 @@
 # ======================================================================
-# MetaForge Engine: Relational & Physical Commit (Phase 7)
-# Location: MetaForge Suite\tools\intelli-tagger\engines\commit_engine.py
+# Intelli-Tagger Studio Engine: Relational & Physical Commit (Phase 7)
+# Location: Intelli-Tagger Suite\tools\intelli-tagger\engines\commit_engine.py
 # Role: PURE Persistence Layer (Write-Only Authority)
 # Build 2.3.1: Database schema alignment remediation
 # ======================================================================
@@ -300,7 +300,7 @@ def execute_commit(
                 release_year=release_year
             )
     except Exception as e:
-        yield event("warning", f"The MetaForge.log summary couldn't be written: {e}")
+        yield event("warning", f"The Intelli-Tagger.log summary couldn't be written: {e}")
 
     saved_where = " and saved to the Intelli-Tagger Studio database" if (db_requested and db_ok) else ""
     if tagged_count:
@@ -326,9 +326,9 @@ def _write_physical_tags(file_path, data, album_reissue_year):
 
     tags.delall("UFID:http://musicbrainz.org")
     tags.delall("COMM")
-    # Only clear the specific TXXX fields MetaForge itself manages (current
-    # names plus prior MetaForge-internal names, for migration) -- leave any
-    # other TXXX data on the file (Picard tags MetaForge doesn't own, tags
+    # Only clear the specific TXXX fields Intelli-Tagger Studio itself manages (current
+    # names plus prior Intelli-Tagger Studio-internal names, for migration) -- leave any
+    # other TXXX data on the file (Picard tags Intelli-Tagger Studio doesn't own, tags
     # from earlier pipeline stages like Unpack/Convert's CATEGORY, etc.) untouched.
     MANAGED_TXXX = [
         "MusicBrainz Artist Id", "MusicBrainz Album Id",

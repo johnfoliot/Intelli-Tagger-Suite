@@ -1,6 +1,6 @@
 # --- START OF FILE taxonomy_engine.py ---
 # ======================================================================
-# MetaForge Mini-Engine: Taxonomy (genres and sub-genres)
+# Intelli-Tagger Studio Mini-Engine: Taxonomy (genres and sub-genres)
 # Physical Location: \tools\settings\engines\taxonomy_engine.py
 # v2 (2026-11-15):
 #  - save() keeps a backup of the previous taxonomy.json first

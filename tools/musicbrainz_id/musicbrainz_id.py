@@ -1,7 +1,7 @@
 # ======================================================================
 # Intelli-Tagger Studio: MusicBrainz Forensic Logic (Structural Sync Build)
 # Build 2.25.0: Single-hop enriched release resolution (no recording hop)
-# Location: MetaForge Suite\tools\musicbrainz_id\musicbrainz_id.py
+# Location: Intelli-Tagger Suite\tools\musicbrainz_id\musicbrainz_id.py
 # ======================================================================
 
 import os
@@ -16,7 +16,7 @@ from mutagen.id3 import ID3, TXXX, UFID, TYER, TRCK, ID3NoHeaderError
 
 from common import io_bridge
 from common import mb_client
-from common.mf_events import event, signal, run_stream   # v2 event stream (Phase 0.3)
+from common.mf_events import event, signal, run_stream, album_log_path   # v2 event stream (Phase 0.3)
 
 # All MusicBrainz traffic goes through common/mb_client.py (shared pace,
 # retries on "busy", timeouts). Only the per-user User-Agent lives here.
@@ -55,7 +55,7 @@ def _own_title(path):
 
 
 def get_mb_headers(env_path=None):
-    """Only the Accept header: common/mb_client adds MetaForge's User-Agent
+    """Only the Accept header: common/mb_client adds Intelli-Tagger Studio's User-Agent
     (with the user's email, as MusicBrainz asks) to every request. This
     used to read the settings file by hand and fall back to a made-up
     address."""
@@ -79,7 +79,7 @@ def run_logic(action, tools_dir, env_path):
 
     if action == "commit":
         # v2: one event per file, streamed to the screen's Activity log and
-        # written to the album's MetaForge.log (common/mf_events.py).
+        # written to the album's Intelli-Tagger.log (common/mf_events.py).
         data = request.json or {}
         return Response(
             stream_with_context(run_stream(commit_ids_to_files(data), "MusicBrainz IDs",
@@ -323,7 +323,7 @@ def get_release_details():
             # "Retrieving MusicBrainz data..." forever (see except below).
             "country_code": (release.get("country") or "??").upper(),
             "artist_country": mb_artist_country,
-            # For the MetaForge.log "MusicBrainz ID" audit block (John's
+            # For the Intelli-Tagger.log "MusicBrainz ID" audit block (John's
             # request, 2026-08-08) -- "Version Selected"/"Format" are the
             # exact fields already shown per-row in the search-results
             # table (see search_musicbrainz()'s own "format" computation
@@ -353,17 +353,17 @@ def get_release_details():
 # =========================================================
 def _write_mb_id_audit_log(root, release_title, artist_seed, fmt, track_count, mb_album_id, inside_run=False):
     """
-    Appends a "MusicBrainz ID" block to MetaForge.log, same header/footer
+    Appends a "MusicBrainz ID" block to Intelli-Tagger.log, same header/footer
     convention as Unpack & Convert's own block (context_engine.write_audit_
     log) and Intelli-Tagger's AUDIT RUN block (it_context_engine.update_
     audit_trail) -- three different tools, three separate writers (matching
     the precedent those two already set: each tool owns its own block's
     content, only the visual format is shared), but this is genuinely new:
-    until now, this tool never wrote to MetaForge.log at all, only
+    until now, this tool never wrote to Intelli-Tagger.log at all, only
     manifest.json (John's report, 2026-08-08 -- the log didn't lay out
     what this tool had actually done, because it never tried to).
     """
-    log_path = root / "MetaForge.log"
+    log_path = album_log_path(root)
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     details = [
@@ -381,8 +381,8 @@ def _write_mb_id_audit_log(root, release_title, artist_seed, fmt, track_count, m
     else:
         log_content = [
             f"\n{'='*60}",
-            f"METAFORGE AUDIT LOG | {timestamp}",
-            "MetaForge Process: MusicBrainz ID",
+            f"INTELLI-TAGGER STUDIO AUDIT LOG | {timestamp}",
+            "Intelli-Tagger Studio Process: MusicBrainz ID",
             f"{'-'*60}",
         ] + details + [f"{'='*60}\n"]
 
@@ -581,7 +581,7 @@ def commit_ids_to_files(data):
         yield event("warning", f"{n_bad} of {total} files were not fully updated (listed above in red). "
                                f"Fix those, then choose the release again to retry")
 
-    # Last, so MetaForge.log reads in order: events, then the SUMMARY,
+    # Last, so Intelli-Tagger.log reads in order: events, then the SUMMARY,
     # then the run's "Finished" footer.
     if n_ok > 0:
         _write_mb_id_audit_log(

@@ -1,6 +1,6 @@
 <!-- --- START OF FILE personnel.mfi --- -->
 <!-- ======================================================================
-     MetaForge Interface: Album Personnel (optional step after Intelli-Tagger)
+     Intelli-Tagger Studio Interface: Album Personnel (optional step after Intelli-Tagger)
      v2 (2026-11-15): per-tool pass. No inline styles; shared type scale;
      the form's main action is "Find credits" (Enter re-runs MusicBrainz +
      Discogs, with the AI fallback) and Wikipedia / AllMusic stay secondary;
@@ -485,8 +485,8 @@
 </dialog>
 
 <script>
-    if (window.metaforge && window.metaforge.personnel) {
-        window.metaforge.personnel.init();
+    if (window.intellitagger && window.intellitagger.personnel) {
+        window.intellitagger.personnel.init();
     }
 </script>
 <!-- --- END OF FILE personnel.mfi --- -->

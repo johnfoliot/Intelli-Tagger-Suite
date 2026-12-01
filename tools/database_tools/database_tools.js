@@ -1,6 +1,6 @@
 // --- START OF FILE database_tools.js ---
 /**
- * MetaForge Tool: Database Tools (hub)
+ * Intelli-Tagger Studio Tool: Database Tools (hub)
  * v2 (2026-11-15): loads the three panel scripts, runs the tabs, and gives
  * them shared helpers: api() (server calls), say() (visible status line +
  * announcement), confirm() (native modal <dialog>; never alert/confirm),
@@ -9,11 +9,11 @@
  * The .mfi is fetched fresh on every visit, so init() re-wires each time;
  * this script itself loads once.
  */
-window.metaforge = window.metaforge || {};
-window.metaforge.database_tools = window.metaforge.database_tools || { booted: false, booting: null };
+window.intellitagger = window.intellitagger || {};
+window.intellitagger.database_tools = window.intellitagger.database_tools || { booted: false, booting: null };
 
 (function () {
-    const D = window.metaforge.database_tools;
+    const D = window.intellitagger.database_tools;
     D.$ = (id) => document.getElementById(id);
 
     D.boot = async function () {
