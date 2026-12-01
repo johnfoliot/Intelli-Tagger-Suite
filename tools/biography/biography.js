@@ -166,7 +166,7 @@ window.metaforge.biography = {
             const result = await res.json();
             const matches = result.status === 'success' ? result.data : [];
             if (!matches.length) {
-                this.setStatus(`No artist called “${query}” is in the MetaForge database.`, 'error', true);
+                this.setStatus(`No artist called “${query}” is in the Intelli-Tagger Studio database.`, 'error', true);
                 return;
             }
             // Exact (case-insensitive) match loads directly. Otherwise the user

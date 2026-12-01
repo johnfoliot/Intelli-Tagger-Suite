@@ -241,7 +241,7 @@ def _orchestrate_tagger_batch(data, env_path):
     yield signal("progress", percent=15, label="Health check")
     yield from health_engine.check_health(root_path, health_summary=health_summary)
 
-    yield signal("progress", percent=25, label="Reviewing and remediating existing metadata")
+    yield signal("progress", percent=25, label="Reviewing and validating existing metadata")
     yield from scrub_engine.scrub_tags(root_path)
 
     yield event("step", "Step 3: Analysing each track (acoustics, identity, genre, original year)")
@@ -423,14 +423,14 @@ def _orchestrate_tagger_batch(data, env_path):
         yield event("warning", f"{problems} track{'s were' if problems != 1 else ' was'}n't fully tagged (listed above in red). "
                                f"Fix {'those' if problems != 1 else 'it'}, then run Intelli-Tagger again")
     elif db_write and not commit.get("db_ok"):
-        yield event("warning", "The tags were written, but the MetaForge database wasn't (see the red line above). "
+        yield event("warning", "The tags were written, but the Intelli-Tagger Studio database wasn't (see the red line above). "
                                "Album Personnel and Bio Builder need the database, so run Intelli-Tagger again once it's fixed")
     else:
         yield event("done", f"{tagged} track{'s' if tagged != 1 else ''} Intelli-Tagged")
         if db_write:
             yield signal("handoff_ready")
         else:
-            yield event("info", "Writing to the MetaForge database was switched off, so Album Personnel and Bio Builder "
+            yield event("info", "Writing to the Intelli-Tagger Studio database was switched off, so Album Personnel and Bio Builder "
                                 "aren't offered (they read from the database)")
 
     if callable(audit_fn) and track_results:

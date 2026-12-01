@@ -19,7 +19,7 @@ from common import config_handler
 
 def get_connection():
     """
-    Establishes a connection to the MetaForge Master Database.
+    Establishes a connection to the Intelli-Tagger Studio Master Database.
     MUST be closed by the calling function to prevent locking.
     """
     db_path = config_handler.DB_PATH

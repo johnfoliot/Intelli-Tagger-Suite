@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Studio: MusicBrainz Forensic Logic (Structural Sync Build)
+# Intelli-Tagger Studio: MusicBrainz Forensic Logic (Structural Sync Build)
 # Build 2.25.0: Single-hop enriched release resolution (no recording hop)
 # Location: MetaForge Suite\tools\musicbrainz_id\musicbrainz_id.py
 # ======================================================================

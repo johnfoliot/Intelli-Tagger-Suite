@@ -1,7 +1,7 @@
 /* --- START OF FILE musicbrainz_id.js --- */
 /**
  * ======================================================================
- * MetaForge Studio: MusicBrainz IDs (pipeline step 2 of 3)
+ * Intelli-Tagger Studio: MusicBrainz IDs (pipeline step 2 of 3)
  * File Location: \tools\musicbrainz_id\musicbrainz_id.js
  * v2 (2026-11-13): per-tool pass.
  *  - Search results: a radio per release (the table stays a table);
@@ -170,7 +170,7 @@ window.metaforge.musicbrainz_id = {
                 this.renderSearchError(data.message || "MusicBrainz search failed.", data.reason);
             }
         } catch (err) {
-            this.renderSearchError("MetaForge could not complete the search (the request got no reply). Try again.", "failed");
+            this.renderSearchError("Intelli-Tagger Studio could not complete the search (the request got no reply). Try again.", "failed");
         }
     },
 

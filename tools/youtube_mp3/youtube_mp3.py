@@ -21,7 +21,7 @@
 # extra generation of loss; Unpack & Convert only renames MP3s.
 #
 # Files:
-#   %APPDATA%\MetaForge\youtube_mp3\<id>\   downloaded audio, deleted
+#   %APPDATA%\Intelli-Tagger\youtube_mp3\<id>\   downloaded audio, deleted
 #                                            once its MP3s are made
 # The album folder isn't remembered: each album goes in its own folder.
 # ======================================================================

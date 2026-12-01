@@ -8,9 +8,9 @@
      open (COGA: no wall of legal text). No headings inside <summary>. -->
 
 <section class="set-about-top" aria-labelledby="set-about-app-h">
-    <h3 id="set-about-app-h">MetaForge Studio <span data-about="version"></span></h3>
-    <p>MetaForge Studio - Music Management for Serious Collectors<br>Copyright &copy; 2026 John Foliot. Proudly made in Canada.</p>
-    <p>MetaForge Studio is free software. You may use it, copy it, change it and share it under the terms of the <strong>GNU General Public License, version 3 or later</strong>.</p>
+    <h3 id="set-about-app-h">Intelli-Tagger Studio <span data-about="version"></span></h3>
+    <p>Intelli-Tagger Studio - Music Management for Serious Collectors<br>Copyright &copy; 2026 John Foliot. Proudly made in Canada.</p>
+    <p>Intelli-Tagger Studio is free software. You may use it, copy it, change it and share it under the terms of the <strong>GNU General Public License, version 3 or later</strong>.</p>
     <p class="set-about-actions">
         <button type="button" class="set-secondary" data-about-text="GPL-3.0.txt" data-about-title="GNU General Public License, version 3">Read the licence</button>
         <a href="https://github.com/johnfoliot/MetaForge-Suite">Project page on GitHub</a>
@@ -19,25 +19,25 @@
 
 <section class="set-about-top" aria-labelledby="set-about-warranty-h">
     <h3 id="set-about-warranty-h">No warranty provided</h3>
-    <p>MetaForge Studio is a robust .mp3 tagging tool that physically changes your music files and their metadata. It writes tags, renames files and folders, and (when required) converts audio formats to .mp3 (V0).</p>
-    <p style="font-size:120%;">⚠️ MetaForge Studio comes with <strong>no warranty of any kind</strong>. While the suite has been extensively tested, there is no such thing as "perfect", and accidents can happen. Keep a backup of anything you can't replace.</p>
+    <p>Intelli-Tagger Studio is a robust .mp3 tagging tool that physically changes your music files and their metadata. It writes tags, renames files and folders, and (when required) converts audio formats to .mp3 (V0).</p>
+    <p style="font-size:120%;">⚠️ Intelli-Tagger Studio comes with <strong>no warranty of any kind</strong>. While the suite has been extensively tested, there is no such thing as "perfect", and accidents can happen. Keep a backup of anything you can't replace.</p>
 </section>
 
 <section class="set-about-top" aria-labelledby="set-about-support-h">
     <h3 id="set-about-support-h">Support this project</h3>
-    <p>MetaForge Studio is free to use, and it will always stay free. If MetaForge Studio is useful to you, you can support its development by <i>buying me a coffee</i>. A donation is never required and unlocks nothing, but is really appreciated.</p>
+    <p>Intelli-Tagger Studio is free to use, and it will always stay free. If Intelli-Tagger Studio is useful to you, you can support its development by <i>buying me a coffee</i>. A donation is never required and unlocks nothing, but is really appreciated.</p>
     <p class="set-about-actions"><a href="https://buymeacoffee.com/johnfoliot"><img src="ui/images/coffee.png" alt="Buy me a coffee" style="height:3.125rem; width:auto;"></a></p>
 </section>
 
 <section class="set-help-list set-about-more" aria-labelledby="set-about-more-h">
-    <h3 id="set-about-more-h">More about MetaForge Studio</h3>
+    <h3 id="set-about-more-h">More about Intelli-Tagger Studio</h3>
 
     <details>
         <summary>What the licence means for you</summary>
         <div class="set-help-body">
             <p><strong>You may:</strong></p>
             <ul>
-                <li>use MetaForge Studio for any purpose, at home or at work;</li>
+                <li>use Intelli-Tagger Studio for any purpose, at home or at work;</li>
                 <li>give copies to other people;</li>
                 <li>read the code and change it.</li>
             </ul>
@@ -53,9 +53,9 @@
     </details>
 
     <!-- details>
-        <summary>The MetaForge name and logo</summary>
+        <summary>The Intelli-Tagger Studio name and logo</summary>
         <div class="set-help-body">
-            <p>The licence covers the code. It does not cover the name "MetaForge Studio" or the MetaForge logo.</p>
+            <p>The licence covers the code. It does not cover the name "Intelli-Tagger Studio" or the Intelli-Tagger Studio logo.</p>
             <p>If you share a changed version, give it a different name and logo, so people can tell it apart from this one.</p>
         </div>
     </details -->
@@ -63,7 +63,7 @@
     <details>
         <summary>What leaves your computer</summary>
         <div class="set-help-body">
-            <p>Your music files never leave your computer. To find information about them, MetaForge Studio sends small pieces of information to these services, using the keys you entered in Settings.</p>
+            <p>Your music files never leave your computer. To find information about them, Intelli-Tagger Studio sends small pieces of information to these services, using the keys you entered in Settings.</p>
             <div class="set-about-table" tabindex="0" role="region" aria-labelledby="set-about-sent-cap">
                 <table>
                     <caption id="set-about-sent-cap">What is sent to each service</caption>
@@ -75,7 +75,7 @@
                         <tr><th scope="row">AcoustID</th><td>A "fingerprint" of the audio and the track's length. When you submit a track: its title, artist, album and year too.</td><td>To recognise a recording by its sound.</td></tr>
                         <tr><th scope="row">Discogs</th><td>Artist and album names</td><td>Release years, credits, cover art and artist photos.</td></tr>
                         <tr><th scope="row">Wikipedia</th><td>Artist and album names</td><td>Release years and credits.</td></tr>
-                        <tr><th scope="row">Google Gemini</th><td>Artist, album and track names, and the questions MetaForge asks about them. No audio is sent.</td><td>Genre, mood, credits, release years and biographies.</td></tr>
+                        <tr><th scope="row">Google Gemini</th><td>Artist, album and track names, and the questions Intelli-Tagger Studio asks about them. No audio is sent.</td><td>Genre, mood, credits, release years and biographies.</td></tr>
                         <tr><th scope="row">GitHub</th><td>Nothing about you</td><td>To check for a new version.</td></tr>
                     </tbody>
                 </table>
@@ -86,9 +86,9 @@
     </details>
 
     <details>
-        <summary>Programs included with MetaForge Studio</summary>
+        <summary>Programs included with Intelli-Tagger Studio</summary>
         <div class="set-help-body">
-            <p>MetaForge Studio runs these programs to do specific jobs. Each is a separate program with its own licence. Choose a licence name to read it.</p>
+            <p>Intelli-Tagger Studio runs these programs to do specific jobs. Each is a separate program with its own licence. Choose a licence name to read it.</p>
             <div data-about-table="programs"></div>
         </div>
     </details>
@@ -96,7 +96,7 @@
     <details>
         <summary>Libraries</summary>
         <div class="set-help-body">
-            <p>MetaForge Studio is built on these open-source libraries. Thank you to the people who make them.</p>
+            <p>Intelli-Tagger Studio is built on these open-source libraries. Thank you to the people who make them.</p>
             <div data-about-table="libraries"></div>
         </div>
     </details>
@@ -112,16 +112,16 @@
     <details>
         <summary>Where the information comes from</summary>
         <div class="set-help-body">
-            <p>MetaForge Studio would be nothing without these services and the people who contribute to them:</p>
+            <p>Intelli-Tagger Studio would be nothing without these services and the people who contribute to them:</p>
             <ul>
                 <li><strong>MusicBrainz</strong>, the open music encyclopedia.</li>
                 <li><strong>AcoustID</strong>, the open audio fingerprint database.</li>
                 <li><strong>Discogs</strong>, the music database and marketplace.</li>
                 <li><strong>Wikipedia</strong>, the free encyclopedia. Text from Wikipedia is available under the Creative Commons Attribution-ShareAlike licence.</li>
-                <li><strong>Google Gemini</strong>, for AI-assisted suggestions. AI suggestions can be wrong; MetaForge marks where each fact came from.</li>
+                <li><strong>Google Gemini</strong>, for AI-assisted suggestions. AI suggestions can be wrong; Intelli-Tagger Studio marks where each fact came from.</li>
             </ul>
-            <p>The names and logos of these services are trademarks of their owners. They are not covered by MetaForge Studio's licence. MetaForge Studio is not affiliated with, sponsored by or endorsed by any of them.</p>
-            <p>MetaForge Studio uses the Discogs API but is not affiliated with, sponsored or endorsed by Discogs. "Discogs" is a trademark of Zink Media, LLC.</p>
+            <p>The names and logos of these services are trademarks of their owners. They are not covered by Intelli-Tagger Studio's licence. Intelli-Tagger Studio is not affiliated with, sponsored by or endorsed by any of them.</p>
+            <p>Intelli-Tagger Studio uses the Discogs API but is not affiliated with, sponsored or endorsed by Discogs. "Discogs" is a trademark of Zink Media, LLC.</p>
         </div>
     </details>
 </section>

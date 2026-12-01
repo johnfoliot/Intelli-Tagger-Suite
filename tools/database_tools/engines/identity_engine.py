@@ -1,6 +1,6 @@
 # --- START OF FILE identity_engine.py ---
 # ======================================================================
-# MetaForge Studio: Identity Spoke (Identity Radar)
+# Intelli-Tagger Studio: Identity Spoke (Identity Radar)
 # Physical Location: \tools\database_tools\engines\identity_engine.py
 # Build 2.8.1: Added commit enforcement and explicit HTTP status responses.
 # ======================================================================

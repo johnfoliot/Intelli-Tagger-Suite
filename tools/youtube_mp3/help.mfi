@@ -8,7 +8,7 @@
 <ul>
     <li><strong>A song:</strong> one video becomes one MP3.</li>
     <li><strong>A playlist</strong> (the link contains <code>list=</code>): each video becomes its own MP3, numbered in playlist order.</li>
-    <li><strong>A whole album in one video:</strong> MetaForge works out where each song starts and cuts the video into one MP3 per song.</li>
+    <li><strong>A whole album in one video:</strong> Intelli-Tagger Studio works out where each song starts and cuts the video into one MP3 per song.</li>
 </ul>
 
 <section class="steps">
@@ -31,13 +31,13 @@
 <h3>A whole album in one video</h3>
 <ol>
     <li>Choose <strong>A whole album: make one MP3 per song</strong>, check the <strong>Track titles, one per line</strong>, in order, then choose <span class="ui-button">Find the tracks</span>.</li>
-    <li>MetaForge downloads the audio and works out where each song starts. It uses the video's chapters, or the times in its description, if it has them. If not, it listens for the quiet gaps between songs, guided by the track lengths MusicBrainz has for the album.</li>
+    <li>Intelli-Tagger Studio downloads the audio and works out where each song starts. It uses the video's chapters, or the times in its description, if it has them. If not, it listens for the quiet gaps between songs, guided by the track lengths MusicBrainz has for the album.</li>
     <li><strong>Check the cuts:</strong> every start time can be played (a few seconds either side) and corrected before anything is made. Cuts marked <em>Check</em> are the ones to listen to. <span class="ui-button">Change the track list</span> goes back a step.</li>
     <li>Choose <span class="ui-button">Make 10 MP3s</span> (the number of tracks).</li>
 </ol>
 
 <h3>Sound quality</h3>
-<p>YouTube's best audio (about 130 kbps) is converted once to MP3 V0, the same as the rest of MetaForge. It can't be better than YouTube's copy.</p>
+<p>YouTube's best audio (about 130 kbps) is converted once to MP3 V0, the same as the rest of Intelli-Tagger Studio. It can't be better than YouTube's copy.</p>
 <p>Unpack &amp; Convert then adds cover art, sets the filing category and writes the album details that <strong class="tool">MusicBrainz IDs</strong> needs. It only renames these MP3s, so there's no further loss of quality. The one exception: <strong>Apply Loudness Normalization</strong> re-encodes them.</p>
 
 <p class="note">YouTube changes often. If links stop working, yt-dlp (in the <code>bin</code> folder) needs updating.</p>

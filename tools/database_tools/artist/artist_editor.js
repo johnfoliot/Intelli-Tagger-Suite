@@ -1,6 +1,6 @@
 // --- START OF FILE artist_editor.js ---
 /**
- * MetaForge Studio: Database Tools - Artists tab
+ * Intelli-Tagger Studio: Database Tools - Artists tab
  * v2 (2026-11-15). Search, edit, rename (carried through), merge.
  * A new name is previewed (counts of albums, tracks, credits and files)
  * and confirmed before the server applies it; see engines/identity_ops.py.

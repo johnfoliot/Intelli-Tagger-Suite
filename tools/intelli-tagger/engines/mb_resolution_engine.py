@@ -1,5 +1,5 @@
 # ==============================================================
-# MetaForge Studio: MusicBrainz Resolution Engine
+# Intelli-Tagger Studio: MusicBrainz Resolution Engine
 # File: mb_resolution_engine.py
 # Role: Isolated external truth layer (MusicBrainz only)
 # Build: 1.1.0 — Added get_release_label() for label resolution

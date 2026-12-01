@@ -25,9 +25,9 @@
 </ul>
 
 <h3>Where videos are saved</h3>
-<p>In your Videos folder, under <code>MetaForge Studio</code>, named after the MP3. <span class="ui-button">Open the videos folder</span> takes you there at any time.</p>
-<p>If a video with that name is already there, MetaForge asks whether to <span class="ui-button">Replace it</span> or <span class="ui-button">Keep both</span> (the new one gets a number, such as "(2)").</p>
+<p>In your Videos folder, under <code>Intelli-Tagger Studio</code>, named after the MP3. <span class="ui-button">Open the videos folder</span> takes you there at any time.</p>
+<p>If a video with that name is already there, Intelli-Tagger Studio asks whether to <span class="ui-button">Replace it</span> or <span class="ui-button">Keep both</span> (the new one gets a number, such as "(2)").</p>
 
 <h3>If something goes wrong</h3>
-<p>A video is only saved once it's complete and the same length as the track. A video that fails or comes out short is thrown away, never left half-made. If you switch tools while a video is being made, MetaForge asks first.</p>
+<p>A video is only saved once it's complete and the same length as the track. A video that fails or comes out short is thrown away, never left half-made. If you switch tools while a video is being made, Intelli-Tagger Studio asks first.</p>
 <!-- --- END OF FILE help.mfi --- -->

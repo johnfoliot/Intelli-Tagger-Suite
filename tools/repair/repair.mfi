@@ -180,7 +180,7 @@
         <p id="rep-confirm-count"></p>
         <ul>
             <li>Each file is repaired on a copy and checked: it must play cleanly and keep its length.</li>
-            <li>Only a copy that passes replaces the file. A copy of the original is kept in <code>%APPDATA%\MetaForge\backups\repair</code>.</li>
+            <li>Only a copy that passes replaces the file. A copy of the original is kept in <code>%APPDATA%\Intelli-Tagger\backups\repair</code>.</li>
             <li>A file that can't be repaired is left exactly as it is.</li>
         </ul>
         <div class="rep-dialog-actions">

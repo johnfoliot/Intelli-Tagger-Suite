@@ -3,7 +3,7 @@
 # Physical Location: \tools\settings\engines\about_engine.py
 # ======================================================================
 """
-The About page (2026-11-19): MetaForge's own licence, and the licences of
+The About page (2026-11-19): Intelli-Tagger Studio's own licence, and the licences of
 everything it is built on.
 
 One source for each thing:
@@ -20,7 +20,7 @@ to MP3 and yt-dlp) lists it in its own folder, in the same shape as
 components.json. The rows appear on the About page while the tool's folder
 is installed and disappear with it: nothing in the suite names the tool.
 
-Everything is read from files shipped with MetaForge: no internet needed.
+Everything is read from files shipped with Intelli-Tagger Studio: no internet needed.
 """
 import json
 from pathlib import Path
@@ -123,7 +123,7 @@ def licence_text():
         text_dir = TEXT_DIR
     match = next((p for p in text_dir.glob("*.txt") if p.name == name), None) if text_dir and text_dir.is_dir() else None
     if match is None:
-        return jsonify({"status": "error", "message": "That licence text isn't included with MetaForge."}), 404
+        return jsonify({"status": "error", "message": "That licence text isn't included with Intelli-Tagger Studio."}), 404
     try:
         return jsonify({"status": "ok", "name": match.name, "text": match.read_text(encoding="utf-8", errors="replace")})
     except OSError as e:

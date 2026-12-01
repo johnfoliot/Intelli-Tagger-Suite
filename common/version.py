@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Studio: the app's version (single source of truth)
+# Intelli-Tagger Studio: the app's version (single source of truth)
 # Physical Location: \common\version.py
 # ======================================================================
 """

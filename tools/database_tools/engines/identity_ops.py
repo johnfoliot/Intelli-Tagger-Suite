@@ -1,6 +1,6 @@
 # --- START OF FILE identity_ops.py ---
 # ======================================================================
-# MetaForge Studio: Database Tools - identity operations
+# Intelli-Tagger Studio: Database Tools - identity operations
 # Physical Location: \tools\database_tools\engines\identity_ops.py
 # v2 (2026-11-15). The one place that renames, merges, re-keys and purges
 # artists and albums. John's decisions 2026-11-15: edits write the file
@@ -517,7 +517,7 @@ def _backup(label, ch):
     folder = root / f"{datetime.now():%Y-%m-%d %H%M%S} {safe}"
     folder.mkdir()
     src = sqlite3.connect(str(config_handler.DB_PATH))
-    dst = sqlite3.connect(str(folder / "metaforge.db"))
+    dst = sqlite3.connect(str(folder / config_handler.DB_PATH.name))
     try:
         src.backup(dst)
     finally:

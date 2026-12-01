@@ -25,10 +25,10 @@
 <p>If the web search finds nothing, the AI writes from its own knowledge, and a warning says so. Check the facts carefully before you save.</p>
 
 <h3>Getting a new biography</h3>
-<p>Choosing <span class="ui-button">Get Biography</span> again replaces what's in the editor. If there's text in it already, MetaForge asks first: <span class="ui-button">Replace</span> or <span class="ui-button">Keep my text</span>. The saved biography doesn't change until you save.</p>
+<p>Choosing <span class="ui-button">Get Biography</span> again replaces what's in the editor. If there's text in it already, Intelli-Tagger Studio asks first: <span class="ui-button">Replace</span> or <span class="ui-button">Keep my text</span>. The saved biography doesn't change until you save.</p>
 
 <h3>Portraits</h3>
-<p>Portraits are saved as 500 × 500 pictures in the <code>photos</code> folder inside MetaForge's own folder. A photo that isn't square gets black bands to fill the square, so nothing is cut off.</p>
+<p>Portraits are saved as 500 × 500 pictures in the <code>photos</code> folder inside Intelli-Tagger Studio's own folder. A photo that isn't square gets black bands to fill the square, so nothing is cut off.</p>
 
 <p>See also: <button type="button" class="see-also" data-mf-help="personnel" data-mf-help-name="Album Personnel">Album Personnel</button>; <button type="button" class="see-also" data-mf-help="database_tools" data-mf-help-name="Database Tools">Database Tools</button>.</p>
 <!-- --- END OF FILE help.mfi --- -->

@@ -1,4 +1,4 @@
-# Publishing a MetaForge Studio release
+# Publishing a Intelli-Tagger Studio release
 
 `deploy/updates.json` on GitHub's **main** branch is what every installed copy reads when you choose
 Settings > Check for updates (`tools/settings/engines/update_engine.py`). An update is announced, with a
@@ -16,7 +16,7 @@ link to its GitHub release page; you download it yourself (an installer comes la
     "latest_version": "2.0.1",
     "released": "YYYY-MM-DD",
     "priority": "optional",
-    "title": "MetaForge Studio 2.0.1",
+    "title": "Intelli-Tagger Studio 2.0.1",
     "notes": "Plain text: what's new. Shown as text, never as HTML.",
     "url": "https://github.com/johnfoliot/MetaForge-Suite/releases/tag/v2.0.1"
 }

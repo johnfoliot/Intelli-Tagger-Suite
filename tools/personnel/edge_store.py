@@ -1,6 +1,6 @@
 # --- START OF FILE edge_store.py ---
 # ======================================================================
-# MetaForge Studio: Edge Store (Shared Write Path)
+# Intelli-Tagger Studio: Edge Store (Shared Write Path)
 # Physical Location: \tools\personnel\edge_store.py
 # Role: The ONLY place that writes personnel data to the `edges` table.
 # Every producer (Wikipedia, MusicBrainz, Discogs, AllMusic-paste, and

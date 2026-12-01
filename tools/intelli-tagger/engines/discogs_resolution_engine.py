@@ -1,5 +1,5 @@
 # ==============================================================
-# MetaForge Studio: Discogs Resolution Engine
+# Intelli-Tagger Studio: Discogs Resolution Engine
 # File: discogs_resolution_engine.py
 # Role: Isolated external truth layer (Discogs only) for original-year
 # resolution -- Tier 3 of year_resolution_engine.py's waterfall.

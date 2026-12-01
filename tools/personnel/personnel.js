@@ -1,6 +1,6 @@
 /* --- START OF FILE personnel.js --- */
 /**
- * MetaForge Studio: Album Personnel (Personnel Engine v2)
+ * Intelli-Tagger Studio: Album Personnel (Personnel Engine v2)
  * Role: the MusicBrainz + Discogs automatic waterfall (with the AI web
  * search fallback), Wikipedia search, AllMusic paste, and the shared
  * review-and-save table.

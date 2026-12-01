@@ -112,7 +112,7 @@ class _LogWriter:
             if Path(root).is_dir():
                 self.f = open(self.path, "a", encoding="utf-8")
                 started = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-                self.f.write(f"\n{'=' * 60}\nMetaForge Studio v2 | {tool} | {started}\n{'-' * 60}\n")
+                self.f.write(f"\n{'=' * 60}\nIntelli-Tagger Studio v2 | {tool} | {started}\n{'-' * 60}\n")
                 self.f.flush()
         except OSError:
             self.f = None   # logging must never break the run itself

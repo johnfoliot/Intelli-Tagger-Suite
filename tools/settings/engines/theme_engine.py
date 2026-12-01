@@ -14,7 +14,7 @@
 #                                 imitates, e.g. "Winamp"; the card shows
 #                                 "In the style of Winamp" under the name.
 # Built-in themes: ui/themes/. Themes you make (Create a theme): AppData\
-# MetaForge\themes\ (they survive updates; one can be shared by copying its
+# Intelli-Tagger\themes\ (they survive updates; one can be shared by copying its
 # folder). A built-in id always wins over one of yours.
 # Every theme is checked before it's offered (manifest, the 17 colours,
 # colours only - no @import / url() / other rules - and the one-gold

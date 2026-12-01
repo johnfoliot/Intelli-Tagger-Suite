@@ -3,19 +3,19 @@
      How to use this tool, then more) and the shared blocks in ui/css/help.css.
      (v2, 2026-11-15: rewritten for the rebuilt tool; the 1.x text described
      features that never existed.) -->
-<p>Over time the MetaForge database collects small mistakes: an artist spelled two ways, a wrong year, a record that shouldn't be there. Database Tools is where you put them right.</p>
+<p>Over time the Intelli-Tagger Studio database collects small mistakes: an artist spelled two ways, a wrong year, a record that shouldn't be there. Database Tools is where you put them right.</p>
 
 <h3>What it does:</h3>
-<p>Database Tools lets you correct what MetaForge knows about your artists and albums. You can also remove records that shouldn't be there. It has three tabs: <strong>Artists</strong>, <strong>Albums</strong> and <strong>Remove records</strong>. Before any rename, merge or removal, MetaForge backs up the database.</p>
+<p>Database Tools lets you correct what Intelli-Tagger Studio knows about your artists and albums. You can also remove records that shouldn't be there. It has three tabs: <strong>Artists</strong>, <strong>Albums</strong> and <strong>Remove records</strong>. Before any rename, merge or removal, Intelli-Tagger Studio backs up the database.</p>
 
 <section class="steps">
     <h3>How to use this tool:</h3>
     <ol>
         <li>Choose a tab.</li>
         <li>Find what you want to change: type part of a name in <strong>Find an artist</strong> or <strong>Find an album</strong> and press Enter. If several match, choose one from the list.</li>
-        <li>Make your changes, then choose <span class="ui-button">Save changes</span>. "Unsaved changes" shows until you do, and MetaForge asks before you leave the tool.</li>
+        <li>Make your changes, then choose <span class="ui-button">Save changes</span>. "Unsaved changes" shows until you do, and Intelli-Tagger Studio asks before you leave the tool.</li>
     </ol>
-    <p class="note">Some changes affect more than one record: a new name, a merge or a removal. For those, MetaForge shows exactly what will change, with counts, and asks you to confirm first.</p>
+    <p class="note">Some changes affect more than one record: a new name, a merge or a removal. For those, Intelli-Tagger Studio shows exactly what will change, with counts, and asks you to confirm first.</p>
 </section>
 
 <h3>Artists</h3>
@@ -38,11 +38,11 @@
 <h3>Remove records</h3>
 <ul>
     <li>Search for an artist, album, track or credit (<strong>Look in</strong> narrows the search), choose one from <strong>Results</strong>, and choose <span class="ui-button">Remove the selected record…</span>.</li>
-    <li>MetaForge shows exactly what will be deleted, and you type the word <strong>remove</strong> to confirm.</li>
+    <li>Intelli-Tagger Studio shows exactly what will be deleted, and you type the word <strong>remove</strong> to confirm.</li>
     <li>Only database records are removed. <strong>Music files are never touched.</strong></li>
     <li>An artist who performs tracks on other artists' albums can't be removed; merge them into the right artist instead.</li>
 </ul>
 
 <h3>Backups</h3>
-<p>Before any rename, merge or removal, MetaForge backs up the database, plus any MusicBrainz log it will change. The backup goes in <code>%APPDATA%\MetaForge\backups\database_tools</code>, in a folder named with the date, time and what was done. The five most recent are kept.</p>
+<p>Before any rename, merge or removal, Intelli-Tagger Studio backs up the database, plus any MusicBrainz log it will change. The backup goes in <code>%APPDATA%\Intelli-Tagger\backups\database_tools</code>, in a folder named with the date, time and what was done. The five most recent are kept.</p>
 <!-- --- END OF FILE help.mfi --- -->

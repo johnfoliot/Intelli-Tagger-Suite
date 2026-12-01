@@ -28,7 +28,7 @@ elif arg == "offline":
     ACTIVE.write_text("this is deliberately not JSON, to simulate a failed download", encoding="utf-8")
     print("Test mode ON: 'offline' (the check fails as if GitHub were unreachable).")
 elif arg == "reset-dismissed":
-    prefs = Path(os.environ["APPDATA"]) / "MetaForge" / "preferences.json"
+    prefs = Path(os.environ["APPDATA"]) / "Intelli-Tagger" / "preferences.json"
     data = json.loads(prefs.read_text(encoding="utf-8")) if prefs.exists() else {}
     data.pop("dismissed_update_version", None)
     prefs.write_text(json.dumps(data, indent=4), encoding="utf-8")

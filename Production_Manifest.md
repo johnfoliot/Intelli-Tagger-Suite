@@ -38,6 +38,6 @@ Every tool must contain a `manifest.json`. The Shell performs a "Discovery Scan"
 ---
 
 ## 4. Development & Git Workflow
-- **Strict Logic Separation:** Sensitive data (API Keys, local paths) must reside in `%APPDATA%\MetaForge\.env` and are never committed to version control.
+- **Strict Logic Separation:** Sensitive data (API Keys, local paths) must reside in `%APPDATA%\Intelli-Tagger\.env` and are never committed to version control.
 - **Atomic Commits:** Changes to `\common` logic and the tools that depend on them should be committed together to maintain system integrity.
 - **Code Quality:** All generated code must be complete, functional, and "Save-Ready." Placeholder logic or partial remediations are unacceptable.

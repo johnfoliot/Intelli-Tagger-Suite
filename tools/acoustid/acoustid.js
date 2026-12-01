@@ -1,6 +1,6 @@
 /* --- START OF FILE acoustid.js --- */
 /**
- * MetaForge Studio: AcoustID Manager
+ * Intelli-Tagger Studio: AcoustID Manager
  * v2 (2026-11-16): counts for both steps, event-stream runs (MFEvents),
  * Stop, and an "OK to leave?" question while a run is going.
  * The tool's script loads once per page; init() runs on every visit.

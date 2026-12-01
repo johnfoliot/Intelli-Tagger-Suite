@@ -1,6 +1,6 @@
 # --- START OF FILE routes.py ---
 # ======================================================================
-# 🔗 MetaForge Studio: Universal Logic Router
+# 🔗 Intelli-Tagger Studio: Universal Logic Router
 # File Location: \MetaForge Suite\routes.py
 # Build 1.8.8: Dynamic Dispatcher + Static Artist Photo Routing
 # ======================================================================
@@ -70,7 +70,7 @@ def initialize_routes(app, window_func, TOOLS_DIR, ENV_PATH, set_file_attribute)
     import setup_engine
 
     def _already_set_up():
-        return jsonify({"status": "error", "message": "MetaForge is already set up. Change settings in Settings."}), 409
+        return jsonify({"status": "error", "message": "Intelli-Tagger Studio is already set up. Change settings in Settings."}), 409
 
     @app.route('/setup/scan')
     def setup_scan():

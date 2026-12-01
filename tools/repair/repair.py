@@ -6,7 +6,7 @@
 #
 # Each file is repaired on a COPY next to the original, checked, and only
 # then swapped in (os.replace, atomic). The original is copied to
-#   %APPDATA%\MetaForge\backups\repair\<date time>\<album>\...
+#   %APPDATA%\Intelli-Tagger\backups\repair\<date time>\<album>\...
 # first. A copy that fails the check is thrown away; the original is
 # untouched and stays on the list.
 #

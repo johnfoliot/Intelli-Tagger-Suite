@@ -48,7 +48,7 @@ window.metaforge.database_tools = window.metaforge.database_tools || { booted: f
             if (!data.status) return { status: 'error', message: `The server answered ${res.status} with nothing usable.` };
             return data;
         } catch (e) {
-            return { status: 'error', message: "Couldn't reach the MetaForge server." };
+            return { status: 'error', message: "Couldn't reach the Intelli-Tagger Studio server." };
         }
     };
 

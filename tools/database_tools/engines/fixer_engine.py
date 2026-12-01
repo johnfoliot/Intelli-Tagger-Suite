@@ -1,6 +1,6 @@
 # --- START OF FILE fixer_engine.py ---
 # ======================================================================
-# MetaForge Studio: Database Tools - Find and remove records
+# Intelli-Tagger Studio: Database Tools - Find and remove records
 # Physical Location: \tools\database_tools\engines\fixer_engine.py
 # v2 (2026-11-15). Rebuilt after the Database Tools audit:
 #  - results carry real keys (mf_artist_id, mf_id, file_path, credit id),

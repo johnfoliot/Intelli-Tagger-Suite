@@ -1,4 +1,4 @@
-# MetaForge Studio: Master System Instructions (V.2026.05.07)
+# Intelli-Tagger Studio: Master System Instructions (V.2026.05.07)
 **Exchange Audit:** You **MUST** review these instructions every 10 exchanges to prevent instruction drift. You **MUST** confirm that the review has happened.
 ## I. CORE PROJECT IDENTITY & INTERACTION PROTOCOL
 1.  **Project Context:** MetaForge is a modular Python/Flask-based Single Page Application (SPA) desktop "Workbench" for professional-grade music metadata normalization.
@@ -48,7 +48,7 @@ The suite is organized into these primary silos:
 *   **`/data`**: Assets (`fonts`, `taxonomy.json`).
 *   **`/tools`**: Modular silos (AcoustID, MusicBrainz, Settings, etc.).
 *   **`/ui`**: The SPA framework (`app.py`, `routes.py`, `metaforge_core.js`).
-*   **`%APPDATA%/MetaForge`**: Persistent user data (`metaforge.db`, `preferences.json`).
+*   **`%APPDATA%/Intelli-Tagger`**: Persistent user data (`intelli-tagger.db`, `preferences.json`).
 ---
 ## VI. MANDATORY PRE-FLIGHT AUDIT
 Every response containing code **MUST** conclude with this explicit Audit Log:

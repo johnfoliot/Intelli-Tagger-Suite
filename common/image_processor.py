@@ -19,7 +19,7 @@ NEAR_SQUARE_TOLERANCE = 0.02
 
 def apply_archival_fit(image_source, destination_path, size=(500, 500)):
     """
-    Standardizes an image to the MetaForge Archival Standard.
+    Standardizes an image to the Intelli-Tagger Studio Archival Standard.
     - image_source: Can be a file Path, or a bytes object (from API).
     - destination_path: Where to save the final folder.jpg.
     - Protocol: Strict 500x500 Square, RGB JPEG. Near-square sources

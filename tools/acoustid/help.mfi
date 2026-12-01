@@ -8,11 +8,11 @@
 <section class="steps">
     <h3>How to use this tool:</h3>
     <ul>
-        <li><strong>1. Submit new fingerprints:</strong> choose <span class="ui-button">Submit fingerprints</span>. Each waiting track's fingerprint is sent. MetaForge also sends its title, artist, album, release year and MusicBrainz recording ID, if it has them. A track that can't be sent stays in the list for next time.</li>
+        <li><strong>1. Submit new fingerprints:</strong> choose <span class="ui-button">Submit fingerprints</span>. Each waiting track's fingerprint is sent. Intelli-Tagger Studio also sends its title, artist, album, release year and MusicBrainz recording ID, if it has them. A track that can't be sent stays in the list for next time.</li>
         <li>Wait. AcoustID adds submissions in the background, which can take a while.</li>
-        <li><strong>2. Collect AcoustIDs:</strong> choose <span class="ui-button">Check for AcoustIDs</span>. MetaForge asks AcoustID which of your submissions are done and collects their AcoustIDs. Tracks still being processed stay in the list; check again later.</li>
+        <li><strong>2. Collect AcoustIDs:</strong> choose <span class="ui-button">Check for AcoustIDs</span>. Intelli-Tagger Studio asks AcoustID which of your submissions are done and collects their AcoustIDs. Tracks still being processed stay in the list; check again later.</li>
     </ul>
-    <p class="note"><span class="ui-button">Stop</span> ends a run after the current track. Everything done so far is kept, and the rest stays in the list. If you switch tools during a run, MetaForge asks first.</p>
+    <p class="note"><span class="ui-button">Stop</span> ends a run after the current track. Everything done so far is kept, and the rest stays in the list. If you switch tools during a run, Intelli-Tagger Studio asks first.</p>
 </section>
 
 <h3>Before you start</h3>
@@ -20,7 +20,7 @@
 
 <h3>Where each AcoustID goes</h3>
 <ul>
-    <li>A track MetaForge already knows gets its AcoustID in the file's tag and in the database.</li>
+    <li>A track Intelli-Tagger Studio already knows gets its AcoustID in the file's tag and in the database.</li>
     <li>A file whose album hasn't been through the Intelli-Tagger yet is left alone. Its submission still counts: the Intelli-Tagger finds the AcoustID itself when you process that album.</li>
 </ul>
 

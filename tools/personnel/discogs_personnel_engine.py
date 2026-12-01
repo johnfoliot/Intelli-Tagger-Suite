@@ -1,6 +1,6 @@
 # --- START OF FILE discogs_personnel_engine.py ---
 # ======================================================================
-# MetaForge Studio: Discogs Personnel Engine
+# Intelli-Tagger Studio: Discogs Personnel Engine
 # Physical Location: \tools\personnel\discogs_personnel_engine.py
 # Role: Converts Discogs extraartists data into Personnel Engine v2's
 # atomic edge shape. Consumes the manifest.json pre-seed Intelli-Tagger

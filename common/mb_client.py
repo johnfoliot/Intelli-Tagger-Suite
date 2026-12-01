@@ -57,7 +57,7 @@ class MusicBrainzUnavailable(requests.exceptions.RequestException):
         self.last_problem = last_problem
         super().__init__(
             "MusicBrainz is busy or unreachable right now "
-            f"(it limits how often it can be asked). MetaForge tried {attempts} times. "
+            f"(it limits how often it can be asked). Intelli-Tagger Studio tried {attempts} times. "
             "Wait a few seconds and try again."
         )
 

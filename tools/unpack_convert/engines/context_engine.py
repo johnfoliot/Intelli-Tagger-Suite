@@ -20,7 +20,7 @@ def _read_env_fresh(env_path):
     """
     target_env = Path(env_path)
     if not target_env.exists():
-        target_env = Path(os.getenv('APPDATA')) / "MetaForge" / ".env"
+        target_env = config_handler.ENV_PATH
     
     if target_env.exists():
         try:
@@ -178,7 +178,7 @@ def update_consent_status(env_path, status_str):
     """
     target_env = Path(env_path)
     if not target_env.exists():
-        target_env = Path(os.getenv('APPDATA')) / "MetaForge" / ".env"
+        target_env = config_handler.ENV_PATH
     
     if not target_env.exists(): 
         return
@@ -206,7 +206,7 @@ def update_locked_category(env_path, category):
     """
     target_env = Path(env_path)
     if not target_env.exists():
-        target_env = Path(os.getenv('APPDATA')) / "MetaForge" / ".env"
+        target_env = config_handler.ENV_PATH
 
     if not target_env.exists():
         return
@@ -232,7 +232,7 @@ def update_locked_artist(env_path, artist):
     """
     target_env = Path(env_path)
     if not target_env.exists():
-        target_env = Path(os.getenv('APPDATA')) / "MetaForge" / ".env"
+        target_env = config_handler.ENV_PATH
 
     if not target_env.exists():
         return

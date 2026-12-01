@@ -1,6 +1,6 @@
 // --- START OF FILE fixer_editor.js ---
 /**
- * MetaForge Studio: Database Tools - Remove records tab
+ * Intelli-Tagger Studio: Database Tools - Remove records tab
  * v2 (2026-11-15). Find, choose one record, see exactly what goes (counts),
  * type "remove" to confirm. The server backs up first and never touches
  * music files (engines/fixer_engine.py, engines/identity_ops.py).

@@ -36,8 +36,7 @@ TEST_FILE = config_handler.PROJECT_ROOT / "dev" / "update_test.json"
 
 
 def _prefs_path():
-    return config_handler.APPDATA_MF / "preferences.json" if hasattr(config_handler, "APPDATA_MF") \
-        else Path.home() / "AppData" / "Roaming" / "MetaForge" / "preferences.json"
+    return config_handler.APPDATA_MF / "preferences.json"
 
 
 def _read_prefs():
@@ -113,7 +112,7 @@ def check_for_updates():
         "latest_version": latest,
         "dismissed_version": latest if dismissed else None,
         "priority": "required" if required else "optional",
-        "title": str(info.get("title") or f"MetaForge Studio {latest}"),
+        "title": str(info.get("title") or f"Intelli-Tagger Studio {latest}"),
         "notes": str(info.get("notes") or ""),
         "released": str(info.get("released") or ""),
         "url": _safe_link(info.get("url")),

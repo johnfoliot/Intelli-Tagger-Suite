@@ -1,6 +1,6 @@
 /* --- START OF FILE intelli-tagger.js --- */
 /**
- * MetaForge Studio: Intelli-Tagger (pipeline step 3 of 3)
+ * Intelli-Tagger Studio: Intelli-Tagger (pipeline step 3 of 3)
  * v2 (2026-11-13): per-tool pass.
  *  - The run is an event stream (MFEvents): one entry per track with every
  *    value in full; problems are red/orange and spoken; the Next-step bar

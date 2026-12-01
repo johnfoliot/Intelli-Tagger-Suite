@@ -1,6 +1,6 @@
 # --- START OF FILE musicbrainz_submit.py ---
 # ======================================================================
-# MetaForge Studio: MusicBrainz Submit
+# Intelli-Tagger Studio: MusicBrainz Submit
 # v2 (2026-11-16): rebuilt as an ALBUM PASS (John's decisions that day).
 #
 # The goal is giving back to MusicBrainz, so it has to be quick or nobody
@@ -174,7 +174,7 @@ def mb_relationship(relation_type, role, tracks=None):
     # "Executive Producer", "Reissue Producer" and "Compilation Producer" are
     # not the release's producer, and "Mastered By" is not a performance.
     if QUALIFIED_ROLE.search(low) or NOT_INSTRUMENT.search(low):
-        return _not_sendable(base, "MetaForge can't send this kind of credit to MusicBrainz yet.", "unsupported")
+        return _not_sendable(base, "Intelli-Tagger Studio can't send this kind of credit to MusicBrainz yet.", "unsupported")
     kind = next((k for rx, k in ROLE_RULES if rx.search(low)), None)
     if not kind:
         kind = RELATION_KIND.get(relation_type)
@@ -185,7 +185,7 @@ def mb_relationship(relation_type, role, tracks=None):
             kind = "instrument"
         else:
             return _not_sendable(base or role or relation_type,
-                                 "MetaForge can't send this kind of credit to MusicBrainz yet.", "unsupported")
+                                 "Intelli-Tagger Studio can't send this kind of credit to MusicBrainz yet.", "unsupported")
     link_type, term, label, mb_types = KINDS[kind]
     return {
         "sendable": True, "kind": kind, "link_type": link_type, "type_term": term,
@@ -874,7 +874,7 @@ def _batch():
     head = "Release relationships added from published credits for this release:"
     foot = ("Artists were matched by MusicBrainz ID, by a unique exact name match, "
             "or chosen by the submitter.\n\n"
-            f"Proposed with MetaForge Studio. Methodology: {METAFORGE_HEURISTICS_URL}")
+            f"Proposed with Intelli-Tagger Studio. Methodology: {METAFORGE_HEURISTICS_URL}")
     report = request.host_url.rstrip("/") + f"/mb_report/{token}"
     script = _automation_js(items, head, foot, report)
     return jsonify({"status": "ok", "token": token, "count": len(items),
@@ -918,7 +918,7 @@ def _automation_js(items, head, foot, report_url):
     """Runs inside the companion window on MusicBrainz's own
     /release/{id}/edit-relationships page. For each credit it drives the page's
     "Add relationship" dialog (same steps 1.x proved live one credit at a time),
-    reports each result to MetaForge, writes ONE edit note listing only what
+    reports each result to Intelli-Tagger Studio, writes ONE edit note listing only what
     was actually added, and STOPS. It never clicks "Enter edit".
 
     Selectors and waits are 1.x's live-tested ones. New and still to be
@@ -1063,8 +1063,8 @@ def _automation_js(items, head, foot, report_url):
       }
     }
     await report({finished: true, added: added.length, failed: failed.length});
-    alert('MetaForge added ' + added.length + ' of ' + DATA.items.length + ' relationships' +
-          (failed.length ? ' (' + failed.length + ' could not be added: MetaForge lists them).' : '.') +
+    alert('Intelli-Tagger Studio added ' + added.length + ' of ' + DATA.items.length + ' relationships' +
+          (failed.length ? ' (' + failed.length + ' could not be added: Intelli-Tagger Studio lists them).' : '.') +
           (added.length ? '\\n\\nCheck them and the edit note below, then click "Enter edit" yourself.' : ''));
   }
   run();

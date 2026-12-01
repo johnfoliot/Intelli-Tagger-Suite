@@ -43,7 +43,7 @@ WHITELIST = [
 def scrub_tags(root_path):
     """
     Executes surgical sanitation on all .mp3 files.
-    Purges legacy data while protecting the MetaForge forensic whitelist.
+    Purges legacy data while protecting the Intelli-Tagger Studio forensic whitelist.
     """
     files = list(root_path.glob("**/*.mp3"))
     if not files:

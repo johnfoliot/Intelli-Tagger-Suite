@@ -1,6 +1,6 @@
 # --- START OF FILE personnel.py ---
 # ======================================================================
-# MetaForge Studio: Personnel Scout - Processing Engine (Personnel Engine v2)
+# Intelli-Tagger Studio: Personnel Scout - Processing Engine (Personnel Engine v2)
 # Role: 4-tier waterfall (MusicBrainz + Discogs merged -> Wikipedia
 # fallback -> AI Web Search fallback -> AllMusic semi-manual last resort)
 # resolving album/track personnel credits into the `edges` graph.
@@ -810,10 +810,10 @@ def _commit():
         elif exact and len(exact) > 1:
             return jsonify({"status": "error", "reason": "album_ambiguous",
                             "message": f"The database has {len(exact)} albums named \\u201c{artist} / {album}\\u201d, "
-                                       f"so nothing was saved (MetaForge won't guess which one). This needs sorting out in Database Tools."})
+                                       f"so nothing was saved (Intelli-Tagger Studio won't guess which one). This needs sorting out in Database Tools."})
     if not res:
         return jsonify({"status": "error", "reason": "album_not_found",
-                        "message": f"\u201c{artist} / {album}\u201d isn't in the MetaForge database yet, so nothing was saved. "
+                        "message": f"\u201c{artist} / {album}\u201d isn't in the Intelli-Tagger Studio database yet, so nothing was saved. "
                                    f"Run Intelli-Tagger on this album with database writing on, or check the Artist and Album spelling."})
 
     count = 0

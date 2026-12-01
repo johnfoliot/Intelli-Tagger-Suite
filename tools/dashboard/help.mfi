@@ -6,7 +6,7 @@
 <h3>What it does:</h3>
 <p>Each tile answers one question: how much is tagged, what's waiting in other tools, which artists still need a biography, and what looks wrong in the data.</p>
 <ul>
-    <li><strong>How much is tagged?</strong> How many tracks MetaForge has processed, against the files on disk. It's counted by category folder: the top folders of your library, such as Blues or Pop, Rock.</li>
+    <li><strong>How much is tagged?</strong> How many tracks Intelli-Tagger Studio has processed, against the files on disk. It's counted by category folder: the top folders of your library, such as Blues or Pop, Rock.</li>
     <li><strong>What's waiting?</strong> Work queued for other tools: AcoustIDs to submit, tracks without an AcoustID or a MusicBrainz ID, files waiting for repair, and credits to give MusicBrainz.</li>
     <li><strong>Who needs a bio?</strong> Main artists with 10 or more tracks and no biography, and session players credited on many different artists' albums.</li>
     <li><strong>What looks wrong?</strong> Data that needs checking: track years before 1900 or in the future; album years later than every track on the album; credits for albums no longer in the library; tracks with no AI mood; and tracks whose file is missing.</li>
@@ -22,12 +22,12 @@
 </section>
 
 <h3>Counting files on disk</h3>
-<p>The database only knows about tracks MetaForge has processed. To compare with everything in your library folder, choose <span class="ui-button">Count files on disk</span> on the "How much is tagged?" tile. It reads every folder, which takes several minutes over a USB drive; you can keep working in other tools while it counts. The result is kept until you choose <span class="ui-button">Rescan</span>. Counting also finds tracks whose file is missing.</p>
+<p>The database only knows about tracks Intelli-Tagger Studio has processed. To compare with everything in your library folder, choose <span class="ui-button">Count files on disk</span> on the "How much is tagged?" tile. It reads every folder, which takes several minutes over a USB drive; you can keep working in other tools while it counts. The result is kept until you choose <span class="ui-button">Rescan</span>. Counting also finds tracks whose file is missing.</p>
 <p>In the full list (<span class="ui-button">Open</span>), switch <strong>Count by</strong> to <strong>Tagged genre</strong> to see the genres and sub-genres written into the tags.</p>
 
 <h3>Who needs a bio?</h3>
 <p><span class="ui-button">Build bio</span> opens <strong class="tool">Bio Builder</strong> with that artist.</p>
-<p>A session player counts when they're credited on albums by at least 8 different artists and have no tracks of their own in the library. Change the number in <span class="ui-button">See who</span> (<strong>Credited with at least</strong>, then <span class="ui-button">Update</span> or press Enter). MetaForge remembers it.</p>
+<p>A session player counts when they're credited on albums by at least 8 different artists and have no tracks of their own in the library. Change the number in <span class="ui-button">See who</span> (<strong>Credited with at least</strong>, then <span class="ui-button">Update</span> or press Enter). Intelli-Tagger Studio remembers it.</p>
 
 <h3>What's waiting?</h3>
 <p>The MusicBrainz count is updated each time you open <strong class="tool">MusicBrainz Submit</strong>.</p>

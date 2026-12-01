@@ -310,7 +310,7 @@
                         <div class="upk-options-box">
                         <div class="upk-check">
                             <input type="checkbox" id="upk-consent" required>
-                            <label for="upk-consent">I acknowledge that MetaForge will convert audio, rename files, and <strong class="upk-warn-word">delete</strong> original archives and legacy metadata.</label>
+                            <label for="upk-consent">I acknowledge that Intelli-Tagger Studio will convert audio, rename files, and <strong class="upk-warn-word">delete</strong> original archives and legacy metadata.</label>
                         </div>
                         <div class="upk-check">
                             <input type="checkbox" id="upk-remember" aria-describedby="upk-remember-hint">

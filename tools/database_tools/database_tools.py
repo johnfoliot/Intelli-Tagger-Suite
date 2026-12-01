@@ -1,6 +1,6 @@
 # --- START OF FILE database_tools.py ---
 # ======================================================================
-# MetaForge Studio: Database Tools - dispatcher
+# Intelli-Tagger Studio: Database Tools - dispatcher
 # v2 (2026-11-15): the unused audit / personnel / master actions are gone
 # (no screen called them) and so is fetch_sub_module (the three panels
 # are now tabs in database_tools.mfi); rename, merge and remove go

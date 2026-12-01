@@ -151,7 +151,7 @@
             <section class="aid-step" aria-labelledby="aid-resolve-h">
                 <h2 id="aid-resolve-h">2. Collect AcoustIDs</h2>
                 <p><span class="aid-count" id="aid-submitted-count">Counting…</span></p>
-                <p class="aid-hint">AcoustID adds submissions in the background, so check back later. A track MetaForge already knows gets its AcoustID in its tag and the database. Other files are left alone; the Intelli-Tagger finds their ID when you process that album.</p>
+                <p class="aid-hint">AcoustID adds submissions in the background, so check back later. A track Intelli-Tagger Studio already knows gets its AcoustID in its tag and the database. Other files are left alone; the Intelli-Tagger finds their ID when you process that album.</p>
                 <button type="button" class="mf-button-gold-fixed" id="aid-resolve-btn">Check for AcoustIDs</button>
             </section>
         </fieldset>

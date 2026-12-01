@@ -256,7 +256,7 @@
 
             <div id="mbs-body" class="mbs-body">
                 <p class="mbs-intro">These albums have credits that Discogs, AllMusic or Wikipedia list (or that you added, or checked against a source) but MusicBrainz doesn't have yet.</p>
-                <p class="mbs-intro">Choose an album. MetaForge checks MusicBrainz first, so nothing it already has is sent again. Deselect anything you don't want to send, then open MusicBrainz: MetaForge adds the selected credits and the edit note there, and you choose "Enter edit".</p>
+                <p class="mbs-intro">Choose an album. Intelli-Tagger Studio checks MusicBrainz first, so nothing it already has is sent again. Deselect anything you don't want to send, then open MusicBrainz: Intelli-Tagger Studio adds the selected credits and the edit note there, and you choose "Enter edit".</p>
             </div>
        </div>
             <div class="mbs-foot" id="mbs-foot" hidden>
@@ -272,7 +272,7 @@
 <dialog class="mbs-dialog" id="mbs-entered" aria-labelledby="mbs-entered-h">
     <form method="dialog">
         <h2 id="mbs-entered-h">Did you click "Enter edit"?</h2>
-        <p id="mbs-entered-text">The MusicBrainz window is closed. MetaForge can't see whether the edit was entered there.</p>
+        <p id="mbs-entered-text">The MusicBrainz window is closed. Intelli-Tagger Studio can't see whether the edit was entered there.</p>
         <!-- Focus starts on "No" (2026-11-17): a stray Enter must not mark
              credits as sent. A wrong "No" only leaves them in the list to
              send again; a wrong "Yes" hides them as waiting. Esc = No too. -->

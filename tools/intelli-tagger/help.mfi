@@ -1,7 +1,7 @@
 <!-- --- START OF FILE help.mfi --- -->
 <!-- v3 (2026-11-17, help overhaul step 4): written from the v2 screen and
      code, John's structure and the shared blocks in ui/css/help.css. -->
-<p>The Intelli-Tagger is MetaForge's flagship tool. It gives every track on an album the rich, consistent tags the rest of the suite depends on.</p>
+<p>The Intelli-Tagger screen is Intelli-Tagger Studio's flagship tool. It gives every track on an album the rich, consistent tags the rest of the suite depends on.</p>
 
 <h3>What it does:</h3>
 <p>The Intelli-Tagger works through an album one track at a time. For each track it:</p>
@@ -12,7 +12,7 @@
     <li><strong>determines</strong> its genre and sub-genre (from your genre list), its mood and its sound;</li>
     <li><strong>finds the original year</strong>, the year the recording first came out. It checks MusicBrainz, Discogs and Wikipedia, with an AI web search as a last resort.</li>
 </ul>
-<p>Then it clears out old, messy tags and writes the new ones into every file. It can also write them into the MetaForge database, which Album Personnel, Bio Builder and the Dashboard read.</p>
+<p>Then it clears out old, messy tags and writes the new ones into every file. It can also write them into the Intelli-Tagger Studio database, which Album Personnel, Bio Builder and the Dashboard read.</p>
 
 <section class="steps">
     <h3>How to use this tool:</h3>
@@ -23,14 +23,14 @@
         <li>Check <strong>Filing Artist</strong> and <strong>Album Title</strong>. Both are required.</li>
         <li>Check <strong>Artist Native Country</strong>: where the artist comes from (for example US or GB), not where the album was released.</li>
         <li>Open <strong>MusicBrainz IDs</strong> to check the three IDs. If they're empty, <span class="ui-button">Find them in MusicBrainz IDs (step 2)</span> takes you back a step.</li>
-        <li>Leave <strong>Also write to the MetaForge database</strong> on, unless you only want the files tagged.</li>
+        <li>Leave <strong>Also write to the Intelli-Tagger Studio database</strong> on, unless you only want the files tagged.</li>
         <li>Choose <span class="ui-button">Begin Tagging</span> (or press Enter). Follow along in the activity log. The first track takes a little longer while the album is identified.</li>
         <li>When it's done, you can choose <span class="ui-button">Add Album Personnel</span> or <span class="ui-button">Build Artist Bio</span>. Both are optional.</li>
     </ol>
 </section>
 
 <h3>Albums by various artists</h3>
-<p>When the filing artist is "Various Artists", the AI's genre guess can drift from track to track. So MetaForge asks first: choose a <strong>Parent genre</strong> and <span class="ui-button">Confirm</span> to give every track the same genre, or <span class="ui-button">Skip: let the AI decide</span>.</p>
+<p>When the filing artist is "Various Artists", the AI's genre guess can drift from track to track. So Intelli-Tagger Studio asks first: choose a <strong>Parent genre</strong> and <span class="ui-button">Confirm</span> to give every track the same genre, or <span class="ui-button">Skip: let the AI decide</span>.</p>
 
 <h3>If a track isn't fully tagged</h3>
 <p>The log lists it in red, with the reason. Fix the problem, then run the Intelli-Tagger on the album again. The next steps are only offered after a clean run.</p>
@@ -44,7 +44,7 @@
     <details>
         <summary>What's the difference between the release year and the original year?</summary>
         <p>The release year is when the version you have came out, for example a 2006 reissue. The original year is when the recording first came out, for example 1978.</p>
-        <p>MetaForge writes both. The <strong class="tool">Intelligent Playlist Maker</strong> uses the original year, so a reissue isn't mistaken for new music.</p>
+        <p>Intelli-Tagger Studio writes both. The <strong class="tool">Intelligent Playlist Maker</strong> uses the original year, so a reissue isn't mistaken for new music.</p>
     </details>
 
     <details>

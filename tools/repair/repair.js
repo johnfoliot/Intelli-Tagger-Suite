@@ -1,6 +1,6 @@
 /* --- START OF FILE repair.js --- */
 /**
- * MetaForge Studio: Audio Repair
+ * Intelli-Tagger Studio: Audio Repair
  * v2 (2026-11-16): the list (with Remove), "Repair these files?" dialog,
  * event-stream run (MFEvents), Stop, and "OK to leave?" while running.
  * The tool's script loads once per page; init() runs on every visit.

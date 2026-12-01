@@ -2,7 +2,7 @@
   "name": "Dashboard",
   "id": "dashboard",
   "version": "1.0.0",
-  "description": "MetaForge Dashboard",
+  "description": "Intelli-Tagger Studio Dashboard",
   "entry_point": "dashboard.py",
   "ui_template": "dashboard.mfi",
   "icon": "gauge.svg",

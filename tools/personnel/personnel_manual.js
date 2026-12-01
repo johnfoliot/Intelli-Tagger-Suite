@@ -1,6 +1,6 @@
 /* --- START OF FILE personnel_manual.js --- */
 /**
- * MetaForge Studio: Personnel - Manual Entry Sidecar
+ * Intelli-Tagger Studio: Personnel - Manual Entry Sidecar
  * Role: Manages the manual input modal and syncs with Personnel state.
  * Physical Location: \tools\personnel\personnel_manual.js
  */

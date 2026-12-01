@@ -510,7 +510,7 @@
         <div role="tabpanel" id="set-panel-theme" aria-labelledby="set-tab-theme">
             <form class="set-panel-in" id="set-theme-form">
                 <h2>Theme</h2>
-                <p class="set-intro">Choosing a theme shows it straight away. Choose <strong>Save theme</strong> to keep it the next time MetaForge starts.</p>
+                <p class="set-intro">Choosing a theme shows it straight away. Choose <strong>Save theme</strong> to keep it the next time Intelli-Tagger Studio starts.</p>
                 <!-- Contrast is advisory, not a block (John, 2026-11-17): themes
                      below the guidelines are offered only when this is on. -->
                 <div class="mf-pref-row">
@@ -640,7 +640,7 @@
                             <ul class="tm-pairs" id="tm-pairs"></ul>
                             <button type="button" class="set-secondary" id="tm-fix" hidden>Fix: adjust the lightness</button>
                             <div class="tm-gold" id="tm-gold" hidden>
-                                <p><strong>This reads as gold.</strong> MetaForge has one gold, #CC9900, so other golds can't be saved.</p>
+                                <p><strong>This reads as gold.</strong> Intelli-Tagger Studio has one gold, #CC9900, so other golds can't be saved.</p>
                                 <button type="button" class="set-secondary" id="tm-use-gold">Use #CC9900</button>
                             </div>
                             <p class="set-status" id="tm-ed-status"></p>
@@ -770,7 +770,7 @@
         <div role="tabpanel" id="set-panel-config" aria-labelledby="set-tab-config" hidden="until-found">
             <form class="set-panel-in" id="set-config-form" novalidate>
                 <h2>Configuration &amp; keys</h2>
-                <p class="set-intro">Stored in MetaForge's <code>.env</code> file. Only the settings you change are written; the file's notes and order are kept.</p>
+                <p class="set-intro">Stored in Intelli-Tagger Studio's <code>.env</code> file. Only the settings you change are written; the file's notes and order are kept.</p>
                 <div class="set-config" id="api-form-container">
                     <p class="set-hint">Loading the configuration…</p>
                 </div>
@@ -804,7 +804,7 @@
                         <button type="button" class="mf-button-gold-fixed" id="set-upd-open">Open the release page on GitHub</button>
                         <button type="button" class="set-secondary" id="set-upd-dismiss">Don't remind me about this version</button>
                     </div>
-                    <p class="set-hint">You download and install the update yourself; MetaForge doesn't change anything.</p>
+                    <p class="set-hint">You download and install the update yourself; Intelli-Tagger Studio doesn't change anything.</p>
                 </section>
             </div>
         </div>
@@ -824,8 +824,8 @@
              licence texts from the licenses/ folder) -->
         <div role="tabpanel" id="set-panel-about" aria-labelledby="set-tab-about" hidden="until-found">
             <div class="set-panel-in">
-                <h2>About MetaForge</h2>
-                <p class="set-intro">What MetaForge Studio is, the licence it comes under, and the licences of everything it is built on.</p>
+                <h2>About Intelli-Tagger Studio</h2>
+                <p class="set-intro">What Intelli-Tagger Studio is, the licence it comes under, and the licences of everything it is built on.</p>
                 <div class="set-about-page mf-help-doc" id="set-about-page">
                     <p class="set-hint">Loading…</p>
                 </div>

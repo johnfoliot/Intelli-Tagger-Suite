@@ -12,7 +12,7 @@
  *  - The 3-D logo (faces, edges and "Studio" in one colour) is made by the server
  *    as a PNG (engines/logo_engine.py) so preview and saved file are identical.
  *  - Saving writes a theme folder (manifest.json, theme.css, logo.png) in
- *    AppData\MetaForge\themes (theme folders, 2026-11-17).
+ *    AppData\Intelli-Tagger\themes (theme folders, 2026-11-17).
  *  - Save is refused while anything fails (John: block + Fix); the server
  *    checks again.
  *  - Starting points that aren't blank (John, 2026-11-15): "Suggest colours"
@@ -574,7 +574,7 @@
                 window.applyTheme(r.id);
                 const radio = document.querySelector(`#theme-selector-grid input[value="${r.id}"]`);
                 if (radio) radio.focus();
-                S.say('set-theme-status', `Saved ${r.name}. It's showing now; choose Save theme to start MetaForge with it.`, 'ok');
+                S.say('set-theme-status', `Saved ${r.name}. It's showing now; choose Save theme to start Intelli-Tagger Studio with it.`, 'ok');
             } catch (e) {
                 S.say('tm-status', `The theme wasn't saved: ${e.message}`, 'error');
             }

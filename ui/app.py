@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Studio: Master Server Engine (V.Core - Build 5.5.7)
+# Intelli-Tagger Studio: Master Server Engine (V.Core - Build 5.5.7)
 # File Location: \MetaForge Suite\ui\app.py
 # Build 5.5.7: Integrated Silent Sync Update Heartbeat and Payload Lifecycle.
 # ======================================================================
@@ -59,7 +59,7 @@ dashboard_alerts = []
 # --- [ SECTION 3b: THEMES (v2, theme folders 2026-11-17) ] ---
 # One URL for every theme's CSS and one for its logo, by theme id (the
 # folder name), built-in (ui/themes) or made with Create a theme
-# (AppData\MetaForge\themes). Only themes that pass the checks are served.
+# (AppData\Intelli-Tagger\themes). Only themes that pass the checks are served.
 def _theme_engine():
     eng = str(TOOLS_DIR / "settings" / "engines")
     if eng not in sys.path:
@@ -180,7 +180,7 @@ def initialize_database():
     # (Dashboard, Album Personnel, MB Submit, Bio Builder). Without these
     # the Dashboard's bios count read all of edges per artist: >2 min vs
     # 1.5 s. Added to John's live DB 2026-11-16 with his OK (backup in
-    # AppData\MetaForge\backups\dashboard). Data is unchanged by an index.
+    # AppData\Intelli-Tagger\backups\dashboard). Data is unchanged by an index.
     cursor.execute("CREATE INDEX IF NOT EXISTS ix_edges_target ON edges(target_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS ix_edges_source ON edges(source_id)")
     cursor.execute("CREATE INDEX IF NOT EXISTS ix_tracks_artist ON tracks(mf_artist_id)")
@@ -474,7 +474,7 @@ def _build_verify_overlay_js(tiers):
 
     Rendered inside a closed shadow root so none of the host page's CSS
     can bleed into the overlay (and vice versa) -- this runs against
-    arbitrary third-party pages MetaForge doesn't control the styling of.
+    arbitrary third-party pages Intelli-Tagger Studio doesn't control the styling of.
 
     State (which of the up to 3 candidate sources have been marked True/
     False, and which assurance tier each True carries) lives entirely in
@@ -962,7 +962,7 @@ if __name__ == '__main__':
     api_bridge = MetaForgeAPI()
     threading.Thread(target=run_flask, daemon=True).start()
     
-    window = webview.create_window('MetaForge Studio', 'http://127.0.0.1:5000', js_api=api_bridge, width=1280, height=800, maximized=True, background_color='#141414')
+    window = webview.create_window('Intelli-Tagger Studio', 'http://127.0.0.1:5000', js_api=api_bridge, width=1280, height=800, maximized=True, background_color='#141414')
     # private_mode defaults to True (incognito-style, wiped every launch) --
     # confirmed live 2026-07-09 this was silently discarding a MusicBrainz
     # login on every app restart. storage_path makes this a real persistent

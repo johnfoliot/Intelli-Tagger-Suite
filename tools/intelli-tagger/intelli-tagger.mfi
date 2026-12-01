@@ -240,9 +240,9 @@
                 <div class="it-field">
                     <div class="it-switch-row">
                         <input type="checkbox" id="it-db-write" switch checked aria-describedby="it-db-hint">
-                        <label for="it-db-write">Also write to the MetaForge database</label>
+                        <label for="it-db-write">Also write to the Intelli-Tagger Studio database</label>
                     </div>
-                    <p class="it-hint" id="it-db-hint"style="font-size:80%!important;">(The Library Viewer and Intelligent Playlist Maker read from the custom MetaForge database.)</p>
+                    <p class="it-hint" id="it-db-hint"style="font-size:80%!important;">(The Library Viewer and Intelligent Playlist Maker read from the custom Intelli-Tagger Studio database.)</p>
                 </div>
 
                 <div class="it-actions" style="background-color:var(--surface-raised);text-align:center;">

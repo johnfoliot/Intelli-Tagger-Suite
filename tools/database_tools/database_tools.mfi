@@ -381,7 +381,7 @@
         <div role="tabpanel" id="dbt-panel-remove" aria-labelledby="dbt-tab-remove" hidden="until-found">
             <div class="dbt-in">
                 <div class="dbt-scroll">
-                <p class="dbt-intro">Remove records from the MetaForge database: a junk artist name, a duplicate album, a wrong credit. Only database records are removed; music files are never touched. You'll see exactly what goes before anything is removed, and a backup is made first.</p>
+                <p class="dbt-intro">Remove records from the Intelli-Tagger Studio database: a junk artist name, a duplicate album, a wrong credit. Only database records are removed; music files are never touched. You'll see exactly what goes before anything is removed, and a backup is made first.</p>
                 <search>
                     <form class="dbt-editor" id="dbt-rm-find">
                         <div class="dbt-find">

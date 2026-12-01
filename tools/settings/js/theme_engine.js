@@ -176,7 +176,7 @@
                     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(prefs)
                 })).json();
                 if (r.status !== 'success') throw new Error(r.message || 'unknown error');
-                S.say('set-theme-status', `Saved. MetaForge will start with ${chosen.dataset.name}.`, 'ok');
+                S.say('set-theme-status', `Saved. Intelli-Tagger Studio will start with ${chosen.dataset.name}.`, 'ok');
             } catch (e) {
                 S.say('set-theme-status', `The theme couldn't be saved: ${e.message}`, 'error');
             }
@@ -201,7 +201,7 @@
                     await fetch('/run_tool_logic/settings/save_prefs', {
                         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme_id: 'default' })
                     });
-                    note = ' MetaForge is back on the Default theme.';
+                    note = ' Intelli-Tagger Studio is back on the Default theme.';
                 }
                 await this.load();
                 $('set-theme-create').focus();

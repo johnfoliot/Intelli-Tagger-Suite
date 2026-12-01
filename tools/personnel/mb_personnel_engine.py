@@ -1,6 +1,6 @@
 # --- START OF FILE mb_personnel_engine.py ---
 # ======================================================================
-# MetaForge Studio: MusicBrainz Personnel Engine
+# Intelli-Tagger Studio: MusicBrainz Personnel Engine
 # Physical Location: \tools\personnel\mb_personnel_engine.py
 # Role: Converts MusicBrainz recording/work relationship data into
 # Personnel Engine v2's atomic edge shape. Consumes the manifest.json

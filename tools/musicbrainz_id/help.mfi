@@ -23,7 +23,7 @@
         </li>
         <li>Choose <span class="ui-button">Search MusicBrainz</span> (or press Enter). The matching releases appear below.
             <p class="note">If MusicBrainz doesn't have your album, you can add it at <a href="https://musicbrainz.org/release/add">musicbrainz.org</a>.</p>
-            <p class="note">MetaForge shows up to 50 releases, best matches first. Releases with the same number of tracks as your folder go to the top. A release that isn't an official one says so under its format, for example <em>Bootleg</em> or <em>Promotion</em>.</p>
+            <p class="note">Intelli-Tagger Studio shows up to 50 releases, best matches first. Releases with the same number of tracks as your folder go to the top. A release that isn't an official one says so under its format, for example <em>Bootleg</em> or <em>Promotion</em>.</p>
         </li>
         <li>Choose the row that best matches your album. Its details appear on the right, with <strong>Your files</strong> beside the <strong>MusicBrainz tracks</strong>.</li>
         <li>Check the two lists line up. If a file is in the wrong place, type its new position in <strong>Order</strong> and choose <span class="ui-button">Apply order</span>.</li>
@@ -33,11 +33,11 @@
 </section>
 
 <h3>Why are we doing this?</h3>
-<p>One of MetaForge's main jobs is to give every file high-quality tags. Writing these values into your files "aligns" your album with the global database. That's the main benefit of MusicBrainz today.</p>
+<p>One of Intelli-Tagger Studio's main jobs is to give every file high-quality tags. Writing these values into your files "aligns" your album with the global database. That's the main benefit of MusicBrainz today.</p>
 <p>These values also help the next step, the <strong class="tool">Intelli-Tagger</strong>. It collects each track's original release date and the people who played on it. With that, the <strong class="tool">Intelligent Playlist Maker</strong> can build thoughtful, creative sets, not just random ones. Our motto: "Garbage in, garbage out. Quality in, quality out."</p>
 
 <h3>A note about accuracy</h3>
-<p>MusicBrainz is built by music fans around the world. Because it's <em>crowdsourced</em>, how accurate and detailed it is varies from album to album. MetaForge works hard to keep your tags accurate, but it can only use what MusicBrainz has.</p>
+<p>MusicBrainz is built by music fans around the world. Because it's <em>crowdsourced</em>, how accurate and detailed it is varies from album to album. Intelli-Tagger Studio works hard to keep your tags accurate, but it can only use what MusicBrainz has.</p>
 
 <section class="faq" aria-labelledby="mbid-faq">
     <h3 id="mbid-faq">Questions</h3>

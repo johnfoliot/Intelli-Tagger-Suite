@@ -88,7 +88,7 @@ Final score is calculated via weighted synthesis (60% WCAG / 40% COGA).
 **Final Conformance Rank: 100th Percentile**
 
 ## 6. Audit Status: COMPLIANT
-Based on the results of the Phase 3 forensic refactor, the Intelli-Tagger is fully compliant with MetaForge Studio accessibility standards. The implementation of UUID-based identity recovery and relational self-healing represents the highest standard of technical and cognitive reliability in the suite.
+Based on the results of the Phase 3 forensic refactor, the Intelli-Tagger is fully compliant with Intelli-Tagger Studio accessibility standards. The implementation of UUID-based identity recovery and relational self-healing represents the highest standard of technical and cognitive reliability in the suite.
 
 **Role:** Professional Computer Scientist / Accessibility SME
 <!-- --- END OF FILE Intelli-Tagger_Conformance.md --- -->

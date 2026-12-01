@@ -21,9 +21,9 @@ DATA_DIR = PROJECT_ROOT / "data"
 DEPLOY_DIR = PROJECT_ROOT / "deploy"
 
 # --- USER SANDBOX ---
-APPDATA_MF = Path(os.environ.get('APPDATA')) / "MetaForge"
+APPDATA_MF = Path(os.environ.get('APPDATA')) / "Intelli-Tagger"
 LOGS_DIR = APPDATA_MF / "logs"
-DB_PATH = APPDATA_MF / "metaforge.db"
+DB_PATH = APPDATA_MF / "intelli-tagger.db"
 ENV_PATH = APPDATA_MF / ".env"
 
 # --- LOAD ENV (SAFE, IDEMPOTENT) ---

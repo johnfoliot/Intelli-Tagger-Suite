@@ -184,7 +184,7 @@ def get_legacy_mb_seeds(file_path):
     """
     Reads legacy/Picard-standard MusicBrainz TXXX tags directly from a
     file's bitstream. Used when no manifest.json seed data exists (e.g.
-    an album tagged before it was ever run through MetaForge's own
+    an album tagged before it was ever run through Intelli-Tagger Studio's own
     MusicBrainz ID tool).
     """
     return {

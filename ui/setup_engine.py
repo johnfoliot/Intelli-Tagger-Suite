@@ -1,5 +1,5 @@
 # ======================================================================
-# MetaForge Studio: first-run setup (server half of ui/html/setup.html)
+# Intelli-Tagger Studio: first-run setup (server half of ui/html/setup.html)
 # Physical Location: \ui\setup_engine.py
 # v2 rebuild (2026-11-17). The 1.x page could never finish: its folder
 # picker did nothing, its library scan returned the wrong data, and it
@@ -16,7 +16,7 @@ Three jobs, used by the /setup/* routes in routes.py:
                     three keys are strictly required; a typo should be
                     caught here, not at the first Intelli-Tagger run).
   save(...)         Writes the settings file (.env) and, for an Enhanced
-                    library, categories.json. Refuses if MetaForge is
+                    library, categories.json. Refuses if Intelli-Tagger Studio is
                     already set up, so this can never overwrite settings.
 """
 import json
@@ -180,7 +180,7 @@ def _clean(v):
 def save(env_path, appdata_dir, data):
     env_path = Path(env_path)
     if env_path.exists():
-        return {"status": "error", "message": "MetaForge is already set up. Change settings in Settings."}, 409
+        return {"status": "error", "message": "Intelli-Tagger Studio is already set up. Change settings in Settings."}, 409
 
     v = {k: _clean(data.get(k)) for k in ("library", "policy", "email", "gemini", "discogs", "acoustid")}
     problems = {}

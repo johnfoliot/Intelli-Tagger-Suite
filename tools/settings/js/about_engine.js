@@ -58,7 +58,7 @@
     const TABLES = {
         programs: d => table('programs', 'Programs included', [
             ['Program', r => link(r.name, r.url)],
-            ['What MetaForge uses it for', r => r.used_for || ''],
+            ['What Intelli-Tagger Studio uses it for', r => r.used_for || ''],
             ['Licence', licenceCell],
             ['Source code', r => r.source ? link('Get the source', r.source) : 'Not published'],
         ], d.programs),
@@ -118,7 +118,7 @@
                 const make = TABLES[slot.dataset.aboutTable];
                 const rows = d[slot.dataset.aboutTable];
                 if (make && Array.isArray(rows) && rows.length) slot.replaceChildren(make(d));
-                else slot.replaceChildren(el('p', { className: 'set-hint', textContent: 'This list isn’t available in this copy of MetaForge.' }));
+                else slot.replaceChildren(el('p', { className: 'set-hint', textContent: 'This list isn’t available in this copy of Intelli-Tagger Studio.' }));
             }
             if (window.MFHelp) window.MFHelp.prepare(box);      // marks outside links; they open in the real browser
             if (!box.dataset.wired) {

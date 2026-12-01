@@ -1,6 +1,6 @@
 /* --- START OF FILE musicbrainz_submit.js --- */
 /**
- * MetaForge Studio: MusicBrainz Submit
+ * Intelli-Tagger Studio: MusicBrainz Submit
  * v2 (2026-11-16): album pass. Choose an album; MetaForge checks
  * MusicBrainz (what's already there, which artist each name is, which
  * instrument names exist); the rest are selected checkboxes grouped by
@@ -151,7 +151,7 @@ window.metaforge.musicbrainz_submit = {
                 empty.className = 'mbs-list-empty';
                 list.append(empty);
             }
-            empty.textContent = this.albums.size ? 'No albums match.' : 'Nothing to send: MusicBrainz has every credit MetaForge found.';
+            empty.textContent = this.albums.size ? 'No albums match.' : 'Nothing to send: MusicBrainz has every credit Intelli-Tagger Studio found.';
         } else if (empty) {
             empty.remove();
         }
@@ -279,7 +279,7 @@ window.metaforge.musicbrainz_submit = {
         }
 
         this.otherList(body, 'Waiting for MusicBrainz', g.waiting, (c) => [`${c.relationship.label}: ${c.name}`, ''],
-            'Sent from MetaForge. MusicBrainz shows them once the edit is accepted (edits by newer editors are voted on for up to a week); MetaForge checks each time you open the album.');
+            'Sent from Intelli-Tagger Studio. MusicBrainz shows them once the edit is accepted (edits by newer editors are voted on for up to a week); Intelli-Tagger Studio checks each time you open the album.');
         this.otherList(body, 'Already on MusicBrainz', g.there, (c) => [`${c.relationship.label || c.role}: ${c.name}`,
             c.status === 'submitted' ? 'added by you' : '']);
         this.otherList(body, 'Only on some tracks', g.tracks, (c) => [`${c.relationship.label}: ${c.name}`, c.tracks ? `tracks ${c.tracks}` : ''],
@@ -650,7 +650,7 @@ window.metaforge.musicbrainz_submit = {
         }
         this.batch = { token: b.token, count: b.count, names: new Map(items.map((c) => [c.key, `${c.relationship.kind === 'instrument' ? c.relationship.instrument : c.relationship.label}: ${c.name}`])) };
         this.showBatch({ results: {}, finished: false });
-        window.MFAnnounce(`MusicBrainz is opening in another window. MetaForge adds ${b.count} credit${b.count === 1 ? '' : 's'} there.`);
+        window.MFAnnounce(`MusicBrainz is opening in another window. Intelli-Tagger Studio adds ${b.count} credit${b.count === 1 ? '' : 's'} there.`);
         this.pollBatch();
     },
 
@@ -724,7 +724,7 @@ window.metaforge.musicbrainz_submit = {
         };
         if (!ok || !dlg) { finish(false); return; }
         document.getElementById('mbs-entered-text').textContent =
-            `The MusicBrainz window is closed. MetaForge added ${ok} credit${ok === 1 ? '' : 's'} there, but can't see whether the edit was entered.`;
+            `The MusicBrainz window is closed. Intelli-Tagger Studio added ${ok} credit${ok === 1 ? '' : 's'} there, but can't see whether the edit was entered.`;
         dlg.addEventListener('close', () => finish(dlg.returnValue === 'yes'), { once: true });
         dlg.returnValue = '';
         dlg.showModal();

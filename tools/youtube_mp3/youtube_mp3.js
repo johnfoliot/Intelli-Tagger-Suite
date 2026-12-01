@@ -1,6 +1,6 @@
 /* --- START OF FILE youtube_mp3.js --- */
 /**
- * MetaForge Studio: YouTube to MP3
+ * Intelli-Tagger Studio: YouTube to MP3
  * v2 (2026-11-16): built. Look up a link; fill in the details; make the
  * MP3s. A whole album in one video takes two steps: "Find the tracks"
  * (download + find where each song starts), then "Check the cuts", where

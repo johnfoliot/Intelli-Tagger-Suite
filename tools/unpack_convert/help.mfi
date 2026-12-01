@@ -50,23 +50,23 @@
 
     <details>
         <summary>Why convert to MP3 VBR (V0)?</summary>
-        <p>MetaForge uses MP3 VBR (V0) as its standard. It balances <strong>high-quality sound</strong> with saving space.</p>
+        <p>Intelli-Tagger Studio uses MP3 VBR (V0) as its standard. It balances <strong>high-quality sound</strong> with saving space.</p>
         <p>Many people believe lossless files (.flac) are better. But several studies (<a href="https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/content/103446-Audibility-of-a-CD-Standard-v-High-Resolution.pdf">1 (PDF)</a>, <a href="https://qmro.qmul.ac.uk/xmlui/bitstream/handle/123456789/13493/Reiss%20A%20Meta-Analysis%20of%20High%20Resolution%202016%20Published.pdf">2 (PDF)</a>, <a href="https://blog.codinghorror.com/concluding-the-great-mp3-bitrate-experiment/">3 (Blog)</a>) show that the human ear can't tell a V0 file from the original. As Jeff Atwood put it, <em>"even dogs won’t be able to hear the difference."</em></p>
         <p>This format sounds excellent and saves a lot of space. It plays on every device and in every program, old or new. The goal is a library that focuses on <strong>how the music actually sounds</strong>, rather than keeping data no one can hear.</p>
     </details>
 
     <details>
         <summary>What is an Enhanced library?</summary>
-        <p>MetaForge is made for serious music collectors. It supports three ways to organise a library:</p>
+        <p>Intelli-Tagger Studio is made for serious music collectors. It supports three ways to organise a library:</p>
         <dl>
             <dt>Basic</dt>
             <dd><img src="/ui/images/basic_library.png" class="figure-right" width="100" alt="Basic structure: album folders side by side in one Music folder">A flat structure: all the albums sit in one folder, often Windows' own Music folder (for example <code>C:\Music\Dark Side of The Moon</code>, <code>C:\Music\The Wall</code>). It works, but finding one album in File Explorer gets messy.</dd>
             <dt>Standard</dt>
-            <dd><img src="/ui/images/standard_library.png" class="figure-right" width="120" alt="Standard structure: artist folders, each holding album folders">The structure most serious collectors use, and the one recommended by <a href="https://support.plex.tv/articles/200265296-adding-music-media-from-folders/">Plex</a>, <a href="https://musicbee.fandom.com/wiki/File_Organization">MusicBee</a> and others: <strong>Artist (or Album Artist) › Album › Track</strong>. MetaForge <strong>strongly</strong> recommends this as your starting point.</dd>
+            <dd><img src="/ui/images/standard_library.png" class="figure-right" width="120" alt="Standard structure: artist folders, each holding album folders">The structure most serious collectors use, and the one recommended by <a href="https://support.plex.tv/articles/200265296-adding-music-media-from-folders/">Plex</a>, <a href="https://musicbee.fandom.com/wiki/File_Organization">MusicBee</a> and others: <strong>Artist (or Album Artist) › Album › Track</strong>. Intelli-Tagger Studio <strong>strongly</strong> recommends this as your starting point.</dd>
             <dt>Enhanced</dt>
             <dd><img src="/ui/images/enhanced_library.png" class="figure-right" width="150" alt="Enhanced structure: category folders, each holding artist folders">For collectors who add one more level: <strong>Category › Artist (or Album Artist) › Album › Track</strong>, for example Blues › Muddy Waters › Folk Singer.</dd>
         </dl>
-        <p>During setup, MetaForge looked at your folders to work out which one you use. You can change it at any time in <strong>Settings › Configuration &amp; keys › How your library folders are organised</strong>.</p>
+        <p>During setup, Intelli-Tagger Studio looked at your folders to work out which one you use. You can change it at any time in <strong>Settings › Configuration &amp; keys › How your library folders are organised</strong>.</p>
     </details>
 </section>
 

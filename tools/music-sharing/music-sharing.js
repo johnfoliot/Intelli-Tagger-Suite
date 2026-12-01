@@ -1,6 +1,6 @@
 /* --- START OF FILE music-sharing.js --- */
 /**
- * MetaForge Studio: Music Sharing
+ * Intelli-Tagger Studio: Music Sharing
  * v2 (2026-11-16): choose a track (native picker, MP3 filter), its details
  * and a true preview, "a video with this name exists" dialog (Cancel /
  * Keep both / Replace it), event-stream render (MFEvents) with FFmpeg's real

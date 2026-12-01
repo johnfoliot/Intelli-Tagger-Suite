@@ -1,5 +1,5 @@
 # ==============================================================
-# MetaForge Studio: Original Year Resolution Engine
+# Intelli-Tagger Studio: Original Year Resolution Engine
 # File: year_resolution_engine.py
 # Role: 6-tier waterfall resolving a track's TRUE original release year,
 #       distinct from the release/reissue year of the specific pressing

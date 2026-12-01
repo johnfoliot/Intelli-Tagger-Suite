@@ -1,5 +1,5 @@
 # ==============================================================
-# MetaForge Studio: Wikipedia Resolution Engine
+# Intelli-Tagger Studio: Wikipedia Resolution Engine
 # File: wikipedia_resolution_engine.py
 # Role: Isolated external truth layer (Wikipedia only) for original-year
 # resolution -- Tier 4 of year_resolution_engine.py's waterfall.

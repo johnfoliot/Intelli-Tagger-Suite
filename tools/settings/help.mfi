@@ -2,7 +2,7 @@
 <!-- v3 (2026-11-17, help overhaul step 4): written from the v2 screen and
      code, John's structure and the shared blocks in ui/css/help.css. The
      theme maker is a FAQ (John). -->
-<p>Settings is where you make MetaForge your own: how it looks, which tools it shows, and the keys it needs to reach online services.</p>
+<p>Settings is where you make Intelli-Tagger Studio your own: how it looks, which tools it shows, and the keys it needs to reach online services.</p>
 
 <h3>What it does:</h3>
 <p>Settings has seven tabs, down the left side. Each tab with settings in it has its own save button, so saving one tab never changes another.</p>
@@ -44,7 +44,7 @@
 <p>Choose <span class="ui-button">Save configuration</span>.</p>
 
 <h3>Updates</h3>
-<p><span class="ui-button">Check for updates</span> asks GitHub for a newer version. If there is one, you download and install it yourself; MetaForge never changes anything on its own.</p>
+<p><span class="ui-button">Check for updates</span> asks GitHub for a newer version. If there is one, you download and install it yourself; Intelli-Tagger Studio never changes anything on its own.</p>
 
 <h3>Help files</h3>
 <p>Every tool's help, in one place.</p>
@@ -73,12 +73,12 @@
 
     <details>
         <summary>Why can't I use a different gold?</summary>
-        <p>MetaForge has one gold, #CC9900. If a colour you choose reads as gold, the theme maker says so and offers <span class="ui-button">Use #CC9900</span>. A theme with another gold can't be saved.</p>
+        <p>Intelli-Tagger Studio has one gold, #CC9900. If a colour you choose reads as gold, the theme maker says so and offers <span class="ui-button">Use #CC9900</span>. A theme with another gold can't be saved.</p>
     </details>
 
     <details>
         <summary>Where are my themes kept?</summary>
-        <p>In <code>%APPDATA%\MetaForge\themes</code>, one folder per theme. To remove one, delete its folder.</p>
+        <p>In <code>%APPDATA%\Intelli-Tagger\themes</code>, one folder per theme. To remove one, delete its folder.</p>
     </details>
 </section>
 

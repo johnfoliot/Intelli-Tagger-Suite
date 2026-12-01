@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Step 1 of 3: Your music library – Set up MetaForge Studio</title>
+    <title>Step 1 of 3: Your music library – Set up Intelli-Tagger Studio</title>
     <link rel="stylesheet" href="/ui/css/layout.css">
     <link rel="stylesheet" href="/theme_css/default">
     <!--
@@ -138,14 +138,14 @@
 
 <header role="banner">
     <div class="global-nav">
-        <img src="/theme_logo/default" class="mf-logo" alt="MetaForge Studio">
+        <img src="/theme_logo/default" class="mf-logo" alt="Intelli-Tagger Studio">
     </div>
 </header>
 
 <main class="su-main">
     <div class="su-card">
         <div class="su-head">
-            <h1>Set up MetaForge Studio</h1>
+            <h1>Set up Intelli-Tagger Studio</h1>
             <p class="su-progress" id="su-progress">Step 1 of 3</p>
         </div>
 
@@ -154,7 +154,7 @@
             <form id="su-form-1" novalidate>
                 <div class="su-body">
                     <h2 id="su-h1" tabindex="-1">Your music library</h2>
-                    <p>MetaForge works on the music folders on this PC. Choose the top folder of your music library, and MetaForge will look at how it's organised.</p>
+                    <p>Intelli-Tagger Studio works on the music folders on this PC. Choose the top folder of your music library, and Intelli-Tagger Studio will look at how it's organised.</p>
 
                     <div class="su-field">
                         <label for="su-library">Music library folder</label>
@@ -170,7 +170,7 @@
 
                     <fieldset class="su-fieldset" id="su-policy-set" hidden aria-describedby="su-policy-hint">
                         <legend>How your library is organised</legend>
-                        <p class="su-hint" id="su-policy-hint">MetaForge looked at your folders and chose the closest match. Change it if it's wrong; you can also change it later in Settings.</p>
+                        <p class="su-hint" id="su-policy-hint">Intelli-Tagger Studio looked at your folders and chose the closest match. Change it if it's wrong; you can also change it later in Settings.</p>
                         <div class="su-choice">
                             <input type="radio" name="policy" id="su-pol-basic" value="BASIC">
                             <label for="su-pol-basic">Basic: album folders at the top <span class="su-hint">For example <code>F:\Abbey Road</code></span></label>
@@ -216,7 +216,7 @@
 
                     <fieldset class="su-fieldset" aria-describedby="su-keys-hint">
                         <legend>Service keys</legend>
-                        <p class="su-hint" id="su-keys-hint">All three are needed: Intelli-Tagger, MetaForge's main tagging tool, uses them to tag your music. They're free. MetaForge checks each one with its service before saving, and keeps them only on this PC.</p>
+                        <p class="su-hint" id="su-keys-hint">All three are needed: Intelli-Tagger, Intelli-Tagger Studio's main tagging tool, uses them to tag your music. They're free. Intelli-Tagger Studio checks each one with its service before saving, and keeps them only on this PC.</p>
 
                         <div class="su-field">
                             <label for="su-gemini">Google Gemini API key</label>
@@ -261,7 +261,7 @@
         <section class="su-step" id="su-step-3" aria-labelledby="su-h3" hidden>
             <form id="su-form-3" novalidate>
                 <div class="su-body">
-                    <h2 id="su-h3" tabindex="-1">MetaForge is ready</h2>
+                    <h2 id="su-h3" tabindex="-1">Intelli-Tagger Studio is ready</h2>
                     <p>Your settings are saved. You can change any of them later in Settings.</p>
                     <dl class="su-summary">
                         <dt>Music library</dt><dd class="is-code" id="su-sum-library"></dd>
@@ -269,10 +269,10 @@
                         <dt>Service keys</dt><dd>All three checked and working</dd>
                     </dl>
                     <p>A good place to start is Unpack &amp; Convert, the first step for a new album. Every tool has a Help button with the details.</p>
-                    <p>MetaForge Studio is free software under the GNU General Public License, and it comes with no warranty. You can read the licence at any time in Settings, under About.</p>
+                    <p>Intelli-Tagger Studio is free software under the GNU General Public License, and it comes with no warranty. You can read the licence at any time in Settings, under About.</p>
                 </div>
                 <div class="su-actions">
-                    <button type="submit" class="mf-button-gold-fixed" id="su-open">Open MetaForge</button>
+                    <button type="submit" class="mf-button-gold-fixed" id="su-open">Open Intelli-Tagger Studio</button>
                 </div>
             </form>
         </section>
@@ -283,7 +283,7 @@
 (function () {
     'use strict';
     const $ = (id) => document.getElementById(id);
-    const TITLES = ['Your music library', 'Your email and service keys', 'MetaForge is ready'];
+    const TITLES = ['Your music library', 'Your email and service keys', 'Intelli-Tagger Studio is ready'];
     const POLICY_NAMES = { BASIC: 'Basic: album folders at the top', STANDARD: 'Standard: artist, then album', ENHANCED: 'Enhanced: category, then artist, then album' };
     const KEYS = ['gemini', 'discogs', 'acoustid'];
     let scanned = null;     // { path, policy, folders } once the library has been looked at
@@ -291,7 +291,7 @@
     function showStep(n) {
         [1, 2, 3].forEach((i) => { $(`su-step-${i}`).hidden = i !== n; });
         $('su-progress').textContent = `Step ${n} of 3`;
-        document.title = `Step ${n} of 3: ${TITLES[n - 1]} – Set up MetaForge Studio`;
+        document.title = `Step ${n} of 3: ${TITLES[n - 1]} – Set up Intelli-Tagger Studio`;
         $(`su-h${n}`).focus();
     }
 
@@ -348,7 +348,7 @@
             const res = await fetch(`/setup/scan?path=${encodeURIComponent(path)}`);
             data = await res.json();
         } catch (err) {
-            data = { status: 'error', message: 'MetaForge couldn’t look at that folder. Try again.' };
+            data = { status: 'error', message: 'Intelli-Tagger Studio couldn’t look at that folder. Try again.' };
         }
         $('su-next-1').disabled = false;
         if (data.status !== 'ok') {
@@ -364,12 +364,12 @@
         radio.checked = true;
         const found = document.createElement('span');
         found.className = 'su-found';
-        found.textContent = ' (what MetaForge found)';
+        found.textContent = ' (what Intelli-Tagger Studio found)';
         radio.nextElementSibling.firstChild.after(found);
         buildCategories(data.folders);
         $('su-policy-set').hidden = false;
         $('su-cat-set').hidden = data.policy !== 'ENHANCED';
-        $('su-status-1').textContent = `MetaForge looked at your library: ${POLICY_NAMES[data.policy]}. Check it, then choose Next.`;
+        $('su-status-1').textContent = `Intelli-Tagger Studio looked at your library: ${POLICY_NAMES[data.policy]}. Check it, then choose Next.`;
         return true;
     }
 
@@ -454,7 +454,7 @@
             });
             data = await res.json();
         } catch (err) {
-            data = { status: 'error', message: 'MetaForge couldn’t save your settings. Try again.' };
+            data = { status: 'error', message: 'Intelli-Tagger Studio couldn’t save your settings. Try again.' };
         }
         btn.disabled = false;
         $('su-back').disabled = false;

@@ -2,7 +2,7 @@
   "id": "database_tools",
   "name": "Database Tools",
   "version": "1.6.0",
-  "author": "MetaForge Studio",
+  "author": "Intelli-Tagger Studio",
   "description": "Forensic relationship manager for high-fidelity personnel and metadata archival.",
   "icon": "database.svg",
   "entry_point": "database_tools.py",

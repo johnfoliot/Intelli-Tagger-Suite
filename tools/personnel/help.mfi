@@ -11,7 +11,7 @@
     <li><strong>Wikipedia</strong>, which you search yourself.</li>
     <li><strong>AllMusic</strong>, as a last resort: you copy its credits table and paste it in.</li>
 </ol>
-<p>You check the list, fix or remove anything that's wrong, and save it to the MetaForge database.</p>
+<p>You check the list, fix or remove anything that's wrong, and save it to the Intelli-Tagger Studio database.</p>
 
 <section class="steps">
     <h3>How to use this tool:</h3>
@@ -19,7 +19,7 @@
         <li>Choose <span class="ui-button">Browse</span> and choose the album folder in <strong>Source Directory</strong>. <strong>Artist</strong>, <strong>Album</strong> and <strong>Year</strong> fill in from the folder.
             <p class="note">If you came from the Intelli-Tagger, this is done for you.</p>
         </li>
-        <li>Choose <span class="ui-button">Find credits</span> (or press Enter). MetaForge checks MusicBrainz and Discogs, then searches the web if needed. Under <strong>Sources</strong>, each source shows what it found.</li>
+        <li>Choose <span class="ui-button">Find credits</span> (or press Enter). Intelli-Tagger Studio checks MusicBrainz and Discogs, then searches the web if needed. Under <strong>Sources</strong>, each source shows what it found.</li>
         <li>Still missing credits? Choose <span class="ui-button">Search Wikipedia</span> and choose the right page from the results (<span class="ui-button">Use</span>). Or choose <span class="ui-button">Search AllMusic</span>, copy the credits table from the AllMusic window, and paste it in.</li>
         <li>Check the credits on the right. Edit a <strong>Name</strong> or <strong>Role</strong> by typing over it; choose ✕ to remove a credit. <span class="ui-button">Add a credit by hand</span> adds one of your own.</li>
         <li>Choose <span class="ui-button">Save to Database</span>.</li>
@@ -36,14 +36,14 @@
 <p><span class="ui-button">Verify source</span> opens the page the AI used, in a second window, so you can check it yourself and rate it. A credit you've checked carries more weight.</p>
 
 <h3>Under each credit</h3>
-<p>A short line says where it came from and how sure MetaForge is (the confidence). It also says whether it's for the whole album ("Album-wide") or only some tracks ("Track 3").</p>
+<p>A short line says where it came from and how sure Intelli-Tagger Studio is (the confidence). It also says whether it's for the whole album ("Album-wide") or only some tracks ("Track 3").</p>
 
 <section class="faq" aria-labelledby="per-faq">
     <h3 id="per-faq">Questions</h3>
 
     <details>
         <summary>Do my changes go back to MusicBrainz?</summary>
-        <p>No. <span class="ui-button">Save to Database</span> saves them in MetaForge only. To give credits back to MusicBrainz, use <strong class="tool">MusicBrainz Submit</strong>.</p>
+        <p>No. <span class="ui-button">Save to Database</span> saves them in Intelli-Tagger Studio only. To give credits back to MusicBrainz, use <strong class="tool">MusicBrainz Submit</strong>.</p>
     </details>
 </section>
 

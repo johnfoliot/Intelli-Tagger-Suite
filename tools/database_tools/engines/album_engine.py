@@ -1,6 +1,6 @@
 # --- START OF FILE album_engine.py ---
 # ======================================================================
-# MetaForge Studio: Album Engine (Master Record Layer)
+# Intelli-Tagger Studio: Album Engine (Master Record Layer)
 # Physical Location: \tools\database_tools\engines\album_engine.py
 # Build 1.3.5: relation_type derived from ROLE_MAP (aligned with commit_engine.py)
 # ======================================================================

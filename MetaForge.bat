@@ -21,7 +21,7 @@ REM BFCPEWINDOWWIDTH=120
 REM BFCPEWTITLE=MetaForge Suite
 REM BFCPEOPTIONEND
 @echo off
-TITLE MetaForge Studio Launcher
+TITLE Intelli-Tagger Studio Launcher
 COLOR 06
 
 :: 1. Navigate to the project root

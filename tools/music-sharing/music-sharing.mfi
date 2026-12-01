@@ -162,7 +162,7 @@
                         <input type="text" id="shr-path" readonly placeholder="No track chosen" aria-describedby="shr-path-hint">
                         <button type="button" class="mf-button-gold-fixed" id="shr-pick">Choose a track…</button>
                     </div>
-                    <p class="shr-hint" id="shr-path-hint">An MP3 from your library. The video is saved in your Videos folder, under MetaForge Studio.</p>
+                    <p class="shr-hint" id="shr-path-hint">An MP3 from your library. The video is saved in your Videos folder, under Intelli-Tagger Studio.</p>
                 </div>
 
                 <dl class="shr-details" id="shr-details" hidden>

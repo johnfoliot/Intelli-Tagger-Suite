@@ -5,7 +5,7 @@
 # first, ask before replacing a video, copy the song's info into the MP4).
 #
 # One MP3 -> one 1080x1080 MP4 (H.264 still image + 192k AAC) with the
-# caption overlay (branding.png), written to <Videos>\MetaForge Studio.
+# caption overlay (branding.png), written to <Videos>\Intelli-Tagger Studio.
 #   Picture:  the MP3's embedded cover, else folder.jpg, else plain black.
 #   Safety:   rendered to "<name>.part.mp4", checked (it exists and its
 #             length matches the track's within 1.5 s), then renamed. A
@@ -33,7 +33,7 @@ LENGTH_TOLERANCE = 1.5   # seconds (AAC adds a little padding)
 
 
 def output_dir():
-    return Path.home() / "Videos" / "MetaForge Studio"
+    return Path.home() / "Videos" / "Intelli-Tagger Studio"
 
 
 # --- [ TRACK INFO ] ---------------------------------------------------------
@@ -78,7 +78,7 @@ def _picture(path, info):
 
 
 def _clean_stem(path):
-    return re.sub(r"[^\w\s\-\(\),&'.]", "", Path(path).stem).strip() or "MetaForge video"
+    return re.sub(r"[^\w\s\-\(\),&'.]", "", Path(path).stem).strip() or "Intelli-Tagger Studio video"
 
 
 def _numbered(target):

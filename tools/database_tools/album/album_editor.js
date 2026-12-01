@@ -1,6 +1,6 @@
 // --- START OF FILE album_editor.js ---
 /**
- * MetaForge Studio: Database Tools - Albums tab
+ * Intelli-Tagger Studio: Database Tools - Albums tab
  * v2 (2026-11-15). Search, edit details, tracks and credits; track
  * details dialog; credits from JSON.
  *  - Genre is only written when the user chooses one. An album whose

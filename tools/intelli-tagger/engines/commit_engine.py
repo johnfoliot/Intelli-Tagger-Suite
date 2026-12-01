@@ -22,7 +22,7 @@ from year_resolution_engine import SRC_DISCOGS, SRC_DISCOGS_MASTER, SRC_WIKIPEDI
 from tools.personnel.edge_normalizer import hash_artist_identity, hash_album_identity
 
 DB_PATH = config_handler.DB_PATH
-SIGNATURE = "Metadata by MetaForge Studio - the music management tool for Serious Collectors."
+SIGNATURE = "Metadata by Intelli-Tagger Studio - the music management tool for Serious Collectors."
 
 # Same evidence-collection pattern as tools/personnel/personnel.py's
 # MB_CANDIDATE_LOG (added 2026-07-08 at John's request, extended here to
@@ -81,7 +81,7 @@ def execute_commit(
         manifest_seeds = {}
 
     db_requested = db_write
-    yield event("step", "Step 4: Writing the tags" + (" and the MetaForge database" if db_write else ""))
+    yield event("step", "Step 4: Writing the tags" + (" and the Intelli-Tagger Studio database" if db_write else ""))
 
 
     artist_name = manifest_seeds.get('artist')
@@ -122,7 +122,7 @@ def execute_commit(
             cursor.execute("DELETE FROM tracks WHERE mf_id = ?", (mf_id,))
 
         except Exception as e:
-            yield event("error", f"The MetaForge database couldn't be opened ({e}). Tags are still written to the files, but nothing goes into the database")
+            yield event("error", f"The Intelli-Tagger Studio database couldn't be opened ({e}). Tags are still written to the files, but nothing goes into the database")
             db_write = False
 
     primary = track_results[0][1] if track_results else {}
@@ -302,7 +302,7 @@ def execute_commit(
     except Exception as e:
         yield event("warning", f"The MetaForge.log summary couldn't be written: {e}")
 
-    saved_where = " and saved to the MetaForge database" if (db_requested and db_ok) else ""
+    saved_where = " and saved to the Intelli-Tagger Studio database" if (db_requested and db_ok) else ""
     if tagged_count:
         yield event("success", f"Tags written to {tagged_count} file{'s' if tagged_count != 1 else ''}{saved_where}")
     # The controller decides whether the run was clean (and so whether to
