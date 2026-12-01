@@ -6,8 +6,9 @@ import hashlib
 from tools.personnel.edge_constants import RelationType
 
 def load_config():
-    """Loads classification configuration from absolute path."""
-    config_path = r'D:\MetaForge Suite\tools\personnel\performance.json'
+    """Loads classification configuration from performance.json, which sits
+    beside this file (so the project folder can be renamed or moved)."""
+    config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'performance.json')
     if os.path.exists(config_path):
         with open(config_path, 'r') as f:
             return json.load(f)

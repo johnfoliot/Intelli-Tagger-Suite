@@ -25,7 +25,7 @@ from flask import jsonify, request
 from common import config_handler
 from common.version import APP_VERSION, is_newer, parse_version, user_agent
 
-REMOTE_URL = "https://raw.githubusercontent.com/johnfoliot/MetaForge-Suite/main/deploy/updates.json"
+REMOTE_URL = "https://raw.githubusercontent.com/johnfoliot/Intelli-Tagger-Suite/main/deploy/updates.json"
 ALLOWED_LINK_HOSTS = {"github.com", "www.github.com"}
 
 # TEST MODE (developers only): if this file exists, it's read INSTEAD of
@@ -68,7 +68,7 @@ def _normalise(remote):
     Current format (schema 3):
       {"schema_version": 3, "latest_version": "2.0.1", "released": "2026-12-01",
        "priority": "optional" | "required", "title": "...", "notes": "plain text",
-       "url": "https://github.com/johnfoliot/MetaForge-Suite/releases/tag/v2.0.1"}
+       "url": "https://github.com/johnfoliot/Intelli-Tagger-Suite/releases/tag/v2.0.1"}
     The 1.x-era file on GitHub (schema 2: manifest_metadata.installed_version)
     is still understood: its version is treated as the latest published one.
     """

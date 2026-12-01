@@ -13,7 +13,7 @@
     <p>Intelli-Tagger Studio is free software. You may use it, copy it, change it and share it under the terms of the <strong>GNU General Public License, version 3 or later</strong>.</p>
     <p class="set-about-actions">
         <button type="button" class="set-secondary" data-about-text="GPL-3.0.txt" data-about-title="GNU General Public License, version 3">Read the licence</button>
-        <a href="https://github.com/johnfoliot/MetaForge-Suite">Project page on GitHub</a>
+        <a href="https://github.com/johnfoliot/Intelli-Tagger-Suite">Project page on GitHub</a>
     </p>
 </section>
 

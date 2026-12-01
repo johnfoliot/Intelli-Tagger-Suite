@@ -59,7 +59,7 @@ REMEDIATION_LOG = MB_DIR / "remediation_log.jsonl"
 ARTIST_MATCH_CACHE = MB_DIR / "artist_match_cache.json"
 ARTIST_CACHE_DAYS = 30
 
-INTELLITAGGER_HEURISTICS_URL = "https://github.com/johnfoliot/MetaForge-Suite/blob/main/AI%20Heuristics.md"
+INTELLITAGGER_HEURISTICS_URL = "https://github.com/johnfoliot/Intelli-Tagger-Suite/blob/main/AI%20Heuristics.md"
 BATCH_SIZE = 25
 
 # --- [ QUEUE RULE ] ---------------------------------------------------------

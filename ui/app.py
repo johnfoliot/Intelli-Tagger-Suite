@@ -1,6 +1,6 @@
 # ======================================================================
 # Intelli-Tagger Studio: Master Server Engine (V.Core - Build 5.5.7)
-# File Location: \MetaForge Suite\ui\app.py
+# File Location: \Intelli-Tagger Suite\ui\app.py
 # Build 5.5.7: Integrated Silent Sync Update Heartbeat and Payload Lifecycle.
 # ======================================================================
 import os

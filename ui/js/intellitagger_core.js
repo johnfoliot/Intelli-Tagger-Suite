@@ -1,4 +1,4 @@
-// --- START OF FILE [D:\MetaForge Suite\ui\js\intellitagger_core.js] ---
+// --- START OF FILE [D:\Intelli-Tagger Suite\ui\js\intellitagger_core.js] ---
 /**
  * Intelli-Tagger Studio Master Logic (V.Core)
  * Orchestration Engine. Build 4.9.3: Modern Event Delegation & Sanitization.
@@ -700,4 +700,4 @@ document.addEventListener('DOMContentLoaded', () => {
     window.initializeIntelliTaggerBranding();
     setTimeout(() => { window.mfSwitchMode('dashboard'); }, 150);
 });
-// --- END OF FILE [D:\MetaForge Suite\ui\js\intellitagger_core.js] ---
+// --- END OF FILE [D:\Intelli-Tagger Suite\ui\js\intellitagger_core.js] ---

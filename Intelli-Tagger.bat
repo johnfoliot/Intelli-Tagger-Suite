@@ -1,8 +1,8 @@
 @ECHO OFF
 REM BFCPEOPTIONSTART
 REM Advanced BAT to EXE Converter www.BatToExeConverter.com
-REM BFCPEEXE=D:\MetaForge Suite\Intelli-Tagger.exe
-REM BFCPEICON=D:\MetaForge Suite\Intelli-Tagger.ico
+REM BFCPEEXE=D:\Intelli-Tagger Suite\Intelli-Tagger.exe
+REM BFCPEICON=D:\Intelli-Tagger Suite\Intelli-Tagger.ico
 REM BFCPEICONINDEX=1
 REM BFCPEEMBEDDISPLAY=0
 REM BFCPEEMBEDDELETE=1
@@ -26,7 +26,7 @@ COLOR 06
 
 :: 1. Navigate to the project root
 echo [SYSTEM] Moving to Intelli-Tagger Suite...
-cd /d "D:\MetaForge Suite"
+cd /d "D:\Intelli-Tagger Suite"
 
 :: 2. Activate the Virtual Environment
 echo [SYSTEM] Activating Sandbox...

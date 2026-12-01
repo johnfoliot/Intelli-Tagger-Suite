@@ -3,20 +3,20 @@
   "configurations": [
     {
       "name": "metaforge",
-      "runtimeExecutable": "D:\\MetaForge Suite\\venv\\Scripts\\python.exe",
+      "runtimeExecutable": "D:\\Intelli-Tagger Suite\\venv\\Scripts\\python.exe",
       "runtimeArgs": ["ui/app.py"],
       "port": 5000
     },
     {
       "name": "metaforge-ui",
-      "runtimeExecutable": "D:\\MetaForge Suite\\venv\\Scripts\\python.exe",
-      "runtimeArgs": ["D:\\MetaForge Suite\\dev\\serve_ui_only.py", "5050"],
+      "runtimeExecutable": "D:\\Intelli-Tagger Suite\\venv\\Scripts\\python.exe",
+      "runtimeArgs": ["D:\\Intelli-Tagger Suite\\dev\\serve_ui_only.py", "5050"],
       "port": 5050
     },
     {
       "name": "axe-vendor",
-      "runtimeExecutable": "D:\\MetaForge Suite\\venv\\Scripts\\python.exe",
-      "runtimeArgs": ["-m", "http.server", "8935", "--bind", "127.0.0.1", "--directory", "D:\\MetaForge Suite\\dev\\vendor"],
+      "runtimeExecutable": "D:\\Intelli-Tagger Suite\\venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "http.server", "8935", "--bind", "127.0.0.1", "--directory", "D:\\Intelli-Tagger Suite\\dev\\vendor"],
       "port": 8935
     },
     {

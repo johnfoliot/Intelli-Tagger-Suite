@@ -20,7 +20,7 @@ APP_VERSION = "2.0.0-dev"   # v2 rebuild in progress; first remediated release =
 
 # The project's public home. It is the contact address in every request
 # Intelli-Tagger Studio makes to an outside service (see user_agent below).
-PROJECT_URL = "https://github.com/johnfoliot/MetaForge-Suite"
+PROJECT_URL = "https://github.com/johnfoliot/Intelli-Tagger-Suite"
 
 _EMAIL_RE = re.compile(r"^[^\s@();<>]+@[^\s@();<>]+\.[^\s@();<>]+$")
 
@@ -30,7 +30,7 @@ def user_agent(email=None):
     this string is built (2026-11-19; there were 9 different ones, two with
     made-up contact addresses).
 
-        IntelliTaggerStudio/2.0.0 (+https://github.com/johnfoliot/MetaForge-Suite)
+        IntelliTaggerStudio/2.0.0 (+https://github.com/johnfoliot/Intelli-Tagger-Suite)
 
     `email` is added only for MusicBrainz, the one service that asks for a
     way to reach the person making the requests. Callers get it from

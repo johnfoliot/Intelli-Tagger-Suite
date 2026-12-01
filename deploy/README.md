@@ -18,7 +18,7 @@ link to its GitHub release page; you download it yourself (an installer comes la
     "priority": "optional",
     "title": "Intelli-Tagger Studio 2.0.1",
     "notes": "Plain text: what's new. Shown as text, never as HTML.",
-    "url": "https://github.com/johnfoliot/MetaForge-Suite/releases/tag/v2.0.1"
+    "url": "https://github.com/johnfoliot/Intelli-Tagger-Suite/releases/tag/v2.0.1"
 }
 ```
 

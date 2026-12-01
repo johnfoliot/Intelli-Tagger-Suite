@@ -1,4 +1,4 @@
-# --- START OF FILE [D:\MetaForge Suite\common\io_bridge.py] ---
+# --- START OF FILE [D:\Intelli-Tagger Suite\common\io_bridge.py] ---
 # ======================================================================
 # Intelli-Tagger Studio Shared Primitive: IO Bridge
 # Physical Location: \common\io_bridge.py
@@ -81,4 +81,4 @@ def run_diagnostics():
 
 if __name__ == "__main__":
     run_diagnostics()
-# --- END OF FILE [D:\MetaForge Suite\common\io_bridge.py] ---
+# --- END OF FILE [D:\Intelli-Tagger Suite\common\io_bridge.py] ---
