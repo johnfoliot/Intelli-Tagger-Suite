@@ -13,7 +13,7 @@ window.intellitagger.database_tools = window.intellitagger.database_tools || {};
     const A = D.artist = { current: null, mergeOther: null };
     let tracker;
     // What each album card says about the artist's part in it (one per album).
-    const ROLE_LABELS = { 'Primary Artist': 'Album artist', 'Appears On': 'Appears on', 'Contributes To':'✍🏻 Contributes to' };
+    const ROLE_LABELS = { 'Primary Artist': '🎤 Album artist', 'Appears On': '👥 Appears on', 'Contributes To':'✍🏻 Contributes to' };
 
     A.wire = function () {
         tracker = D.dirtyTracker('dbt-artist', 'dbt-art-dirty', () => (A.current ? A.current.artist_name : 'this artist'));
