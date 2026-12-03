@@ -2,7 +2,7 @@
 REM BFCPEOPTIONSTART
 REM Advanced BAT to EXE Converter www.BatToExeConverter.com
 REM BFCPEEXE=D:\Intelli-Tagger Suite\Intelli-Tagger.exe
-REM BFCPEICON=D:\Intelli-Tagger Suite\Intelli-Tagger.ico
+REM BFCPEICON=D:\Intelli-Tagger Suite\icon.ico
 REM BFCPEICONINDEX=1
 REM BFCPEEMBEDDISPLAY=0
 REM BFCPEEMBEDDELETE=1
