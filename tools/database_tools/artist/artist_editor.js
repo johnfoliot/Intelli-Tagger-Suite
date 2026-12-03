@@ -12,6 +12,8 @@ window.intellitagger.database_tools = window.intellitagger.database_tools || {};
     const D = window.intellitagger.database_tools;
     const A = D.artist = { current: null, mergeOther: null };
     let tracker;
+    // What each album card says about the artist's part in it (one per album).
+    const ROLE_LABELS = { 'Primary Artist': 'Album artist', 'Appears On': 'Appears on', 'Contributes To':'✍🏻 Contributes to' };
 
     A.wire = function () {
         tracker = D.dirtyTracker('dbt-artist', 'dbt-art-dirty', () => (A.current ? A.current.artist_name : 'this artist'));
@@ -85,7 +87,7 @@ window.intellitagger.database_tools = window.intellitagger.database_tools || {};
                 D.el('img', { src: `/ui/covers/${encodeURIComponent(al.mf_id)}.jpg`, alt: '', loading: 'lazy' }),
                 D.el('strong', {}, al.album_title || 'Untitled'),
                 al.year ? D.el('span', { className: 'dbt-album-year' }, `(${al.year})`) : null,
-                D.el('small', {}, al.role === 'Primary Artist' ? 'Album artist' : 'Appears on'))))
+                D.el('small', {}, ROLE_LABELS[al.role] || 'Appears on'))))
             : [D.el('li', { className: 'dbt-hint' }, 'No albums in the database.')]));
         D.say('dbt-art-status', '');
         tracker.clean();

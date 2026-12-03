@@ -9,6 +9,7 @@ import re
 from flask import jsonify, request
 from common import db_engine, config_handler
 from tools.database_tools.engines import identity_ops
+from tools.personnel.edge_constants import RelationType
 
 def handle(action):
     if action == "get_taxonomy": return _get_taxonomy()
@@ -88,6 +89,19 @@ def _album_year(value):
     return m.group(0) if m else ""
 
 
+# Writing credits: the three writing relation types, plus credits the
+# classifier left in the ASSOCIATED_WITH catch-all whose role text is
+# plainly a writing one ("Composed By", "Written By", "Lyrics By [Lyrics]").
+WRITING_TYPES = {RelationType.WRITTEN_BY.value, RelationType.COMPOSED.value, RelationType.LYRICIST.value}
+_WRITING_ROLE = re.compile(r"writ|compos|lyric|words by|music by", re.IGNORECASE)
+
+
+def _is_writing_credit(relation_type, role):
+    if relation_type in WRITING_TYPES:
+        return True
+    return relation_type == RelationType.ASSOCIATED_WITH.value and bool(_WRITING_ROLE.search(role or ""))
+
+
 def _get_artist_details_logic(aid):
     res = db_engine.execute_query(
         "SELECT * FROM library_artist WHERE mf_artist_id = ?", (aid,)
@@ -123,54 +137,58 @@ def _get_artist_details_logic(aid):
     # Keep track of album keys to track and suppress secondary duplicates
     primary_ids = set(a['mf_id'] for a in albums)
     
-    # 3. Gather personnel edge network mappings matching base schema structures
+    # 3. Every other album falls into exactly one of two tiers (John,
+    # 2026-12-01): "Appears On" when the artist has any credit there that
+    # isn't a writing credit, "Contributes To" when writing credits are all
+    # they have. Someone who both wrote and played stays "Appears On".
     edges = db_engine.execute_query(
-        "SELECT e.source_id as mf_id, m.album_title, m.original_year, e.role FROM edges e "
+        "SELECT e.source_id as mf_id, m.album_title, m.original_year, e.relation_type, e.role FROM edges e "
         "JOIN library_master m ON e.source_id = m.mf_id "
         "WHERE e.target_id = ? AND e.source_type = 'album'", (aid,)
     )
 
-    # 4. Filter duplicates seamlessly and attach the requested fallback role text string
-    if edges:
-        for e in edges:
-            mid = e['mf_id']
-            # If the artist is already tracked as a Primary Artist on this release, skip duplication entirely
-            if mid in primary_ids:
-                continue
+    others = {}  # mf_id -> album entry, in the order first seen
+    for e in edges or []:
+        mid = e['mf_id']
+        if mid in primary_ids:
+            continue
+        entry = others.setdefault(mid, {
+            "mf_id": mid,
+            "album_title": e['album_title'],
+            "year": _album_year(e['original_year']),
+            "role": "Contributes To"
+        })
+        if not _is_writing_credit(e['relation_type'], e['role']):
+            entry["role"] = "Appears On"
 
-            albums.append({
-                "mf_id": mid,
-                "album_title": e['album_title'],
-                "year": _album_year(e['original_year']),
-                "role": "Appears On"
-            })
-            primary_ids.add(mid)
-
-    # 5. Track-level performer identity (tracks.mf_artist_id, populated by
+    # 4. Track-level performer identity (tracks.mf_artist_id, populated by
     # commit_engine.py) -- real bug found live 2026-07-17: this artist can
     # be the actual performer on individual tracks of a Various Artists
     # compilation without ever being the release's own primary artist_name
     # or holding a personnel edge, so #2/#3 above missed it entirely. This
     # is exactly the Various Artists case Personnel Bridge exists for.
+    # Performing a track is never just a writing credit: always "Appears On".
     track_albums = db_engine.execute_query(
         "SELECT DISTINCT t.mf_id, m.album_title, m.original_year FROM tracks t "
         "JOIN library_master m ON t.mf_id = m.mf_id "
         "WHERE t.mf_artist_id = ?", (aid,)
     )
 
-    if track_albums:
-        for r in track_albums:
-            mid = r['mf_id']
-            if mid in primary_ids:
-                continue
+    for r in track_albums or []:
+        mid = r['mf_id']
+        if mid in primary_ids:
+            continue
+        others.setdefault(mid, {
+            "mf_id": mid,
+            "album_title": r['album_title'],
+            "year": _album_year(r['original_year']),
+        })["role"] = "Appears On"
 
-            albums.append({
-                "mf_id": mid,
-                "album_title": r['album_title'],
-                "year": _album_year(r['original_year']),
-                "role": "Appears On"
-            })
-            primary_ids.add(mid)
+    # MusicBrainz placeholders ([traditional], [anonymous]...) aren't real
+    # songwriters, so their writing-only albums are left out (John, 2026-12-01).
+    placeholder = (row['artist_name'] or '').lstrip().startswith('[')
+    albums.extend(a for a in others.values()
+                  if not (placeholder and a["role"] == "Contributes To"))
 
     # Oldest release first (John, 2026-11-18). Albums with no year go last;
     # albums from the same year are in title order.
