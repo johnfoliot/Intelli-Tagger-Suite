@@ -58,6 +58,10 @@ PERSONNEL_REVIEW_STATE = MB_DIR / "personnel_correction_review_state.json"
 REMEDIATION_LOG = MB_DIR / "remediation_log.jsonl"
 ARTIST_MATCH_CACHE = MB_DIR / "artist_match_cache.json"
 ARTIST_CACHE_DAYS = 30
+# Speed (2026-12-05, see _queue): what each album's manifest says about
+# Discogs track-only credits, and the last album list that was shown.
+DISCOGS_TRACKS_CACHE = MB_DIR / "discogs_track_credits_cache.json"
+ALBUMS_SNAPSHOT = MB_DIR / "submit_albums_snapshot.json"
 
 INTELLITAGGER_HEURISTICS_URL = "https://github.com/johnfoliot/Intelli-Tagger-Suite/blob/main/AI%20Heuristics.md"
 BATCH_SIZE = 25
@@ -412,10 +416,36 @@ def _mark_discogs_track_credits(cands):
     for r in db_engine.execute_query("SELECT mf_id, file_path FROM tracks") or []:
         if r["mf_id"] in want and r["mf_id"] not in folders:
             folders[r["mf_id"]] = Path(r["file_path"]).parent
+    # Reading ~1,200 manifests and splitting their roles was 22 of this
+    # build's 33 seconds (measured 2026-12-05), repeated after every change
+    # to the database. Each manifest's answer is now kept on disk and reused
+    # until that manifest (or performance.json, which decides how a role
+    # splits) changes: only its size and date are looked at.
+    def stamp(p):
+        try:
+            st = Path(p).stat()
+            return [st.st_size, st.st_mtime_ns]
+        except OSError:
+            return None
+    rules = stamp(Path(__file__).resolve().parent.parent / "personnel" / "performance.json")
+    saved = _read_json(DISCOGS_TRACKS_CACHE, {})
+    if not isinstance(saved, dict) or saved.get("version") != 1 or saved.get("rules") != rules:
+        saved = {}
+    old, fresh, changed = saved.get("albums") or {}, {}, False
     restricted = {}
     for mf_id, folder in folders.items():
+        manifest = folder / "manifest.json"
+        seen = stamp(manifest)
+        if seen is None:
+            continue
+        hit = old.get(mf_id)
+        if hit and hit.get("path") == str(manifest) and hit.get("stamp") == seen:
+            fresh[mf_id] = hit
+            restricted[mf_id] = {(n, rt, ro): t for n, rt, ro, t in hit["restricted"]}
+            continue
+        changed = True
         try:
-            d = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+            d = json.loads(manifest.read_text(encoding="utf-8"))
         except Exception:
             continue
         limited, whole = {}, set()
@@ -431,6 +461,15 @@ def _mark_discogs_track_credits(cands):
                 else:
                     whole.add(k)
         restricted[mf_id] = {k: t for k, t in limited.items() if k not in whole}
+        fresh[mf_id] = {"path": str(manifest), "stamp": seen,
+                        "restricted": [[*k, t] for k, t in restricted[mf_id].items()]}
+    if changed or len(fresh) != len(old):
+        try:
+            tmp = DISCOGS_TRACKS_CACHE.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"version": 1, "rules": rules, "albums": fresh}), encoding="utf-8")
+            os.replace(tmp, DISCOGS_TRACKS_CACHE)
+        except OSError:
+            pass   # only a cache: the next build reads the manifests again
     for c in cands:
         if c.get("provenance") == "Discogs" and not c.get("mb_recording_id"):
             t = restricted.get(c["mf_id"], {}).get((c.get("name"), c.get("relation_type"), c.get("role")))
@@ -438,21 +477,37 @@ def _mark_discogs_track_credits(cands):
                 c["_tracks"] = t
 
 
-def _queue():
-    """Cached across requests until the log or the database changes (this file is
-    re-executed on every request, so the cache lives on the Flask app)."""
+def _queue_key():
     def stamp(p):
         try:
             s = Path(p).stat()
             return (s.st_size, s.st_mtime_ns)
         except OSError:
             return None
-    key = (stamp(PERSONNEL_CANDIDATE_LOG), stamp(config_handler.DB_PATH))
-    cache = current_app.extensions.setdefault("mbs_queue", {})
-    if cache.get("key") != key:
-        cands, albums = _build_queue()
-        cache.update(key=key, cands=cands, albums=albums)
-    return cache["cands"], cache["albums"]
+    return (stamp(PERSONNEL_CANDIDATE_LOG), stamp(config_handler.DB_PATH))
+
+
+def _queue_cache():
+    return current_app.extensions.setdefault("mbs_queue", {"lock": threading.Lock()})
+
+
+def _queue_ready():
+    """True when the queue in memory is still current, so nothing has to be rebuilt."""
+    return _queue_cache().get("key") == _queue_key()
+
+
+def _queue():
+    """Cached across requests until the log or the database changes (this file is
+    re-executed on every request, so the cache lives on the Flask app).
+    One build at a time: a second request waits for the first build
+    instead of starting its own (2026-12-05)."""
+    cache = _queue_cache()
+    with cache["lock"]:
+        key = _queue_key()
+        if cache.get("key") != key:
+            cands, albums = _build_queue()
+            cache.update(key=key, cands=cands, albums=albums)
+        return cache["cands"], cache["albums"]
 
 
 def _status(c, state):
@@ -478,9 +533,25 @@ def run_logic(action, tools_dir, env_path):
 # --- [ ALBUM LIST ] ---------------------------------------------------------
 
 def _albums():
+    """The album list. With {"quick": true}, when the queue has to be rebuilt
+    first (the database or the log changed: several seconds, sometimes far
+    longer), the list as it was last shown comes back at once, marked
+    "fresh": false; the screen shows it and then asks again without
+    "quick", which waits for the rebuild. (John's report, 2026-12-05: the
+    panel sat on "Loading the albums" for a long time. Measured: the wait
+    was this rebuild, not the size of the list.)"""
+    data = request.get_json(silent=True) or {}
+    if data.get("quick") and not _queue_ready():
+        snap = _read_json(ALBUMS_SNAPSHOT, {})
+        rows = snap.get("albums") if isinstance(snap, dict) else None
+        if not isinstance(rows, list):
+            return jsonify({"status": "ok", "albums": [], "credits": 0, "fresh": False, "as_of": None})
+        return jsonify({"status": "ok", "albums": rows, "credits": snap.get("credits", 0),
+                        "fresh": False, "as_of": snap.get("as_of")})
     cands, albums = _queue()
     state = _load_state()
     instruments = _read_json(INSTRUMENT_CACHE, {})
+    sendable = {}   # each distinct relationship text is worked out once, not once per credit
     out = {}
     for c in cands:
         mf = c["mf_id"]
@@ -497,21 +568,30 @@ def _albums():
             continue   # single-track credits: not sendable yet (backlog, John 2026-11-17)
         if st == "sent":
             a["waiting"] += 1
-        elif st == "pending" and _relationship(c, instruments)["sendable"]:
-            a["to_send"] += 1
+        elif st == "pending":
+            k = (c.get("relation_type"), c.get("role"), c.get("_tracks"))
+            if k not in sendable:
+                sendable[k] = _relationship(c, instruments)["sendable"]
+            if sendable[k]:
+                a["to_send"] += 1
     rows = [a for a in out.values() if a["has_release"] and (a["to_send"] or a["waiting"])]
     credits = sum(a["to_send"] for a in rows if not a["skipped"])
     # The Dashboard's backlog tile shows this count, with its date, without
     # building the queue itself (that takes ~100 s).
+    as_of = datetime.now().isoformat(timespec="seconds")
     try:
         summary = PERSONNEL_CANDIDATE_LOG.parent / "submit_summary.json"
         tmp = summary.with_suffix(".tmp")
         tmp.write_text(json.dumps({"credits": credits, "albums": sum(1 for a in rows if a["to_send"] and not a["skipped"]),
-                                   "as_of": datetime.now().isoformat(timespec="seconds")}), encoding="utf-8")
+                                   "as_of": as_of}), encoding="utf-8")
         os.replace(tmp, summary)
+        # The list itself, for the next visit's quick answer (see the docstring).
+        tmp = ALBUMS_SNAPSHOT.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"albums": rows, "credits": credits, "as_of": as_of}), encoding="utf-8")
+        os.replace(tmp, ALBUMS_SNAPSHOT)
     except OSError:
         pass
-    return jsonify({"status": "ok", "albums": rows, "credits": credits})
+    return jsonify({"status": "ok", "albums": rows, "credits": credits, "fresh": True, "as_of": as_of})
 
 
 # --- [ ONE ALBUM ] ----------------------------------------------------------

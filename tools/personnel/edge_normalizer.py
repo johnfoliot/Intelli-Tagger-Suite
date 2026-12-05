@@ -3,6 +3,7 @@ import re
 import json
 import os
 import hashlib
+import functools
 from tools.personnel.edge_constants import RelationType
 
 def load_config():
@@ -86,7 +87,18 @@ def is_junk_role(raw_role: str, config: dict) -> bool:
     """
     clean_role = raw_role.strip().lower()
     junk_terms = config.get("junk_roles", [])
-    return any(re.search(r'\b' + re.escape(term), clean_role) for term in junk_terms)
+    if not junk_terms:
+        return False
+    # One compiled pattern for the whole list (the same matches as testing
+    # each term in turn with \b + term). MusicBrainz Submit calls this for
+    # thousands of roles; building a pattern per term per call took about
+    # six seconds of its queue build (measured 2026-12-05).
+    return _junk_role_pattern(tuple(junk_terms)).search(clean_role) is not None
+
+
+@functools.lru_cache(maxsize=4)
+def _junk_role_pattern(junk_terms: tuple):
+    return re.compile(r'\b(?:' + '|'.join(re.escape(term) for term in junk_terms) + ')')
 
 
 def is_junk_name(raw_name: str, config: dict) -> bool:

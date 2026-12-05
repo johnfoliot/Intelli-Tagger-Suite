@@ -26,30 +26,60 @@
         background: var(--surface-page);
         border: 3px solid var(--surface-raised);
         box-sizing: border-box;
+        /* Large text (200%): the fields and status can need more height than
+           the panel has. The list keeps a usable height (see .mbs-list-outer)
+           and the panel itself then scrolls, so the list is never squeezed
+           to nothing (it was, before 2026-12-05). At 100% and 150% only the
+           list scrolls. */
+        position: relative;   /* contains hidden screen-reader text */
+        overflow-y: auto;
     }
     .mbs-find {
         flex-shrink: 0;
-        display: grid;
-        grid-template-columns: 1fr auto;
+        display: flex;
+        flex-wrap: wrap;      /* Order drops under the search field when text is large */
+        align-items: flex-end;
         gap: 0.4rem 0.6rem;
         padding: 0.75rem 0.9rem;
         border-bottom: 1px solid var(--border-subtle);
     }
     .mbs-find label { font-size: 0.875rem; color: var(--text-muted); }
-    .mbs-find .mbs-field { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+    .mbs-find .mbs-field { flex: 0 1 auto; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+    .mbs-find .mbs-field:first-child { flex: 1 1 7rem; }
     .mbs-find input[type="search"], .mbs-find select { min-width: 0; font-size: 0.9375rem; }
-    .mbs-find .mbs-check-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--text-primary); }
-    #mbs-album-count { grid-column: 1 / -1; margin: 0; font-size: 0.875rem; color: var(--text-muted); }
+    .mbs-find .mbs-check-row { flex: 1 1 100%; display: flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--text-primary); }
+    #mbs-album-count { flex: 1 1 100%; margin: 0; font-size: 0.875rem; color: var(--text-muted); }
 
-    .mbs-list-outer { flex: 1; display: flex; min-height: 0; }
-    .mbs-list {
+    /* Alive while the list loads or is checked for changes (John: a long
+       wait must never look hung). Always takes its space, so nothing moves
+       when it appears; decorative, the status text says the same thing. */
+    .mbs-list-progress { flex: 1 1 100%; height: 0.3rem; overflow: hidden; visibility: hidden; }
+    .mbs-list-progress.is-on { visibility: visible; }
+    .mbs-list-progress > div { height: 100%; }
+
+    /* The list and its "Show 50 more albums" button scroll together. */
+    .mbs-list-outer {
         position: relative;   /* contains hidden screen-reader text */
-        flex: 1;
-        margin: 0;
-        padding: 0;
-        list-style: none;
+        container: mbs-list / inline-size;
+        flex: 1 0 auto;
+        height: 0;            /* takes the space left over, and scrolls inside it */
+        min-height: min(14rem, 100%);   /* room for a few albums however large the text, up to the whole panel */
         overflow-y: auto;
     }
+    .mbs-list { margin: 0; padding: 0; list-style: none; }
+    .mbs-more { margin: 0; padding: 0.6rem 0.9rem 0.75rem; }
+    .mbs-more-btn {
+        width: 100%;
+        min-block-size: 2rem;
+        padding: 0.3rem 0.7rem !important;
+        font-size: 0.9375rem !important;
+        font-weight: 600;
+        color: var(--text-primary) !important;
+        background: transparent !important;
+        border: 1px solid var(--border-ui) !important;
+        border-radius: 4px;
+    }
+    .mbs-more-btn:hover { filter: none; background: var(--surface-raised) !important; }
     .mbs-list li { border-bottom: 1px solid var(--border-subtle); }
     .mbs-album-btn {
         display: grid;
@@ -71,6 +101,12 @@
     .mbs-a-title { font-size: 0.9375rem; overflow-wrap: anywhere; }
     .mbs-a-artist { grid-column: 1; font-size: 0.8125rem; color: var(--text-muted); overflow-wrap: anywhere; }
     .mbs-a-count { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 0.8125rem; color: var(--text-muted); text-align: end; }
+    /* Large text: the count goes under the artist instead of beside the
+       title, which was left a column one word wide (a single album could be
+       taller than the whole list). Measured in rem, so it follows text size. */
+    @container mbs-list (width < 16rem) {
+        .mbs-a-count { grid-column: 1; grid-row: auto; text-align: start; }
+    }
     .mbs-list-empty { padding: 0.9rem; margin: 0; color: var(--text-muted); font-size: 0.9375rem; }
 
     /* --- RIGHT: ONE ALBUM --- */
@@ -228,9 +264,15 @@
             </div>
             <div class="mbs-check-row"><input type="checkbox" id="mbs-show-skipped"><label for="mbs-show-skipped">Show skipped albums</label></div>
             <p id="mbs-album-count">Loading the albums…</p>
+            <div id="mbs-list-progress" class="mbs-list-progress is-on" aria-hidden="true"><div class="mf-progress-shimmer"></div></div>
         </div>
-        <div class="mbs-list-outer">
+        <!-- The list comes 50 albums at a time (John, 2026-12-05). COGA: a
+             short list is easier to scan and less daunting than 1,200 rows;
+             the status line above always says how many are shown out of
+             how many, and search, order and skipped work on every album. -->
+        <div class="mbs-list-outer" id="mbs-list-outer">
             <ul id="mbs-list" class="mbs-list" aria-labelledby="mbs-albums-h"></ul>
+            <p class="mbs-more" id="mbs-more-row" hidden><button type="button" class="mbs-more-btn" id="mbs-more">Show 50 more albums</button></p>
         </div>
     </section>
 

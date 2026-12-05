@@ -10,7 +10,7 @@
 <section class="steps">
     <h3>How to use this tool:</h3>
     <ol>
-        <li>Choose an album from the list. <strong>Find an album or artist</strong> narrows the list; <strong>Order</strong> sorts it by most credits, artist, or newest first.</li>
+        <li>Choose an album from the list. <strong>Find an album or artist</strong> narrows the list; <strong>Order</strong> sorts it by most credits, artist, or newest first. The list shows 50 albums at a time: <span class="ui-button">Show 50 more albums</span>, at the end of the list, brings the next ones. Finding and ordering always work on every album, not only the ones shown.</li>
         <li>Intelli-Tagger Studio checks MusicBrainz first. Credits it already has are set aside, and each person is matched to their MusicBrainz artist.</li>
         <li>The rest are listed by role, selected. Deselect anything you don't want to send; Intelli-Tagger Studio remembers. <span class="ui-button">Select all</span> and <span class="ui-button">Deselect all</span> under each heading do a whole role at once.</li>
         <li>Choose <span class="ui-button">Open in MusicBrainz</span> (or press Enter). MusicBrainz's relationship editor opens in a second window. Intelli-Tagger Studio adds the selected credits there, up to 25 at a time. It also adds one edit note saying where each credit came from.</li>

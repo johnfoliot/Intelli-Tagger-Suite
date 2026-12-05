@@ -13,7 +13,11 @@ window.intellitagger = window.intellitagger || {};
 window.intellitagger.musicbrainz_submit = {
     BATCH: 25,
     SORT_KEY: 'mbs-sort',
-    albums: new Map(),      // mf_id -> {data, li}
+    PAGE: 50,               // albums drawn at a time (John, 2026-12-05)
+    limit: 50,              // how many of the matching albums are drawn now
+    albums: new Map(),      // mf_id -> {data, li}; li is made when the album is first drawn
+    currentId: null,        // mf_id of the album that is open
+    loading: false,         // the list is loading or being checked for changes
     current: null,          // {album, credits}
     checking: false,
     batch: null,            // {token, timer}
@@ -34,16 +38,25 @@ window.intellitagger.musicbrainz_submit = {
         const $ = (id) => document.getElementById(id);
         this.albums = new Map();
         this.current = null;
+        this.currentId = null;
+        this.limit = this.PAGE;
         let sort = 'most';
         try { sort = localStorage.getItem(this.SORT_KEY) || 'most'; } catch (e) { /* storage blocked */ }
         $('mbs-sort').value = ['most', 'alpha', 'newest'].includes(sort) ? sort : 'most';
 
-        $('mbs-search').addEventListener('input', () => this.applyView());
-        $('mbs-show-skipped').addEventListener('change', () => this.applyView());
+        // A new search, order or skipped choice starts again at the first 50.
+        const fromTop = (announce) => {
+            this.limit = this.PAGE;
+            $('mbs-list-outer').scrollTop = 0;
+            this.applyView(announce);
+        };
+        $('mbs-search').addEventListener('input', () => fromTop());
+        $('mbs-show-skipped').addEventListener('change', () => fromTop());
         $('mbs-sort').addEventListener('change', () => {
             try { localStorage.setItem(this.SORT_KEY, $('mbs-sort').value); } catch (e) { /* storage blocked */ }
-            this.applyView(true);
+            fromTop(true);
         });
+        $('mbs-more').addEventListener('click', () => this.showMore());
         $('mbs-list').addEventListener('click', (e) => {
             const btn = e.target.closest('.mbs-album-btn');
             if (btn) this.openAlbum(btn.dataset.id);
@@ -67,26 +80,66 @@ window.intellitagger.musicbrainz_submit = {
 
     // --- ALBUM LIST ---------------------------------------------------------
 
+    /** Measured 2026-12-05 with 1,207 albums: drawing the rows takes a few
+     *  milliseconds. The wait John saw was the server rebuilding its credit
+     *  queue after the library changed. So the server is first asked for a
+     *  quick answer: if it has to rebuild, it sends the list as last shown,
+     *  which goes on screen at once ("Checking for changes…"), and the
+     *  up-to-date list replaces it when the rebuild is done. */
     loadAlbums: async function () {
         const $ = (id) => document.getElementById(id);
+        const seq = this.loadSeq = (this.loadSeq || 0) + 1;
+        const started = performance.now();
+        this.setLoading(true);
+        // Still nothing after 5 seconds: say why, so the wait doesn't look hung.
+        const slow = setTimeout(() => {
+            if (seq === this.loadSeq && this.loading && !this.albums.size && $('mbs-album-count')) {
+                $('mbs-album-count').textContent = 'Loading the albums… Still working: the list is rebuilt after the library changes, which can take a minute.';
+            }
+        }, 5000);
         let data;
-        try { data = await this.post('albums'); }
-        catch (err) {
-            if ($('mbs-album-count')) $('mbs-album-count').textContent = `The albums couldn't be loaded: ${err.message}`;
+        try {
+            data = await this.post('albums', { quick: true });
+            if (!data.fresh) {
+                if (seq === this.loadSeq && $('mbs-list') && !this.albums.size && data.albums.length) this.setAlbums(data.albums);
+                data = await this.post('albums');
+            }
+        } catch (err) {
+            clearTimeout(slow);
+            if (seq !== this.loadSeq || !$('mbs-album-count')) return;
+            this.setLoading(false);
+            if (this.albums.size) this.applyView();
+            const text = `The albums couldn't be loaded: ${err.message}`;
+            $('mbs-album-count').textContent = this.albums.size ? `${$('mbs-album-count').textContent} ${text}` : text;
+            window.MFAnnounce(`Error: ${text}`, { urgent: true });
             return;
         }
-        const list = $('mbs-list');
-        if (!list) return;   // left the tool while loading
+        clearTimeout(slow);
+        if (seq !== this.loadSeq || !$('mbs-list')) return;   // a newer load took over, or the tool was left
+        this.setLoading(false);
+        this.setAlbums(data.albums);
+        // After a wait long enough to notice, tell screen reader users it's over.
+        if (performance.now() - started > 1500) window.MFAnnounce(`Album list ready. ${$('mbs-album-count').textContent}`);
+    },
+
+    setLoading: function (on) {
+        this.loading = on;
+        const bar = document.getElementById('mbs-list-progress');
+        if (bar) bar.classList.toggle('is-on', on);
+        const outer = document.getElementById('mbs-list-outer');
+        if (outer) outer.setAttribute('aria-busy', String(on));
+    },
+
+    /** Takes a list from the server. Rows already drawn are kept and updated. */
+    setAlbums: function (albums) {
         const keep = new Map();
-        data.albums.forEach((a) => {
+        albums.forEach((a) => {
             const old = this.albums.get(a.mf_id);
-            const li = old ? old.li : this.albumItem(a);
-            if (old) this.fillAlbumItem(li, a);
-            keep.set(a.mf_id, { data: a, li });
+            if (old && old.li) this.fillAlbumItem(old.li, a);
+            keep.set(a.mf_id, { data: a, li: old ? old.li : null });
         });
-        this.albums.forEach((v, id) => { if (!keep.has(id)) v.li.remove(); });
+        this.albums.forEach((v, id) => { if (!keep.has(id) && v.li) v.li.remove(); });
         this.albums = keep;
-        keep.forEach((v) => { if (!v.li.isConnected) list.append(v.li); });
         this.applyView();
     },
 
@@ -96,6 +149,7 @@ window.intellitagger.musicbrainz_submit = {
         btn.type = 'button';
         btn.className = 'mbs-album-btn';
         btn.dataset.id = a.mf_id;
+        if (a.mf_id === this.currentId) btn.setAttribute('aria-current', 'true');
         const title = document.createElement('span');
         title.className = 'mbs-a-title';
         const artist = document.createElement('span');
@@ -135,17 +189,24 @@ window.intellitagger.musicbrainz_submit = {
             if (sort === 'newest') return (b.newest || '').localeCompare(a.newest || '') || cmpText(a.artist, b.artist);
             return (b.to_send - a.to_send) || cmpText(a.artist, b.artist);
         });
-        const move = Object.hasOwn(Element.prototype, 'moveBefore')
-            ? (n) => list.moveBefore(n, null) : (n) => list.append(n);
-        let shown = 0, credits = 0;
-        rows.forEach(({ data: a, li }) => {
-            move(li);
-            const match = !q || a.album.toLocaleLowerCase().includes(q) || a.artist.toLocaleLowerCase().includes(q);
-            li.hidden = !match || (a.skipped && !showSkipped);
-            if (!li.hidden) { shown++; credits += a.to_send; }
+        // Search, order and skipped work on every album; only the first
+        // `limit` of the matches are in the page. The totals count them all.
+        const matches = rows.filter(({ data: a }) => (showSkipped || !a.skipped)
+            && (!q || a.album.toLocaleLowerCase().includes(q) || a.artist.toLocaleLowerCase().includes(q)));
+        const total = matches.length;
+        const credits = matches.reduce((n, { data: a }) => n + a.to_send, 0);
+        const drawn = matches.slice(0, this.limit);
+        const keep = new Set(drawn);
+        rows.forEach((v) => { if (v.li && !keep.has(v)) v.li.remove(); });
+        // moveBefore keeps focus on a row that moves, but only works on rows already in the page.
+        const canMove = Object.hasOwn(Element.prototype, 'moveBefore');
+        drawn.forEach((v) => {
+            if (!v.li) v.li = this.albumItem(v.data);
+            if (canMove && v.li.isConnected) list.moveBefore(v.li, null); else list.append(v.li);
         });
+        const shown = drawn.length;
         let empty = list.querySelector('.mbs-list-empty');
-        if (!shown) {
+        if (!shown && !(this.loading && !this.albums.size)) {
             if (!empty) {
                 empty = document.createElement('li');
                 empty.className = 'mbs-list-empty';
@@ -155,14 +216,37 @@ window.intellitagger.musicbrainz_submit = {
         } else if (empty) {
             empty.remove();
         }
+        const left = total - shown;
+        $('mbs-more-row').hidden = left <= 0;
+        if (left > 0) {
+            const n = Math.min(this.PAGE, left);
+            $('mbs-more').textContent = `Show ${n} more album${n === 1 ? '' : 's'}`;
+        }
         const order = { most: 'most credits first', alpha: 'artist A to Z', newest: 'newest first' }[sort];
-        const text = `${shown} album${shown === 1 ? '' : 's'}, ${credits} credit${credits === 1 ? '' : 's'} MusicBrainz may not have. Order: ${order}.`;
+        const count = left > 0 ? `Showing ${shown} of ${total} albums.` : `${total} album${total === 1 ? '' : 's'}.`;
+        let text = `${count} ${credits} credit${credits === 1 ? '' : 's'} MusicBrainz may not have. Order: ${order}.`;
+        if (this.loading) text = this.albums.size ? `${text} Checking for changes…` : 'Loading the albums…';
         $('mbs-album-count').textContent = text;
         if (announceSort) window.MFAnnounce(text);
     },
 
+    /** The next 50 matching albums. Focus moves to the first new one, so a
+     *  keyboard or screen reader user carries on from where the list ended
+     *  (the button itself moves down, or goes when nothing is left). */
+    showMore: function () {
+        const list = document.getElementById('mbs-list');
+        const before = list.querySelectorAll('.mbs-album-btn').length;
+        this.limit += this.PAGE;
+        this.applyView();
+        const btns = list.querySelectorAll('.mbs-album-btn');
+        if (btns[before]) btns[before].focus();
+        window.MFAnnounce(document.getElementById('mbs-album-count').textContent.split(' Order:')[0]);
+    },
+
     markCurrent: function (mfId) {
+        this.currentId = mfId;
         this.albums.forEach((v, id) => {
+            if (!v.li) return;
             const btn = v.li.firstElementChild;
             if (id === mfId) btn.setAttribute('aria-current', 'true'); else btn.removeAttribute('aria-current');
         });
@@ -621,7 +705,7 @@ window.intellitagger.musicbrainz_submit = {
         catch (err) { window.MFAnnounce(`Error: ${err.message}`, { urgent: true }); return; }
         a.skipped = !a.skipped;
         const entry = this.albums.get(a.mf_id);
-        if (entry) { entry.data.skipped = a.skipped; this.fillAlbumItem(entry.li, entry.data); }
+        if (entry) { entry.data.skipped = a.skipped; if (entry.li) this.fillAlbumItem(entry.li, entry.data); }
         document.getElementById('mbs-skip').textContent = a.skipped ? 'Stop skipping this album' : 'Skip this album';
         window.MFAnnounce(a.skipped ? `${a.album} skipped. It's hidden from the list unless "Show skipped albums" is selected.` : `${a.album} is back in the list.`);
         this.applyView();
