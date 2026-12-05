@@ -772,7 +772,7 @@ def _check_stream(mf_id):
     if not info or not info["mb_album_id"]:
         yield event("error", "This album has no MusicBrainz release ID, so it can't be checked.")
         return
-    yield signal("progress", percent=2, label="Reading the release from MusicBrainz…")
+    yield signal("progress", percent=2, label="Checking MusicBrainz: reading the release…")
     try:
         found = _release_relationships(info["mb_album_id"])
     except Exception as e:
@@ -786,7 +786,7 @@ def _check_stream(mf_id):
     if unknown:
         for i, term in enumerate(unknown, 1):
             yield signal("progress", percent=3 + int(20 * i / len(unknown)),
-                         label=f"Checking instrument names: {i} of {len(unknown)}")
+                         label=f"Checking MusicBrainz: instrument names, {i} of {len(unknown)}")
             try:
                 _lookup_instrument(term, instruments)
             except Exception:
@@ -803,7 +803,7 @@ def _check_stream(mf_id):
     for i, name in enumerate(need_lookup, 1):
         if _norm(name) not in cache or time.time() - cache[_norm(name)].get("at", 0) >= ARTIST_CACHE_DAYS * 86400:
             yield signal("progress", percent=25 + int(70 * i / max(1, len(need_lookup))),
-                         label=f"Matching artists: {i} of {len(need_lookup)}")
+                         label=f"Checking MusicBrainz: matching artists, {i} of {len(need_lookup)}")
         matches[name] = _match_artist(name, cache)
     ARTIST_MATCH_CACHE.parent.mkdir(parents=True, exist_ok=True)
     ARTIST_MATCH_CACHE.write_text(json.dumps(cache), encoding="utf-8")

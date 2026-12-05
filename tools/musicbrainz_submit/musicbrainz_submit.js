@@ -126,8 +126,6 @@ window.intellitagger.musicbrainz_submit = {
         this.loading = on;
         const bar = document.getElementById('mbs-list-progress');
         if (bar) bar.classList.toggle('is-on', on);
-        const outer = document.getElementById('mbs-list-outer');
-        if (outer) outer.setAttribute('aria-busy', String(on));
     },
 
     /** Takes a list from the server. Rows already drawn are kept and updated. */
@@ -649,7 +647,8 @@ window.intellitagger.musicbrainz_submit = {
         $('mbs-check').disabled = true;
         $('mbs-skip').disabled = true;
         $('mbs-progress').hidden = false;
-        this.setProgress(0, 'Starting the check…');
+        $('mbs-foot-note').hidden = true;   // the progress takes its place in the pinned bar
+        this.setProgress(0, 'Checking MusicBrainz: starting…');
         this.updateFoot();
         const log = $('mbs-check-log');
         if (log) log.replaceChildren();
@@ -670,6 +669,7 @@ window.intellitagger.musicbrainz_submit = {
             // The tool may have been left mid-check: look the screen up again.
             if ($('mbs-body')) {
                 $('mbs-progress').hidden = true;
+                $('mbs-foot-note').hidden = false;
                 $('mbs-check').disabled = false;
                 $('mbs-skip').disabled = false;
                 const kept = $('mbs-check-log') ? [...$('mbs-check-log').childNodes] : [];

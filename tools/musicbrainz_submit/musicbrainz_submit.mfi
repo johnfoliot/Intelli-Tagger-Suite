@@ -141,7 +141,7 @@
     .mbs-album-head h2 { margin: 0; font-size: 1.0625rem; color: var(--mf-gold); overflow-wrap: anywhere; }
     .mbs-album-head .mbs-sub { margin: 0.15rem 0 0; font-size: 0.875rem; color: var(--text-muted); }
     .mbs-head-actions { flex: 0 1 auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    #mbs-progress { flex: 1 1 100%; display: grid; grid-template-columns: 1fr; gap: 0.25rem; }
+    #mbs-progress { flex: 1 1 16rem; min-width: 0; display: grid; grid-template-columns: 1fr; gap: 0.3rem; }
     #mbs-progress-bar {
         height: 0.6rem;
         background: var(--surface-raised);
@@ -288,12 +288,6 @@
                 <button type="button" class="mf-button-gold-fixed" id="mbs-check" hidden>Check MusicBrainz again</button>
                 <button type="button" class="mf-button-gold-fixed" id="mbs-skip" hidden>Skip this album</button>
             </div>
-            <div id="mbs-progress" hidden>
-                <div id="mbs-progress-bar" role="progressbar" aria-label="Checking MusicBrainz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-                    <div id="mbs-progress-fill" class="mbs-progress-fill mf-progress-shimmer"></div>
-                </div>
-                <p id="mbs-progress-label"></p>
-            </div>
         </div>
 
             <div id="mbs-body" class="mbs-body">
@@ -302,6 +296,17 @@
             </div>
        </div>
             <div class="mbs-foot" id="mbs-foot" hidden>
+                <!-- The check's progress sits here, in the bar that never
+                     scrolls away (John, 2026-12-05: it was in the album
+                     heading, so after scrolling down the credits the tool
+                     looked stuck on "Checking MusicBrainz first."). It
+                     takes the note's place while a check runs. -->
+                <div id="mbs-progress" hidden>
+                    <p id="mbs-progress-label"></p>
+                    <div id="mbs-progress-bar" role="progressbar" aria-label="Checking MusicBrainz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="mbs-progress-fill" class="mbs-progress-fill mf-progress-shimmer"></div>
+                    </div>
+                </div>
                 <p id="mbs-foot-note"></p>
                 <button type="submit" class="mf-button-gold-fixed" id="mbs-open">Open in MusicBrainz</button>
             </div>
