@@ -761,6 +761,12 @@ def _check():
     def gen():
         try:
             yield from _check_stream(mf_id)
+        except Exception as e:
+            # Anything unexpected is said on screen. Without this the stream
+            # was simply cut, which the screen could only call "network error".
+            import traceback
+            traceback.print_exc()
+            yield event("error", f"The check stopped because of a problem in Intelli-Tagger Studio: {type(e).__name__}: {e}")
         finally:
             lock.release()
     return Response(stream_with_context(run_stream(gen(), "MusicBrainz Submit")), mimetype="application/x-ndjson")
@@ -814,7 +820,11 @@ def _check_stream(mf_id):
         entry = state.setdefault(c["key"], {})
         m = None if c["artist_mbid"] else matches.get(c["name"])
         if m:   # options are kept only when the user has to choose (keeps the state file small)
-            entry["artist_match"] = {k: m[k] for k in ("status", "mbid", "name")}
+            # .get: a lookup that failed has only a status ("error") and no
+            # mbid or name. m[k] crashed here, which cut the stream and left
+            # the screen saying "network error" with nothing saved (John,
+            # 2026-12-05: one name of 142 failed on The Kenton Era).
+            entry["artist_match"] = {k: m.get(k) for k in ("status", "mbid", "name")}
             if m["status"] != "exact":
                 entry["artist_match"]["options"] = [{k: o[k] for k in ("mbid", "name", "disambiguation", "country")}
                                                     for o in m["options"]]
