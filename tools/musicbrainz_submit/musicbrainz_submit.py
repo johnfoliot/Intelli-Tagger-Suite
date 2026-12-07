@@ -225,6 +225,9 @@ def mb_relationship(relation_type, role, tracks=None):
 # exact MusicBrainz instrument is not sendable: guessing would send a vaguer
 # or different fact than the source gives.
 INSTRUMENT_CACHE = MB_DIR / "instrument_names.json"
+# Raise the number when the matching rules change in a way that could turn a
+# remembered miss into a hit: older misses are then looked up once more.
+INSTRUMENT_CACHE_MARK, INSTRUMENT_CACHE_V = "(rules)", 2
 SECTION_WORDS = re.compile(r"\b(horns|brass|strings|reeds|winds|woodwinds|percussions?|rhythm section)$")
 
 
@@ -269,8 +272,35 @@ def _lookup_instrument(term, cache):
         if len(aliased) == 1:
             found = (aliased[0].get("name") or "").lower()
             break
+        # The same again with accents ignored: a credit's "Bata" is
+        # MusicBrainz's "Batá drum" (alias "Batá"). Only when exactly one
+        # instrument fits, and MusicBrainz's own spelling is what's sent.
+        fv = _fold(v)
+        loose = [i for i in insts if _fold(i.get("name")) == fv]
+        if len(loose) != 1:
+            loose = [i for i in insts if any(_fold(a.get("name")) == fv for a in i.get("aliases") or [])]
+        if len(loose) == 1:
+            found = (loose[0].get("name") or "").lower()
+            break
     cache[term] = found
     return found
+
+
+def _fold(s):
+    """Lower case with accents removed: "Batá" -> "bata"."""
+    s = unicodedata.normalize("NFKD", s or "")
+    return "".join(ch for ch in s if not unicodedata.combining(ch)).lower().strip()
+
+
+def _instruments():
+    """The remembered instrument look-ups. Misses remembered before accents
+    were ignored (2026-12-07) are dropped, so each is asked once more; the
+    next check saves the list with the new mark."""
+    cache = _read_json(INSTRUMENT_CACHE, {})
+    if cache.get(INSTRUMENT_CACHE_MARK) != INSTRUMENT_CACHE_V:
+        cache = {k: v for k, v in cache.items() if v and k != INSTRUMENT_CACHE_MARK}
+        cache[INSTRUMENT_CACHE_MARK] = INSTRUMENT_CACHE_V
+    return cache
 
 
 # --- [ HELPERS ] ------------------------------------------------------------
@@ -873,7 +903,7 @@ def _albums():
                         "fresh": False, "as_of": snap.get("as_of")})
     cands, albums = _queue()
     state = _load_state()
-    instruments = _read_json(INSTRUMENT_CACHE, {})
+    instruments = _instruments()
     sendable = {}   # each distinct relationship text is worked out once, not once per credit
     is_track = {}   # same for "is this a single-track credit?"
     counted = set()
@@ -971,7 +1001,7 @@ def _album_credits(mf_id, state):
     info = albums.get(mf_id)
     if not info:
         return None, []
-    instruments = _read_json(INSTRUMENT_CACHE, {})
+    instruments = _instruments()
     match = _load_match(mf_id) or {}
     matched = match.get("credits") or {}
     rows, groups = [], {}
@@ -1243,7 +1273,7 @@ def _check_stream(mf_id):
         yield event("error", f"MusicBrainz couldn't be reached: {e}")
         return
 
-    instruments = _read_json(INSTRUMENT_CACHE, {})
+    instruments = _instruments()
     unknown = sorted({c["relationship"]["instrument"] for c in credits
                       if c["relationship"].get("kind") == "instrument" and not c["relationship"].get("instrument_known")
                       and c["status"] in ("pending", "sent")})
