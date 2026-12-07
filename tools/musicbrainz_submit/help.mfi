@@ -24,7 +24,7 @@
 <h3>What's sent</h3>
 <ul>
     <li><strong>Sources:</strong> credits from Discogs, AllMusic and Wikipedia, and your own entries. Also AI web search credits, but only ones you checked in the verify window and rated Explicit or Inferred. AI credits that are unchecked, rated Anecdotal, or only switched to Confirmed in Album Personnel are never sent.</li>
-    <li><strong>Roles:</strong> producer, arranger, composer, writer, lyricist, vocals, backing vocals, and named instruments. Instruments are matched to MusicBrainz's own instrument list ("Sax (Tenor)" becomes "tenor saxophone"); a role with no exact match isn't sent.</li>
+    <li><strong>Roles:</strong> producer, arranger, composer, writer, lyricist, vocals, backing vocals, choir vocals ("Choir" or "Chorus"), and named instruments. Instruments are matched to MusicBrainz's own instrument list ("Sax (Tenor)" becomes "tenor saxophone"); a role with no exact match isn't sent.</li>
     <li><strong>Single tracks:</strong> a credit Discogs gives for certain tracks ("guitar on 3 and 7") is added to those tracks on MusicBrainz, not to the whole release. Discogs and MusicBrainz often list different editions, so a track is used only when its title is the same on both.</li>
     <li><strong>Artists:</strong> a credit goes out only when the person is matched for certain: by their MusicBrainz ID, or because exactly one MusicBrainz artist has that name. Otherwise Intelli-Tagger Studio shows the likely artists and you choose (or choose "None of these").</li>
 </ul>

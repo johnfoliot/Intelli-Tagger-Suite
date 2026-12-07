@@ -124,8 +124,12 @@ KINDS = {
     "performer":  (51,  "performed",   "Performer",      {"performer", "instrument", "vocal"}),
     "vocals":     (60,  "vocals",      "Vocals",         {"vocal"}),
     "background": (60,  "vocals",      "Backing vocals", {"vocal"}),
+    "choir":      (60,  "vocals",      "Choir vocals",   {"vocal"}),
     "instrument": (44,  "instruments", None,             {"instrument"}),
 }
+
+# The vocal type picked in MusicBrainz's dialog (its "Vocal" box) per kind.
+VOCAL_TYPE = {"background": "background vocals", "choir": "choir vocals"}
 
 ROLE_RULES = [
     (re.compile(r"\barrange(d|r|rs|ment|ments)?\b"), "arranger"),
@@ -134,6 +138,11 @@ ROLE_RULES = [
     (re.compile(r"^(lyrics by|lyricist|words by|lyrics)\b"), "lyricist"),
     (re.compile(r"^(producer|produced by|co-producer)$"), "producer"),
     (re.compile(r"\b(backing|background) vocals?\b"), "background"),
+    # A choir is singing, not an instrument: MusicBrainz's vocals relationship
+    # with the vocal type "choir vocals" (John, 2026-12-07; "Choir" used to be
+    # looked up in the instrument list and refused). "Chorus" is Discogs' word
+    # for the same; only as the whole role, so "Chorus Master" stays out.
+    (re.compile(r"^(choir|chorus)( vocals?)?$|\bchoir vocals?\b"), "choir"),
     (re.compile(r"\bvocals?\b|\bvoice\b|\bsinger\b"), "vocals"),
 ]
 RELATION_KIND = {"PRODUCED": "producer", "ARRANGED_BY": "arranger", "COMPOSED": "composer",
@@ -512,7 +521,7 @@ SONG_KINDS = {"composer", "writer", "lyricist"}
 # Recording-scope link_type IDs, read from MusicBrainz's own relationship
 # dialog (John, 2026-07-09; see project_mb_contribution_tool memory).
 RECORDING_LINK = {"producer": 141, "arranger": 297, "performer": 156,
-                  "vocals": 149, "background": 149, "instrument": 148}
+                  "vocals": 149, "background": 149, "choir": 149, "instrument": 148}
 TRACK_LIST_ANYCASE = re.compile(TRACK_LIST.pattern, re.I)
 # A title carrying one of these names a particular version, so it only matches
 # a title that says the same thing in full ("Song (live)" is not "Song").
@@ -1135,13 +1144,13 @@ def _on_musicbrainz(credit, mbid, found):
                 if any(a == inst or a.startswith(inst + " (") or inst.startswith(a + " (") for a in attrs):
                     return "exact", has
                 similar.add(has)
-            elif rel["kind"] == "background":
-                if any("background" in a for a in attrs):
+            elif rel["kind"] in VOCAL_TYPE:
+                if any(rel["kind"] in a for a in attrs):
                     return "exact", has
                 similar.add(has)
             else:
                 return "exact", has
-        elif typ in ("instrument", "vocal", "performer") and rel["kind"] in ("instrument", "vocals", "background", "performer"):
+        elif typ in ("instrument", "vocal", "performer") and rel["kind"] in ("instrument", "vocals", "background", "choir", "performer"):
             similar.add(has)
     return ("similar", "; ".join(sorted(similar))) if similar else (None, None)
 
@@ -1436,7 +1445,7 @@ def _batch():
         rel = c["relationship"]
         items.append({"key": k, "name": c["name"], "mbid": mbid, "linkType": str(rel["link_type"]),
                       "typeTerm": rel["type_term"], "instrument": rel["instrument"],
-                      "background": rel["kind"] == "background", "label": rel["label"],
+                      "vocal": VOCAL_TYPE.get(rel["kind"]), "label": rel["label"],
                       # Single-track credits: the recordings to select on the page.
                       "recordings": c["recs"] if c["track"] else None,
                       "tracks": c["tracks"] if c["track"] else None,
@@ -1643,13 +1652,13 @@ def _automation_js(items, head, foot, report_url):
       setValue(inst, item.instrument);
       (await pickOption(item.instrument)).click();
     }
-    if (item.background) {
+    if (item.vocal) {
       var voc = await waitFor(function () {
         return visible('.attribute-container.vocal input');
       }, 6000);
       voc.click(); voc.focus();
-      setValue(voc, 'background vocals');
-      (await pickOption('background vocals')).click();
+      setValue(voc, item.vocal);
+      (await pickOption(item.vocal)).click();
     }
 
     await pause(400);   // the dialog re-renders after a type/attribute is chosen
