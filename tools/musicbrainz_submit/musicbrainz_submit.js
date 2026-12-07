@@ -10,6 +10,9 @@
  * them into one row per person and relationship (c.track, c.keys = every
  * logged credit in the row, c.recs / c.track_list = the tracks once the
  * check has confirmed them by title, c.track_pending until then).
+ * 2026-12-07 (John's live test): the search ignores accents; warning notes
+ * sit in a box on the page colour; credits the user decided not to send are
+ * listed under "Set aside by you" with "Put back".
  * The tool's script loads once per page; init() runs on every visit.
  */
 window.intellitagger = window.intellitagger || {};
@@ -25,6 +28,7 @@ window.intellitagger.musicbrainz_submit = {
     current: null,          // {album, credits}
     checking: false,
     batch: null,            // {token, timer}
+    keepHere: new Set(),    // credits deselected since the album was opened: they stay in place until it is opened again
 
     url: (action) => `/run_tool_logic/musicbrainz_submit/${action}`,
 
@@ -63,13 +67,20 @@ window.intellitagger.musicbrainz_submit = {
         $('mbs-more').addEventListener('click', () => this.showMore());
         $('mbs-list').addEventListener('click', (e) => {
             const btn = e.target.closest('.mbs-album-btn');
+            // Choosing an album (even the one already open) opens it afresh:
+            // credits deselected earlier move to "Set aside by you".
+            if (btn && !this.batch && !this.checking) this.keepHere = new Set();
             if (btn) this.openAlbum(btn.dataset.id);
         });
         $('mbs-form').addEventListener('submit', (e) => { e.preventDefault(); this.openInMusicBrainz(); });
         $('mbs-form').addEventListener('change', (e) => this.onFormChange(e));
         $('mbs-form').addEventListener('click', (e) => {
             const b = e.target.closest('button[data-select-all]');
-            if (b) this.selectAll(b);
+            if (b) { this.selectAll(b); return; }
+            const aside = e.target.closest('button[data-aside]');
+            if (aside) { this.decide(aside.dataset.aside, false); return; }
+            const back = e.target.closest('button[data-back]');
+            if (back) this.decide(back.dataset.back, true);
         });
         $('mbs-check').addEventListener('click', () => this.runCheck());
         $('mbs-skip').addEventListener('click', () => this.toggleSkip());
@@ -180,7 +191,9 @@ window.intellitagger.musicbrainz_submit = {
         const $ = (id) => document.getElementById(id);
         const list = $('mbs-list');
         if (!list) return;
-        const q = $('mbs-search').value.trim().toLocaleLowerCase();
+        // Accents are ignored, so "Seguin" finds "Séguin" (John, 2026-12-07).
+        const plain = (t) => (t || '').normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase();
+        const q = plain($('mbs-search').value.trim());
         const showSkipped = $('mbs-show-skipped').checked;
         const sort = $('mbs-sort').value;
         const rows = [...this.albums.values()];
@@ -193,8 +206,11 @@ window.intellitagger.musicbrainz_submit = {
         });
         // Search, order and skipped work on every album; only the first
         // `limit` of the matches are in the page. The totals count them all.
-        const matches = rows.filter(({ data: a }) => (showSkipped || !a.skipped)
-            && (!q || a.album.toLocaleLowerCase().includes(q) || a.artist.toLocaleLowerCase().includes(q)));
+        const found = rows.filter(({ data: a }) => !q || plain(a.album).includes(q) || plain(a.artist).includes(q));
+        const matches = found.filter(({ data: a }) => showSkipped || !a.skipped);
+        // Skipped albums that match the search but are hidden: said in the
+        // status line, so a search never looks as if it missed them.
+        const hidden = q ? found.length - matches.length : 0;
         const total = matches.length;
         const credits = matches.reduce((n, { data: a }) => n + a.to_send, 0);
         const drawn = matches.slice(0, this.limit);
@@ -226,7 +242,9 @@ window.intellitagger.musicbrainz_submit = {
         }
         const order = { most: 'most credits first', alpha: 'artist A to Z', newest: 'newest first' }[sort];
         const count = left > 0 ? `Showing ${shown} of ${total} albums.` : `${total} album${total === 1 ? '' : 's'}.`;
-        let text = `${count} ${credits} credit${credits === 1 ? '' : 's'} MusicBrainz may not have. Order: ${order}.`;
+        let text = `${count} ${credits} credit${credits === 1 ? '' : 's'} MusicBrainz may not have.`;
+        if (hidden) text += ` ${hidden} skipped album${hidden === 1 ? ' also matches' : 's also match'}: select "Show skipped albums" to see ${hidden === 1 ? 'it' : 'them'}.`;
+        text += ` Order: ${order}.`;
         if (this.loading) text = this.albums.size ? `${text} Checking for changes…` : 'Loading the albums…';
         $('mbs-album-count').textContent = text;
         if (announceSort) window.MFAnnounce(text);
@@ -286,8 +304,12 @@ window.intellitagger.musicbrainz_submit = {
 
     /** Sorts the album's credits into what the screen shows. */
     sortCredits: function (credits) {
-        const g = { send: [], waiting: [], there: [], tracks: [], no: [] };
+        const g = { send: [], waiting: [], there: [], tracks: [], no: [], aside: [] };
         credits.forEach((c) => {
+            // Decided against by the user: listed apart, with "Put back".
+            // One deselected just now stays where it is until the album is
+            // opened again, so nothing moves under the pointer.
+            if (c.status === 'dismissed' && !this.keepHere.has(c.key)) { g.aside.push(c); return; }
             if (c.status === 'sent') { g.waiting.push(c); return; }
             if (c.status === 'on_mb' || c.status === 'submitted') { g.there.push(c); return; }
             if (!c.relationship.sendable) { (c.relationship.why === 'tracks' ? g.tracks : g.no).push(c); return; }
@@ -374,6 +396,7 @@ window.intellitagger.musicbrainz_submit = {
             body.append(p);
         }
 
+        this.asideList(body, g.aside);
         this.otherList(body, 'Waiting for MusicBrainz', g.waiting, (c) => [`${c.relationship.label}: ${c.name}`, this.tracksNote(c)],
             'Sent from Intelli-Tagger Studio. MusicBrainz shows them once the edit is accepted (edits by newer editors are voted on for up to a week); Intelli-Tagger Studio checks each time you open the album.');
         this.otherList(body, 'Already on MusicBrainz', g.there, (c) => [`${c.relationship.label || c.role}: ${c.name}`,
@@ -459,9 +482,97 @@ window.intellitagger.musicbrainz_submit = {
                 descs.push(p);
             }
         }
+        // A credit that starts deselected has no "no" to record: deselecting
+        // an empty checkbox does nothing. This button is that "no".
+        if ((checked && c.mb_check === 'similar') || c.source_elsewhere) {
+            if (c.status === 'pending') {
+                row.append(this.quietButton(c.source_elsewhere ? 'Different release: don\'t send' : 'Same credit: don\'t send',
+                    this.creditName(c), 'aside', c.key));
+            }
+        }
         descs.forEach((d, i) => { if (!d.id) d.id = `${id}-d${i}`; });
         box.setAttribute('aria-describedby', descs.map((d) => d.id).join(' '));
         return row;
+    },
+
+    creditName: function (c) {
+        const what = c.relationship.kind === 'instrument'
+            ? (c.relationship.instrument_known ? c.relationship.instrument : c.relationship.label)
+            : c.relationship.label;
+        return `${c.name}, ${what}`;
+    },
+
+    /** A quiet outlined button. `who` is added for screen readers, so twenty
+     *  "Put back" buttons are told apart. */
+    quietButton: function (text, who, action, key) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mbs-quiet-btn';
+        b.dataset[action] = key;
+        const hidden = document.createElement('span');
+        hidden.className = 'mf-visually-hidden';
+        hidden.textContent = `: ${who}`;
+        b.append(text, hidden);
+        return b;
+    },
+
+    /** "Set aside by you": credits the user decided not to send (John,
+     *  2026-12-07). COGA: a decision made is shown as made, in one place,
+     *  and can be undone there. */
+    asideList: function (body, list) {
+        if (!list.length) return;
+        const d = document.createElement('details');
+        d.className = 'mbs-other';
+        d.id = 'mbs-aside';
+        const s = document.createElement('summary');
+        s.textContent = `Set aside by you (${list.length})`;
+        const p = document.createElement('p');
+        p.textContent = 'You chose not to send these. They stay here until you put them back.';
+        const ul = document.createElement('ul');
+        ul.className = 'mbs-aside-list';
+        list.forEach((c) => {
+            const li = document.createElement('li');
+            const text = document.createElement('span');
+            text.textContent = `${c.relationship.label || c.role}: ${c.name}`;
+            const note = this.tracksNote(c);
+            if (note) {
+                const w = document.createElement('span');
+                w.className = 'mbs-why';
+                w.textContent = ` (${note})`;
+                text.append(w);
+            }
+            li.append(text, this.quietButton('Put back', this.creditName(c), 'back', c.key));
+            ul.append(li);
+        });
+        d.append(s, p, ul);
+        body.append(d);
+    },
+
+    /** "Same credit: don't send" (set aside) and "Put back". The screen is
+     *  drawn again, so focus is put somewhere sensible by hand. */
+    decide: async function (key, send) {
+        const c = this.current && this.current.credits.find((x) => x.key === key);
+        if (!c) return;
+        try { await this.post('set_credit', { keys: c.keys || [key], send }); }
+        catch (err) { window.MFAnnounce(`Error: that choice wasn't saved: ${err.message}`, { urgent: true }); return; }
+        const boxes = () => [...document.querySelectorAll('#mbs-body input[type="checkbox"][data-key]')];
+        const at = boxes().findIndex((b) => b.dataset.key === key);
+        const wasOpen = !!document.querySelector('#mbs-aside[open]');
+        c.status = send ? 'pending' : 'dismissed';
+        this.keepHere.delete(key);
+        this.render();
+        const aside = document.getElementById('mbs-aside');
+        if (aside && (wasOpen && send)) aside.open = true;
+        if (send) {
+            const box = boxes().find((b) => b.dataset.key === key);
+            if (box) box.focus();
+            window.MFAnnounce(`${this.creditName(c)}: put back.`);
+        } else {
+            const next = boxes()[Math.min(at, boxes().length - 1)];
+            if (at >= 0 && next) next.focus(); else if (aside) aside.querySelector('summary').focus();
+            window.MFAnnounce(`${this.creditName(c)}: set aside. It is listed under "Set aside by you".`);
+        }
+        this.loadAlbums();
     },
 
     /** One button per group. Both labels sit in the same grid cell (the
@@ -513,7 +624,9 @@ window.intellitagger.musicbrainz_submit = {
             await this.post('set_credit', { keys: changed.flatMap((x) => (rows.get(x.dataset.key) || {}).keys || [x.dataset.key]), send });
             const keys = new Set(changed.map((x) => x.dataset.key));
             (this.current ? this.current.credits : []).forEach((c) => {
-                if (keys.has(c.key)) c.status = send ? 'pending' : 'dismissed';
+                if (!keys.has(c.key)) return;
+                c.status = send ? 'pending' : 'dismissed';
+                this.keepHere.add(c.key);
             });
         } catch (err) {
             window.MFAnnounce(`Error: that choice wasn't saved: ${err.message}`, { urgent: true });
@@ -521,9 +634,10 @@ window.intellitagger.musicbrainz_submit = {
     },
 
     note: function (text, descs) {
+        // "Check:" in words, so the note doesn't depend on its colour alone.
         const p = document.createElement('span');
         p.className = 'mbs-need';
-        p.textContent = text;
+        p.textContent = `Check: ${text}`;
         descs.push(p);
         return p;
     },
@@ -630,7 +744,7 @@ window.intellitagger.musicbrainz_submit = {
             const c = this.current && this.current.credits.find((x) => x.key === t.dataset.key);
             try { await this.post('set_credit', { keys: (c && c.keys) || [t.dataset.key], send: t.checked }); }
             catch (err) { window.MFAnnounce(`Error: that choice wasn't saved: ${err.message}`, { urgent: true }); }
-            if (c) c.status = t.checked ? 'pending' : 'dismissed';
+            if (c) { c.status = t.checked ? 'pending' : 'dismissed'; this.keepHere.add(c.key); }
             return;
         }
         if (t.matches('select[data-pick]')) {
@@ -641,6 +755,7 @@ window.intellitagger.musicbrainz_submit = {
                 if (t.value === 'none') {
                     await this.post('set_credit', { keys: c.keys || [key], send: false });
                     c.status = 'dismissed';
+                    this.keepHere.add(c.key);
                     const box = t.closest('.mbs-credit').querySelector('input[type="checkbox"]');
                     box.checked = false;
                     const fs = box.closest('fieldset.mbs-group');

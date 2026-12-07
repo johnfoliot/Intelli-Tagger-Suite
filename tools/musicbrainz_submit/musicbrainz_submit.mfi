@@ -187,7 +187,7 @@
     .mbs-select-all.is-all .mbs-sa-deselect { visibility: visible; }
     .mbs-credit {
         display: grid;
-        grid-template-columns: auto 1fr;
+        grid-template-columns: auto minmax(0, 1fr);   /* minmax: a long artist list can't widen the row */
         gap: 0.1rem 0.5rem;
         padding: 0.3rem 0;
         align-items: start;
@@ -199,7 +199,47 @@
     .mbs-credit .mbs-need { grid-column: 2; font-size: 0.8125rem; color: var(--status-warning); overflow-wrap: anywhere; }
     .mbs-credit .mbs-need a { color: inherit; text-decoration: underline; }
     .mbs-credit .mbs-pick { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.8125rem; }
-    .mbs-credit .mbs-pick select { max-width: 100%; font-size: 0.875rem; }
+    /* Notes that need the user's attention sit in a box filled with the
+       theme's PAGE colour (John, 2026-12-07: orange on the Festive theme's
+       ruby cards measured 5.73:1 but was hard to read, the two differing
+       in lightness only). Every theme's warning colour is checked against
+       the page colour, so this holds for any theme, user-made ones too. */
+    .mbs-credit > .mbs-need, .mbs-credit > .mbs-pick {
+        justify-self: start;
+        box-sizing: border-box;
+        max-width: 100%;
+        margin: 0.2rem 0 0.1rem;
+        padding: 0.25rem 0.5rem;
+        background: var(--surface-page);
+        border: 1px solid var(--status-warning);
+        border-radius: 4px;
+        line-height: 1.4;
+    }
+    /* "Same credit: don't send" and "Put back": quiet outlined buttons. */
+    .mbs-quiet-btn {
+        min-block-size: 1.75rem;
+        padding: 0.1rem 0.7rem !important;
+        font-size: 0.875rem !important;
+        font-weight: 600;
+        color: var(--text-primary) !important;
+        background: transparent !important;
+        border: 1px solid var(--border-ui) !important;
+        border-radius: 4px;
+    }
+    .mbs-quiet-btn:hover { filter: none; background: var(--surface-page) !important; }
+    .mbs-credit > .mbs-quiet-btn { grid-column: 2; justify-self: start; margin: 0.2rem 0 0.1rem; }
+    .mbs-other .mbs-aside-list { list-style: none; padding: 0 0.75rem 0.6rem; }
+    .mbs-aside-list li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.3rem 0.9rem;
+        padding: 0.3rem 0;
+    }
+    .mbs-aside-list li + li { border-top: 1px solid var(--border-subtle); }
+    .mbs-aside-list li > span { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+    .mbs-credit .mbs-pick select { min-width: 0; max-width: 100%; font-size: 0.875rem; }
 
     .mbs-other { margin: 0 0 0.6rem; border: 1px solid var(--border-subtle); background: var(--surface-raised); }
     .mbs-other summary { padding: 0.45rem 0.75rem; cursor: pointer; font-size: 0.9375rem; color: var(--text-primary); }
