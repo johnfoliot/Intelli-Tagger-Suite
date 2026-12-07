@@ -578,8 +578,13 @@ def _track_relationship(c, instruments):
     if not rel["sendable"]:
         return rel
     if rel["kind"] in SONG_KINDS:
-        return _not_sendable(rel["label"], "A writing credit for single tracks belongs on the song in MusicBrainz. "
-                             "MusicBrainz Submit can't send those yet.", "tracks")
+        no = _not_sendable(rel["label"], "A writing credit for single tracks belongs on the song in MusicBrainz. "
+                           "MusicBrainz Submit can't send those yet.", "tracks")
+        # Not sent, but its tracks can still be named on screen the same
+        # title-confirmed way (John, 2026-12-07: "source says A5" read as
+        # if the track wasn't known).
+        no["name_tracks"] = c.get("provenance") == "Discogs"
+        return no
     if c.get("provenance") != "Discogs":
         return _not_sendable(rel["label"], "The source gives track numbers but not track titles, so the tracks "
                              "can't be confirmed on this release.", "tracks")
@@ -802,12 +807,19 @@ def _match_album_tracks(mf_id, info, release, instruments, state):
     sent, which MusicBrainz tracks it is for (or why that can't be said), and
     keeps the answer for the screen. May read Discogs (one search, one release)."""
     cands, _albums_by_id = _queue()
-    members = [c for c in cands if c["mf_id"] == mf_id and _is_track_credit(c)
-               and _track_relationship(c, instruments)["sendable"]]
+    members, shown = [], []     # to send / only to name their tracks on screen
+    for c in cands:
+        if c["mf_id"] != mf_id or not _is_track_credit(c):
+            continue
+        rel = _track_relationship(c, instruments)
+        if rel["sendable"]:
+            members.append(c)
+        elif rel.get("name_tracks"):
+            shown.append(c)
     match = {"at": datetime.now().isoformat(), "discogs_release": "",
              "order": [t["rec"] for t in release["tracks"]],
              "tracks": {t["rec"]: [t["n"], t["title"]] for t in release["tracks"]}, "credits": {}}
-    if not members:
+    if not members and not shown:
         _save_match(mf_id, match)
         return match
     discogs = _discogs_tracklist(mf_id, info)
@@ -826,6 +838,10 @@ def _match_album_tracks(mf_id, info, release, instruments, state):
         match["credits"][key] = {"why": why} if why else {"recs": [t["rec"] for t in tracks], "there": []}
         if discogs is not None:   # not known either way while Discogs can't be read
             state.setdefault(key, {})["trk"] = "no" if why else "ok"
+    for c in shown:
+        tracks, why = (None, why_all) if why_all else _match_member(c, discogs, pos_map)
+        if tracks:   # unmatched ones keep the source's own words
+            match["credits"][_candidate_key(c)] = {"show": [t["rec"] for t in tracks]}
     _save_match(mf_id, match)
     return match
 
@@ -1044,6 +1060,7 @@ def _album_credits(mf_id, state):
             else:
                 there = set(m.get("there") or []) if status in ("pending", "dismissed") else set()
                 recs = [r for r in m.get("recs") or [] if r not in there]
+        show = (m or {}).get("show") if rel.get("name_tracks") else None
         # Selected and deselected credits of one person share a row (its
         # checkbox is on when any of them is still to send).
         phase = "open" if status in ("pending", "dismissed") else status
@@ -1057,7 +1074,7 @@ def _album_credits(mf_id, state):
                 "provenance": c.get("provenance"),
                 "verification_tier": None, "verified_source_url": None, "source_elsewhere": False,
                 "track": True, "track_pending": pending, "tracks": None, "track_list": [],
-                "recs": [], "_specs": [],
+                "recs": [], "_specs": [], "_show": [], "_show_all": True,
                 "discogs_release": match.get("discogs_release") or "",
                 "relationship": rel,
                 "status": status,
@@ -1070,6 +1087,10 @@ def _album_credits(mf_id, state):
         if status == "pending":
             g["status"] = "pending"
         g["recs"].extend(r for r in recs if r not in g["recs"])
+        if show:
+            g["_show"].extend(r for r in show if r not in g["_show"])
+        else:
+            g["_show_all"] = False
         spec = _track_spec(c)
         if spec and spec not in g["_specs"]:
             g["_specs"].append(spec)
@@ -1087,8 +1108,12 @@ def _album_credits(mf_id, state):
     for g in groups.values():
         specs = g.pop("_specs")
         g["recs"].sort(key=lambda r: order.get(r, 1e9))
+        # A credit that isn't sent names its tracks only when every one was matched.
+        show = g.pop("_show")
+        listed = g["recs"] or (sorted(show, key=lambda r: order.get(r, 1e9)) if g.pop("_show_all") else [])
+        g.pop("_show_all", None)
         g["track_list"] = [{"n": (names.get(r) or ["?", ""])[0], "title": (names.get(r) or ["?", ""])[1]}
-                           for r in g["recs"]]
+                           for r in listed]
         # MusicBrainz's own track numbers once matched; the source's words until then.
         g["tracks"] = ", ".join(t["n"] for t in g["track_list"]) if g["recs"] else "; ".join(specs)
     rows.sort(key=lambda r: (r["relationship"].get("label") or "", _norm(r["name"])))
@@ -1290,7 +1315,7 @@ def _check_stream(mf_id):
         info, credits = _album_credits(mf_id, state)
 
     # Single-track credits: which track is which (may read Discogs).
-    if any(c["track"] and c["relationship"]["sendable"] for c in credits):
+    if any(c["track"] and (c["relationship"]["sendable"] or c["relationship"].get("name_tracks")) for c in credits):
         yield signal("progress", percent=22, label="Checking the track titles against Discogs…")
     match = _match_album_tracks(mf_id, info, release, instruments, state)
     info, credits = _album_credits(mf_id, state)

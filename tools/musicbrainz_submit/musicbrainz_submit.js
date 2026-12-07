@@ -338,6 +338,16 @@ window.intellitagger.musicbrainz_submit = {
         return `${c.tracks.includes(',') || c.tracks.includes(' to ') ? 'tracks' : 'track'} ${c.tracks}`;
     },
 
+    /** For a track credit that isn't sent: its tracks by MusicBrainz's own
+     *  numbers and titles when the check could confirm them, otherwise the
+     *  source's own words ("A5"). */
+    whichTracks: function (c) {
+        const list = c.track_list || [];
+        if (list.length === 1) return `track ${list[0].n}: ${list[0].title}`;
+        if (list.length) return `tracks ${list.map((x) => `${x.n}. ${x.title}`).join('; ')}`;
+        return c.tracks ? `source says ${c.tracks}` : '';
+    },
+
     render: function () {
         const $ = (id) => document.getElementById(id);
         const { album, credits } = this.current;
@@ -402,7 +412,7 @@ window.intellitagger.musicbrainz_submit = {
         this.otherList(body, 'Already on MusicBrainz', g.there, (c) => [`${c.relationship.label || c.role}: ${c.name}`,
             [this.tracksNote(c), c.status === 'submitted' ? 'added by you' : ''].filter(Boolean).join(', ')]);
         this.otherList(body, 'Only on some tracks', g.tracks,
-            (c) => [`${c.relationship.label}: ${c.name}`, [c.tracks ? `source says ${c.tracks}` : '', c.relationship.reason].filter(Boolean).join('. ')],
+            (c) => [`${c.relationship.label}: ${c.name}`, [this.whichTracks(c), c.relationship.reason].filter(Boolean).join('. ')],
             'These are credits for certain tracks that can\'t be sent as track credits. The reason is beside each one.');
         this.otherList(body, 'Can\'t be sent', g.no, (c) => [`${c.relationship.label}: ${c.name}`, c.relationship.reason]);
         $('mbs-foot').hidden = false;
