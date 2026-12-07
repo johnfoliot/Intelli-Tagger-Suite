@@ -128,15 +128,26 @@ def extract_extraartists(release_data: Dict[str, Any]) -> Optional[Dict[str, Any
     get_release_notes_and_tracklist above) -- a release with no notes text
     can still have rich extraartists data, and vice versa.
 
-    Returns {"album": [...], "by_track": {position: [...]}} or None if
-    neither album-level nor any track-level extraartists exist.
+    Returns {"album": [...], "by_track": {position: [...]}, "release_id",
+    "titles"} or None if neither album-level nor any track-level
+    extraartists exist.
+
+    release_id and titles ([[position, title], ...] in track order) were
+    added 2026-12-07 for MusicBrainz Submit's single-track credits: a
+    Discogs position ("A1", "3") says nothing about which track it is on
+    the MusicBrainz release (often a different edition), so the track's
+    title has to be kept to confirm the match. Measured 2026-12-06: matching
+    by position alone pointed at the wrong track for about 6% of credits.
     """
 
     album_level = release_data.get("extraartists", []) or []
     tracklist = release_data.get("tracklist", []) or []
 
     by_track = {}
+    titles = []
     for t in tracklist:
+        if t.get("type_", "track") == "track":
+            titles.append([t.get("position", ""), t.get("title", "")])
         track_extraartists = t.get("extraartists")
         if track_extraartists:
             by_track[t.get("position", "")] = track_extraartists
@@ -144,7 +155,8 @@ def extract_extraartists(release_data: Dict[str, Any]) -> Optional[Dict[str, Any
     if not album_level and not by_track:
         return None
 
-    return {"album": album_level, "by_track": by_track}
+    return {"album": album_level, "by_track": by_track,
+            "release_id": str(release_data.get("id") or ""), "titles": titles}
 
 
 def search_master_id(artist: str, album: str) -> Optional[str]:

@@ -6,6 +6,10 @@
  * instrument names exist); the rest are selected checkboxes grouped by
  * relationship; "Open in MusicBrainz" sends up to 25 to the release's
  * relationship editor, where the user clicks "Enter edit".
+ * 2026-12-07: credits for single tracks are sent too. The server gathers
+ * them into one row per person and relationship (c.track, c.keys = every
+ * logged credit in the row, c.recs / c.track_list = the tracks once the
+ * check has confirmed them by title, c.track_pending until then).
  * The tool's script loads once per page; init() runs on every visit.
  */
 window.intellitagger = window.intellitagger || {};
@@ -275,16 +279,15 @@ window.intellitagger.musicbrainz_submit = {
         if (focusHeading) $('mbs-album-h').focus();
         // Check when never checked, when sent credits may have arrived, or when
         // an instrument name couldn't be checked last time.
-        const again = data.credits.some((c) => c.status === 'sent' || (c.status === 'pending' && !c.track
-            && c.relationship.kind === 'instrument' && !c.relationship.instrument_known));
+        const again = data.credits.some((c) => c.status === 'sent' || (c.status === 'pending' && c.relationship.sendable
+            && (c.track_pending || (c.relationship.kind === 'instrument' && !c.relationship.instrument_known))));
         if (!data.album.checked_at || again) this.runCheck();
     },
 
     /** Sorts the album's credits into what the screen shows. */
     sortCredits: function (credits) {
-        const g = { send: [], waiting: [], there: [], tracks: [], no: [], trackScoped: 0 };
+        const g = { send: [], waiting: [], there: [], tracks: [], no: [] };
         credits.forEach((c) => {
-            if (c.track) { g.trackScoped++; return; }
             if (c.status === 'sent') { g.waiting.push(c); return; }
             if (c.status === 'on_mb' || c.status === 'submitted') { g.there.push(c); return; }
             if (!c.relationship.sendable) { (c.relationship.why === 'tracks' ? g.tracks : g.no).push(c); return; }
@@ -303,7 +306,14 @@ window.intellitagger.musicbrainz_submit = {
     ready: function (c, checked) {
         if (!checked) return false;
         if (c.relationship.kind === 'instrument' && !c.relationship.instrument_known) return false;
+        if (c.track && (c.track_pending || !c.recs || !c.recs.length)) return false;   // its tracks aren't confirmed
         return !!this.artistFor(c);
+    },
+
+    /** "tracks 3, 7" for the lists of credits that aren't being sent. */
+    tracksNote: function (c) {
+        if (!c.track || !c.tracks) return '';
+        return `${c.tracks.includes(',') || c.tracks.includes(' to ') ? 'tracks' : 'track'} ${c.tracks}`;
     },
 
     render: function () {
@@ -337,7 +347,11 @@ window.intellitagger.musicbrainz_submit = {
         // than one credit gets Select all / Deselect all (John, 2026-11-17).
         const groups = new Map();
         g.send.forEach((c) => {
-            const label = c.relationship.kind === 'instrument' ? 'Instruments' : c.relationship.label;
+            // Credits for single tracks sit in their own group, so a credit for
+            // the whole release is never mistaken for one (and Select all
+            // acts on one kind at a time).
+            const base = c.relationship.kind === 'instrument' ? 'Instruments' : c.relationship.label;
+            const label = c.track ? `${base}, on single tracks` : base;
             if (!groups.has(label)) groups.set(label, []);
             groups.get(label).push(c);
         });
@@ -360,19 +374,14 @@ window.intellitagger.musicbrainz_submit = {
             body.append(p);
         }
 
-        this.otherList(body, 'Waiting for MusicBrainz', g.waiting, (c) => [`${c.relationship.label}: ${c.name}`, ''],
+        this.otherList(body, 'Waiting for MusicBrainz', g.waiting, (c) => [`${c.relationship.label}: ${c.name}`, this.tracksNote(c)],
             'Sent from Intelli-Tagger Studio. MusicBrainz shows them once the edit is accepted (edits by newer editors are voted on for up to a week); Intelli-Tagger Studio checks each time you open the album.');
         this.otherList(body, 'Already on MusicBrainz', g.there, (c) => [`${c.relationship.label || c.role}: ${c.name}`,
-            c.status === 'submitted' ? 'added by you' : '']);
-        this.otherList(body, 'Only on some tracks', g.tracks, (c) => [`${c.relationship.label}: ${c.name}`, c.tracks ? `tracks ${c.tracks}` : ''],
-            'These aren\'t credits for the whole release. MusicBrainz Submit can\'t send credits for single tracks yet.');
+            [this.tracksNote(c), c.status === 'submitted' ? 'added by you' : ''].filter(Boolean).join(', ')]);
+        this.otherList(body, 'Only on some tracks', g.tracks,
+            (c) => [`${c.relationship.label}: ${c.name}`, [c.tracks ? `source says ${c.tracks}` : '', c.relationship.reason].filter(Boolean).join('. ')],
+            'These are credits for certain tracks that can\'t be sent as track credits. The reason is beside each one.');
         this.otherList(body, 'Can\'t be sent', g.no, (c) => [`${c.relationship.label}: ${c.name}`, c.relationship.reason]);
-        if (g.trackScoped) {
-            const p = document.createElement('p');
-            p.className = 'mbs-intro';
-            p.textContent = `${g.trackScoped} more credit${g.trackScoped === 1 ? ' is' : 's are'} for single tracks. MusicBrainz Submit can't send ${g.trackScoped === 1 ? 'that' : 'those'} yet.`;
-            body.append(p);
-        }
         $('mbs-foot').hidden = false;
         this.updateFoot();
     },
@@ -399,6 +408,18 @@ window.intellitagger.musicbrainz_submit = {
         meta.textContent = bits.join(', ');
         row.append(box, label, meta);
         const descs = [meta];
+        if (c.track && c.track_list && c.track_list.length) {
+            // Which tracks, by MusicBrainz's own numbers and titles, so the
+            // match can be checked at a glance before anything is sent.
+            const t = document.createElement('span');
+            t.className = 'mbs-meta mbs-tracks';
+            const n = c.track_list.length;
+            t.textContent = n === 1
+                ? `On track ${c.track_list[0].n}: ${c.track_list[0].title}`
+                : `On ${n} tracks: ${c.track_list.map((x) => `${x.n}. ${x.title}`).join('; ')}`;
+            row.append(t);
+            descs.push(t);
+        }
         if (c.source_elsewhere) {
             const n = this.note('The page you confirmed this with looks like a different release: ', descs);
             const a = document.createElement('a');
@@ -413,10 +434,14 @@ window.intellitagger.musicbrainz_submit = {
         if (checked) {
             const m = c.artist_match;
             if (c.mb_check === 'similar') {
-                row.append(this.note(`MusicBrainz already credits this person on this release${c.mb_has ? ` (${c.mb_has})` : ''}. Select it only if this is a different credit.`, descs));
+                const where = !c.track ? 'on this release' : (c.recs && c.recs.length > 1 ? 'on one of these tracks, or on the whole release' : 'on this track, or on the whole release');
+                row.append(this.note(`MusicBrainz already credits this person ${where}${c.mb_has ? ` (${c.mb_has})` : ''}. Select it only if this is a different credit.`, descs));
             }
             if (c.relationship.kind === 'instrument' && !c.relationship.instrument_known) {
                 row.append(this.note('MusicBrainz\'s instrument list couldn\'t be checked for this one. Check MusicBrainz again.', descs));
+            }
+            if (c.track && c.track_pending) {
+                row.append(this.note('Its tracks haven\'t been confirmed yet. Check MusicBrainz again.', descs));
             }
             if (!this.artistFor(c)) {
                 if (m && m.options && m.options.length) {
@@ -484,7 +509,8 @@ window.intellitagger.musicbrainz_submit = {
         window.MFAnnounce(`${send ? 'Selected' : 'Deselected'} all ${n} ${fs.dataset.group} credit${n === 1 ? '' : 's'}.`);
         if (!changed.length) return;
         try {
-            await this.post('set_credit', { keys: changed.map((x) => x.dataset.key), send });
+            const rows = new Map((this.current ? this.current.credits : []).map((c) => [c.key, c]));
+            await this.post('set_credit', { keys: changed.flatMap((x) => (rows.get(x.dataset.key) || {}).keys || [x.dataset.key]), send });
             const keys = new Set(changed.map((x) => x.dataset.key));
             (this.current ? this.current.credits : []).forEach((c) => {
                 if (keys.has(c.key)) c.status = send ? 'pending' : 'dismissed';
@@ -601,9 +627,9 @@ window.intellitagger.musicbrainz_submit = {
             const fs = t.closest('fieldset.mbs-group');
             if (fs) this.syncSelectAll(fs);
             this.updateFoot();
-            try { await this.post('set_credit', { key: t.dataset.key, send: t.checked }); }
-            catch (err) { window.MFAnnounce(`Error: that choice wasn't saved: ${err.message}`, { urgent: true }); }
             const c = this.current && this.current.credits.find((x) => x.key === t.dataset.key);
+            try { await this.post('set_credit', { keys: (c && c.keys) || [t.dataset.key], send: t.checked }); }
+            catch (err) { window.MFAnnounce(`Error: that choice wasn't saved: ${err.message}`, { urgent: true }); }
             if (c) c.status = t.checked ? 'pending' : 'dismissed';
             return;
         }
@@ -613,7 +639,7 @@ window.intellitagger.musicbrainz_submit = {
             if (!c || !t.value) return;
             try {
                 if (t.value === 'none') {
-                    await this.post('set_credit', { key, send: false });
+                    await this.post('set_credit', { keys: c.keys || [key], send: false });
                     c.status = 'dismissed';
                     const box = t.closest('.mbs-credit').querySelector('input[type="checkbox"]');
                     box.checked = false;
@@ -622,7 +648,7 @@ window.intellitagger.musicbrainz_submit = {
                     window.MFAnnounce(`${c.name} won't be sent.`);
                 } else {
                     const name = t.selectedOptions[0].dataset.name || '';
-                    await this.post('set_artist', { key, mbid: t.value, name });
+                    await this.post('set_artist', { keys: c.keys || [key], mbid: t.value, name });
                     c.artist_mbid = t.value; c.artist_name = name; c.artist_chosen = true;
                     const row = t.closest('.mbs-credit');
                     const fresh = this.creditRow(c, true);

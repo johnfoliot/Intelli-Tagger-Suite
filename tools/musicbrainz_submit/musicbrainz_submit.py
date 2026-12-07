@@ -21,13 +21,16 @@
 #   Check:    opening an album reads the release from MusicBrainz (release,
 #             track AND song level) so nothing it already has is re-sent,
 #             and matches artists (MBID, or a unique exact-name match).
-#   Batch:    up to 25 ticked credits go to the release's own relationship
+#   Batch:    up to 25 selected credits go to the release's own relationship
 #             editor in a companion window; the script adds them, writes one
 #             edit note, and STOPS. The user clicks "Enter edit". Nothing
 #             here submits itself.
 #   Done:     afterwards Intelli-Tagger Studio re-reads the release; credits now on
 #             MusicBrainz are marked submitted and written to the
 #             remediation log. No "Mark Submitted" button.
+#   Tracks:   (2026-12-07) credits for single tracks go to those tracks'
+#             recordings, on the same page, once each track is confirmed
+#             by its title. See SINGLE-TRACK CREDITS below.
 #
 # The 1.x "Original Year Corrections" tab (year_corrections.py) was removed
 # on 2026-11-18. It seeded MusicBrainz's "Add release" page with a release
@@ -35,6 +38,8 @@
 # existed, and so created fake singles. Nothing here creates releases.
 # ======================================================================
 import contextlib
+import difflib
+import hashlib
 import io
 import json
 import os
@@ -58,9 +63,15 @@ PERSONNEL_REVIEW_STATE = MB_DIR / "personnel_correction_review_state.json"
 REMEDIATION_LOG = MB_DIR / "remediation_log.jsonl"
 ARTIST_MATCH_CACHE = MB_DIR / "artist_match_cache.json"
 ARTIST_CACHE_DAYS = 30
+ARTIST_CACHE_VERSION = 2    # 2 (2026-12-07): every same-name artist is offered, not the first 4
+NEAR_MATCH_OPTIONS = 4      # near matches offered besides the same-name artists
 # Speed (2026-12-05, see _queue): what each album's manifest says about
 # Discogs track-only credits, and the last album list that was shown.
 DISCOGS_TRACKS_CACHE = MB_DIR / "discogs_track_credits_cache.json"
+# Single-track credits (2026-12-07): Discogs' track titles per album, and
+# what each album's last check worked out (which tracks each credit is for).
+DISCOGS_TRACKLISTS = MB_DIR / "discogs_tracklists.json"
+TRACK_MATCH_DIR = MB_DIR / "track_matches"
 ALBUMS_SNAPSHOT = MB_DIR / "submit_albums_snapshot.json"
 
 INTELLITAGGER_HEURISTICS_URL = "https://github.com/johnfoliot/Intelli-Tagger-Suite/blob/main/AI%20Heuristics.md"
@@ -172,8 +183,7 @@ def mb_relationship(relation_type, role, tracks=None):
     low = base.lower()
     if tracks or TRACK_LIST.search(low):
         on = f" (tracks {tracks})" if tracks else ""
-        return _not_sendable(base or role, f"Only on some tracks{on}, so it isn't a credit for the whole release. "
-                             "MusicBrainz Submit can't send credits for single tracks yet.", "tracks")
+        return _not_sendable(base or role, f"Only on some tracks{on}, so it isn't a credit for the whole release.", "tracks")
     # Qualified or non-musical roles never fall back to their broad relation:
     # "Executive Producer", "Reissue Producer" and "Compilation Producer" are
     # not the release's producer, and "Mastered By" is not a performance.
@@ -477,6 +487,310 @@ def _mark_discogs_track_credits(cands):
                 c["_tracks"] = t
 
 
+# --- [ SINGLE-TRACK CREDITS ] ------------------------------------------------
+# (2026-12-07, John's backlog item of 2026-11-17.) A credit for certain tracks
+# only ("guitar on 3 and 7") goes to those tracks' RECORDINGS, on the same
+# MusicBrainz page the release credits use (a checkbox per track, then
+# "Batch-add a relationship to recordings").
+#
+# Which track is which is the hard part. The audit of 2026-12-06 measured it:
+#   - 24,832 of 46,479 queued credits were for single tracks.
+#   - Discogs numbers tracks its own way ("A1", "2-3"), and the Discogs
+#     release a credit came from is the top search hit for the album, not
+#     necessarily the edition MusicBrainz has. Matching by position alone
+#     pointed at a track with a different title for 96 of 1,622 sampled
+#     credits (6%). So the recording ID Album Personnel stored on a credit
+#     is NOT used here.
+#   - Instead a Discogs track is tied to a MusicBrainz track only when their
+#     TITLES agree and the answer is unambiguous. Anything else stays in
+#     "Only on some tracks" with the reason.
+#
+# Not sent (yet): writing credits for single tracks, which belong on the song
+# (MusicBrainz's "work"), and track credits from sources that give track
+# numbers but no titles (Wikipedia, AllMusic).
+SONG_KINDS = {"composer", "writer", "lyricist"}
+# Recording-scope link_type IDs, read from MusicBrainz's own relationship
+# dialog (John, 2026-07-09; see project_mb_contribution_tool memory).
+RECORDING_LINK = {"producer": 141, "arranger": 297, "performer": 156,
+                  "vocals": 149, "background": 149, "instrument": 148}
+TRACK_LIST_ANYCASE = re.compile(TRACK_LIST.pattern, re.I)
+# A title carrying one of these names a particular version, so it only matches
+# a title that says the same thing in full ("Song (live)" is not "Song").
+VERSION_WORDS = re.compile(
+    r"\b(live|remix(ed)?|mix|demo|acoustic|instrumental|alternate|alternative|alt|take|edit|version|"
+    r"reprise|session|rehearsal|outtake|dub|mono|stereo|a cappella|acapella|karaoke|unplugged)\b")
+
+
+def _is_track_credit(c):
+    return bool(c.get("mb_recording_id") or c.get("_tracks")
+                or TRACK_LIST.search(_role_base(c.get("role")).lower()))
+
+
+def _track_spec(c):
+    """The source's own words for which tracks: "A1", "3", "A1 to A3, B2"."""
+    return (c.get("_tracks") or c.get("evidence_detail") or "").strip()
+
+
+def _track_relationship(c, instruments):
+    """A single-track credit's relationship at recording level. Whether its
+    tracks can be confirmed is decided later, by the check (_match_album_tracks)."""
+    plain = {**c, "_tracks": None, "role": TRACK_LIST_ANYCASE.sub(" ", c.get("role") or "")}
+    rel = _release_relationship(plain, instruments)
+    if not rel["sendable"]:
+        return rel
+    if rel["kind"] in SONG_KINDS:
+        return _not_sendable(rel["label"], "A writing credit for single tracks belongs on the song in MusicBrainz. "
+                             "MusicBrainz Submit can't send those yet.", "tracks")
+    if c.get("provenance") != "Discogs":
+        return _not_sendable(rel["label"], "The source gives track numbers but not track titles, so the tracks "
+                             "can't be confirmed on this release.", "tracks")
+    rel["link_type"] = RECORDING_LINK[rel["kind"]]
+    rel["scope"] = "recording"
+    return rel
+
+
+def _album_folder(mf_id):
+    rows = db_engine.execute_query("SELECT file_path FROM tracks WHERE mf_id=? LIMIT 1", (mf_id,)) or []
+    return Path(rows[0]["file_path"]).parent if rows else None
+
+
+def _discogs_shape(ex, origin):
+    """extract_extraartists()' answer, kept small:
+    tracks [[position, title, [credited names]]], album [[name, tracks text]]."""
+    from tools.personnel.discogs_personnel_engine import _strip_discogs_disambiguation as strip
+    by = ex.get("by_track") or {}
+    return {
+        "release_id": str(ex.get("release_id") or ""), "from": origin, "at": time.time(),
+        "tracks": [[p, t, sorted({strip(e.get("name") or "") for e in by.get(p) or []} - {""})]
+                   for p, t in ex.get("titles") or []],
+        "album": [[strip(e.get("name") or ""), (e.get("tracks") or "").strip()]
+                  for e in ex.get("album") or [] if (e.get("tracks") or "").strip()],
+    }
+
+
+def _discogs_tracklist(mf_id, info):
+    """Discogs' track titles for the release this album's credits came from, or
+    None when Discogs can't be read now (nothing is kept; the next check tries
+    again).
+
+    1. The album's manifest, when it was processed since 2026-12-07 (the
+       titles are stored with the credits: the same release for certain).
+    2. What an earlier check fetched.
+    3. Discogs itself, found the way Intelli-Tagger found it (top search hit).
+       That can be a different release from the one the credits came from, so
+       each credit is then confirmed against it (see _match_member, verify).
+    """
+    folder = _album_folder(mf_id)
+    if folder:
+        ex = (_read_json(folder / "manifest.json", {}) or {}).get("discogs_extraartists") or {}
+        if ex.get("titles"):
+            return _discogs_shape(ex, "manifest")
+    cache = _read_json(DISCOGS_TRACKLISTS, {})
+    if not isinstance(cache, dict):
+        cache = {}
+    if cache.get(mf_id):
+        return cache[mf_id]
+    try:
+        import tools.personnel.discogs_personnel_engine   # noqa: F401  (puts Intelli-Tagger's engines folder on the path)
+        import discogs_resolution_engine as dg
+        release_id = dg.search_release_id(info["artist_name"], info["album_title"])
+        data = dg._fetch_release_json(release_id) if release_id else None
+    except Exception:
+        data = None
+    if not data:
+        return None
+    ex = dg.extract_extraartists(data) or {"release_id": str(data.get("id") or ""), "titles": []}
+    shape = _discogs_shape(ex, "discogs")
+    cache = _read_json(DISCOGS_TRACKLISTS, {})   # read again: the fetch took a second or two
+    if not isinstance(cache, dict):
+        cache = {}
+    cache[mf_id] = shape
+    try:
+        DISCOGS_TRACKLISTS.parent.mkdir(parents=True, exist_ok=True)
+        tmp = DISCOGS_TRACKLISTS.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cache), encoding="utf-8")
+        os.replace(tmp, DISCOGS_TRACKLISTS)
+    except OSError:
+        pass   # only a cache
+    return shape
+
+
+def _title_keys(title):
+    """(whole title, title without bracketed parts, names a version?) for comparing."""
+    t = (title or "").replace("&", " and ")
+    full = _norm(t)
+    base = _norm(re.sub(r"\(.*?\)|\[.*?\]", " ", t)) or full
+    return full, base, bool(VERSION_WORDS.search(full))
+
+
+def _same_title(a, b, fuzzy=False):
+    full_a, base_a, version_a = a
+    full_b, base_b, version_b = b
+    if not base_a or not base_b:
+        return False
+    if version_a or version_b:
+        return full_a == full_b
+    if base_a == base_b:
+        return True
+    # Spelling differences only ("Travellin'" / "Traveling"). The numbers must
+    # be the same: "Part 1" and "Part 2" are nearly identical as text.
+    return (fuzzy and len(base_a) >= 5 and len(base_b) >= 5
+            and re.findall(r"\d+", base_a) == re.findall(r"\d+", base_b)
+            and difflib.SequenceMatcher(None, base_a, base_b).ratio() >= 0.9)
+
+
+def _match_tracks(discogs, mb_tracks):
+    """{Discogs position (casefolded): the MusicBrainz track (dict), or why not (text)}.
+    None when the two releases plainly aren't the same album: fewer than half
+    of Discogs' tracks have a track of the same title on MusicBrainz."""
+    theirs = [(p, t, _title_keys(t)) for p, t, _names in discogs["tracks"]]
+    ours = [(_title_keys(t["title"]), _title_keys(t["rtitle"])) for t in mb_tracks]
+
+    def hits(key, fuzzy):
+        return [i for i, (a, b) in enumerate(ours) if _same_title(key, a, fuzzy) or _same_title(key, b, fuzzy)]
+
+    exact = [hits(k, False) for _p, _t, k in theirs]
+    found = {}
+    for i, (pos, title, key) in enumerate(theirs):
+        h = exact[i]
+        if len(h) > 1:
+            # The same title more than once on both releases (a reprise, two
+            # takes): pair them in order, when there are as many on each side.
+            twins = [j for j in range(len(theirs)) if exact[j] == h]
+            if len(twins) == len(h):
+                h = [h[twins.index(i)]]
+        if not h:
+            h = hits(key, True)
+        if len(h) == 1:
+            found[pos.casefold()] = h[0]
+        elif h:
+            found[pos.casefold()] = f"More than one track on the MusicBrainz release is called “{title}”."
+        else:
+            found[pos.casefold()] = f"No track on the MusicBrainz release is called “{title}”."
+    matched = [v for v in found.values() if isinstance(v, int)]
+    if theirs and len(matched) * 2 < len(theirs):
+        return None
+    # Two Discogs tracks landing on one MusicBrainz track. Fine when Discogs
+    # gives them the very same title (the same track listed twice, as on a
+    # CD + DVD set); otherwise neither is certain.
+    titles_on = {}
+    for pos, _title, key in theirs:
+        v = found[pos.casefold()]
+        if isinstance(v, int):
+            titles_on.setdefault(v, set()).add(key[0])
+    out = {}
+    for pos, v in found.items():
+        if isinstance(v, int):
+            out[pos] = mb_tracks[v] if len(titles_on[v]) == 1 else \
+                f"Two Discogs tracks match “{mb_tracks[v]['title']}” on the MusicBrainz release."
+        else:
+            out[pos] = v
+    return out
+
+
+def _expand_positions(spec, order):
+    """"A1 to A3, B2" -> ["A1", "A2", "A3", "B2"], using Discogs' own track
+    order. None when any part isn't in the track list."""
+    index = {p.casefold(): i for i, p in enumerate(order)}
+    out = []
+    for part in re.split(r"\s*[,;]\s*", spec.strip()):
+        if not part:
+            continue
+        m = re.fullmatch(r"(.+?)\s+to\s+(.+)", part, re.I)
+        if m:
+            a, b = index.get(m.group(1).strip().casefold()), index.get(m.group(2).strip().casefold())
+            if a is None or b is None or a > b:
+                return None
+            out.extend(order[a:b + 1])
+        elif part.casefold() in index:
+            out.append(order[index[part.casefold()]])
+        else:
+            return None
+    return list(dict.fromkeys(out)) or None
+
+
+def _match_member(c, discogs, pos_map):
+    """One credit -> ([MusicBrainz tracks], None) or (None, why not)."""
+    spec = _track_spec(c)
+    positions = _expand_positions(spec, [p for p, _t, _n in discogs["tracks"]])
+    if not positions:
+        return None, f"Discogs' track reference “{spec}” isn't in its track list."
+    if discogs.get("from") != "manifest":
+        # The release was looked up again, so it may not be the one this
+        # credit came from. It counts only if it lists this person the same way.
+        name = _norm(c.get("name"))
+        if c.get("evidence_scope") == "track":
+            names = {p.casefold(): {_norm(n) for n in ns} for p, _t, ns in discogs["tracks"]}
+            same = all(name in names.get(p.casefold(), ()) for p in positions)
+        else:
+            same = any(_norm(n) == name and t == spec for n, t in discogs["album"])
+        if not same:
+            return None, "Discogs doesn't list this credit the same way any more, so its tracks can't be confirmed."
+    tracks = []
+    for p in positions:
+        v = pos_map.get(p.casefold())
+        if not isinstance(v, dict):
+            return None, v or f"Discogs' track “{p}” couldn't be matched."
+        tracks.append(v)
+    return tracks, None
+
+
+def _match_path(mf_id):
+    return TRACK_MATCH_DIR / f"{mf_id}.json" if re.fullmatch(r"[0-9A-Za-z_-]{8,}", mf_id or "") else None
+
+
+def _load_match(mf_id):
+    path = _match_path(mf_id)
+    data = _read_json(path, None) if path else None
+    return data if isinstance(data, dict) else None
+
+
+def _save_match(mf_id, match):
+    path = _match_path(mf_id)
+    if not path:
+        return
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(match), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
+def _match_album_tracks(mf_id, info, release, instruments, state):
+    """Works out, for every single-track credit of the album that could be
+    sent, which MusicBrainz tracks it is for (or why that can't be said), and
+    keeps the answer for the screen. May read Discogs (one search, one release)."""
+    cands, _albums_by_id = _queue()
+    members = [c for c in cands if c["mf_id"] == mf_id and _is_track_credit(c)
+               and _track_relationship(c, instruments)["sendable"]]
+    match = {"at": datetime.now().isoformat(), "discogs_release": "",
+             "order": [t["rec"] for t in release["tracks"]],
+             "tracks": {t["rec"]: [t["n"], t["title"]] for t in release["tracks"]}, "credits": {}}
+    if not members:
+        _save_match(mf_id, match)
+        return match
+    discogs = _discogs_tracklist(mf_id, info)
+    pos_map, why_all = None, None
+    if discogs is None:
+        why_all = "Discogs' track list couldn't be read, so the tracks can't be confirmed. Check MusicBrainz again later."
+    else:
+        match["discogs_release"] = discogs.get("release_id") or ""
+        pos_map = _match_tracks(discogs, release["tracks"])
+        if pos_map is None:
+            why_all = ("The Discogs release these credits come from doesn't have the same tracks as this "
+                       "MusicBrainz release, so the tracks can't be confirmed.")
+    for c in members:
+        key = _candidate_key(c)
+        tracks, why = (None, why_all) if why_all else _match_member(c, discogs, pos_map)
+        match["credits"][key] = {"why": why} if why else {"recs": [t["rec"] for t in tracks], "there": []}
+        if discogs is not None:   # not known either way while Discogs can't be read
+            state.setdefault(key, {})["trk"] = "no" if why else "ok"
+    _save_match(mf_id, match)
+    return match
+
+
 def _queue_key():
     def stamp(p):
         try:
@@ -552,6 +866,8 @@ def _albums():
     state = _load_state()
     instruments = _read_json(INSTRUMENT_CACHE, {})
     sendable = {}   # each distinct relationship text is worked out once, not once per credit
+    is_track = {}   # same for "is this a single-track credit?"
+    counted = set()
     out = {}
     for c in cands:
         mf = c["mf_id"]
@@ -564,16 +880,33 @@ def _albums():
                            "checked": bool((state.get(f"album|{mf}") or {}).get("checked_at"))}
         a["newest"] = max(a["newest"], c.get("timestamp", ""))
         st = _status(c, state)
-        if c.get("mb_recording_id"):
-            continue   # single-track credits: not sendable yet (backlog, John 2026-11-17)
+        if st not in ("sent", "pending"):
+            continue
+        tk = (c.get("role"), bool(c.get("mb_recording_id")), bool(c.get("_tracks")))
+        if tk not in is_track:
+            is_track[tk] = _is_track_credit(c)
+        unit = None
+        if is_track[tk]:
+            # Single-track credits: the screen shows one line per person and
+            # role, however many tracks, so that is what is counted. Ones the
+            # album's check couldn't tie to a track are left out.
+            if (state.get(_candidate_key(c)) or {}).get("trk") == "no":
+                continue
+            unit = (st, mf, c.get("name"), c.get("relation_type"), c.get("role"))
+            if unit in counted:
+                continue
         if st == "sent":
             a["waiting"] += 1
-        elif st == "pending":
-            k = (c.get("relation_type"), c.get("role"), c.get("_tracks"))
+        else:
+            k = (c.get("relation_type"), c.get("role"), c.get("_tracks"), is_track[tk],
+                 c.get("provenance") if is_track[tk] else None)
             if k not in sendable:
                 sendable[k] = _relationship(c, instruments)["sendable"]
-            if sendable[k]:
-                a["to_send"] += 1
+            if not sendable[k]:
+                continue
+            a["to_send"] += 1
+        if unit:
+            counted.add(unit)
     rows = [a for a in out.values() if a["has_release"] and (a["to_send"] or a["waiting"])]
     credits = sum(a["to_send"] for a in rows if not a["skipped"])
     # The Dashboard's backlog tile shows this count, with its date, without
@@ -597,6 +930,14 @@ def _albums():
 # --- [ ONE ALBUM ] ----------------------------------------------------------
 
 def _relationship(c, instruments):
+    """What a credit becomes on MusicBrainz: a release relationship, or for a
+    single-track credit a recording relationship."""
+    if _is_track_credit(c):
+        return _track_relationship(c, instruments)
+    return _release_relationship(c, instruments)
+
+
+def _release_relationship(c, instruments):
     """mb_relationship plus what's known about MusicBrainz's instrument names."""
     rel = mb_relationship(c.get("relation_type"), c.get("role"), c.get("_tracks"))
     if rel["sendable"] and rel["kind"] == "instrument" and rel["instrument"] in instruments:
@@ -609,37 +950,108 @@ def _relationship(c, instruments):
 
 
 def _album_credits(mf_id, state):
+    """The album's credits as the screen's rows.
+
+    A release credit is one row. Single-track credits are logged one per
+    track, so they are gathered: one row per person and relationship, with
+    "keys" (every logged credit in it) and, once the album has been checked,
+    "recs" (the recordings still to send to) and "track_list" (their numbers
+    and titles). "track_pending" means the tracks haven't been worked out yet.
+    """
     cands, albums = _queue()
     info = albums.get(mf_id)
     if not info:
         return None, []
     instruments = _read_json(INSTRUMENT_CACHE, {})
-    rows = []
+    match = _load_match(mf_id) or {}
+    matched = match.get("credits") or {}
+    rows, groups = [], {}
     for c in cands:
         if c["mf_id"] != mf_id:
             continue
         key = _candidate_key(c)
         rel = _relationship(c, instruments)
         own = state.get(key) or {}
-        rows.append({
-            "key": key, "name": c.get("name"), "role": c.get("role"),
-            "source": SOURCE_LABEL.get(c.get("provenance"), c.get("provenance")),
-            "provenance": c.get("provenance"),
-            "verification_tier": c.get("verification_tier"),
-            "verified_source_url": c.get("verified_source_url"),
-            "source_elsewhere": _source_elsewhere(c.get("verified_source_url"), info["album_title"]),
-            "track": bool(c.get("mb_recording_id")),
-            "tracks": c.get("_tracks"),
-            "relationship": rel,
-            "status": _status(c, state),
-            "artist_mbid": own.get("artist_mbid") or c.get("mb_target_mbid"),
-            "artist_name": own.get("artist_name"),
-            "artist_chosen": bool(own.get("artist_mbid")),
-            "artist_match": own.get("artist_match"),
-            "mb_check": own.get("mb_check"),
-            "mb_has": own.get("mb_has"),
-            "timestamp": c.get("timestamp"),
-        })
+        status = _status(c, state)
+        if not _is_track_credit(c):
+            rows.append({
+                "key": key, "keys": [key], "name": c.get("name"), "role": c.get("role"),
+                "source": SOURCE_LABEL.get(c.get("provenance"), c.get("provenance")),
+                "provenance": c.get("provenance"),
+                "verification_tier": c.get("verification_tier"),
+                "verified_source_url": c.get("verified_source_url"),
+                "source_elsewhere": _source_elsewhere(c.get("verified_source_url"), info["album_title"]),
+                "track": False,
+                "tracks": None,
+                "relationship": rel,
+                "status": status,
+                "artist_mbid": own.get("artist_mbid") or c.get("mb_target_mbid"),
+                "artist_name": own.get("artist_name"),
+                "artist_chosen": bool(own.get("artist_mbid")),
+                "artist_match": own.get("artist_match"),
+                "mb_check": own.get("mb_check"),
+                "mb_has": own.get("mb_has"),
+                "timestamp": c.get("timestamp"),
+            })
+            continue
+
+        m = matched.get(key)
+        pending, recs = False, []
+        if rel["sendable"]:
+            if m is None:
+                pending = True          # the album hasn't been checked since this credit arrived
+            elif m.get("why"):
+                rel = _not_sendable(rel["label"], m["why"], "tracks")
+            else:
+                there = set(m.get("there") or []) if status in ("pending", "dismissed") else set()
+                recs = [r for r in m.get("recs") or [] if r not in there]
+        # Selected and deselected credits of one person share a row (its
+        # checkbox is on when any of them is still to send).
+        phase = "open" if status in ("pending", "dismissed") else status
+        gk = (c.get("name"), rel.get("label"), rel.get("instrument"), rel["sendable"], rel.get("reason"), phase, pending)
+        g = groups.get(gk)
+        if g is None:
+            gid = "trk|" + hashlib.sha1("\x1f".join(str(x) for x in (mf_id,) + gk).encode("utf-8")).hexdigest()[:20]
+            g = groups[gk] = {
+                "key": gid, "keys": [], "name": c.get("name"), "role": c.get("role"),
+                "source": SOURCE_LABEL.get(c.get("provenance"), c.get("provenance")),
+                "provenance": c.get("provenance"),
+                "verification_tier": None, "verified_source_url": None, "source_elsewhere": False,
+                "track": True, "track_pending": pending, "tracks": None, "track_list": [],
+                "recs": [], "_specs": [],
+                "discogs_release": match.get("discogs_release") or "",
+                "relationship": rel,
+                "status": status,
+                "artist_mbid": None, "artist_name": None, "artist_chosen": False, "artist_match": None,
+                "mb_check": None, "mb_has": None,
+                "timestamp": c.get("timestamp"),
+            }
+            rows.append(g)
+        g["keys"].append(key)
+        if status == "pending":
+            g["status"] = "pending"
+        g["recs"].extend(r for r in recs if r not in g["recs"])
+        spec = _track_spec(c)
+        if spec and spec not in g["_specs"]:
+            g["_specs"].append(spec)
+        if not g["artist_mbid"] and (own.get("artist_mbid") or c.get("mb_target_mbid")):
+            g["artist_mbid"] = own.get("artist_mbid") or c.get("mb_target_mbid")
+            g["artist_name"] = own.get("artist_name")
+            g["artist_chosen"] = bool(own.get("artist_mbid"))
+        if not g["artist_match"] and own.get("artist_match"):
+            g["artist_match"] = own["artist_match"]
+        if own.get("mb_check") == "similar" or (own.get("mb_check") and not g["mb_check"]):
+            g["mb_check"], g["mb_has"] = own.get("mb_check"), own.get("mb_has")
+
+    order = {r: i for i, r in enumerate(match.get("order") or [])}
+    names = match.get("tracks") or {}
+    for g in groups.values():
+        specs = g.pop("_specs")
+        g["recs"].sort(key=lambda r: order.get(r, 1e9))
+        g["track_list"] = [{"n": (names.get(r) or ["?", ""])[0], "title": (names.get(r) or ["?", ""])[1]}
+                           for r in g["recs"]]
+        # MusicBrainz's own track numbers once matched; the source's words until then.
+        g["tracks"] = ", ".join(t["n"] for t in g["track_list"]) if g["recs"] else "; ".join(specs)
     rows.sort(key=lambda r: (r["relationship"].get("label") or "", _norm(r["name"])))
     return info, rows
 
@@ -665,28 +1077,43 @@ def _mb_get(path, params):
     return res.json()
 
 
-def _release_relationships(release_id):
-    """{(artist_mbid or None, norm_name): [(mb_type, (attributes...)), ...]} at release,
-    track (recording) and song (work) level."""
+def _read_release(release_id):
+    """One read of the release from MusicBrainz.
+
+    "found":   every artist relationship at release, track (recording) and song
+               (work) level: (artist_mbid, name, credited as, type, (attributes...)).
+    "release": the release-level ones only.
+    "by_rec":  {recording id: that recording's own}.
+    "tracks":  [{"rec", "n", "title", "rtitle"}] in order ("n" is the track
+               number as MusicBrainz shows it, with the disc when there are several).
+    """
     d = _mb_get(f"release/{release_id}", {
         "inc": "artist-rels+recordings+recording-level-rels+work-rels+work-level-rels+artist-credits"})
-    found = []
 
     def take(rels):
-        for x in rels or []:
-            if x.get("target-type") == "artist" and x.get("artist"):
-                found.append((x["artist"].get("id"), x["artist"].get("name"), x.get("target-credit") or "",
-                              x.get("type"), tuple(a.lower() for a in (x.get("attributes") or []))))
+        return [(x["artist"].get("id"), x["artist"].get("name"), x.get("target-credit") or "",
+                 x.get("type"), tuple(a.lower() for a in (x.get("attributes") or [])))
+                for x in rels or [] if x.get("target-type") == "artist" and x.get("artist")]
 
-    take(d.get("relations"))
-    for medium in d.get("media") or []:
+    release = take(d.get("relations"))
+    found, by_rec, tracks = list(release), {}, []
+    media = d.get("media") or []
+    for medium in media:
         for track in medium.get("tracks") or []:
             rec = track.get("recording") or {}
-            take(rec.get("relations"))
+            own = take(rec.get("relations"))
+            found.extend(own)
             for x in rec.get("relations") or []:
                 if x.get("target-type") == "work" and x.get("work"):
-                    take(x["work"].get("relations"))
-    return found
+                    found.extend(take(x["work"].get("relations")))
+            if not rec.get("id"):
+                continue
+            by_rec.setdefault(rec["id"], []).extend(own)
+            number = str(track.get("number") or track.get("position") or "")
+            tracks.append({"rec": rec["id"],
+                           "n": f"{medium.get('position')}.{number}" if len(media) > 1 else number,
+                           "title": track.get("title") or "", "rtitle": rec.get("title") or ""})
+    return {"found": found, "release": release, "by_rec": by_rec, "tracks": tracks}
 
 
 def _on_musicbrainz(credit, mbid, found):
@@ -719,16 +1146,28 @@ def _on_musicbrainz(credit, mbid, found):
     return ("similar", "; ".join(sorted(similar))) if similar else (None, None)
 
 
+def _cache_fresh(hit):
+    """A cached artist match that can still be used. Matches the user had to
+    choose from, saved before every same-name artist was offered (no "v"),
+    are looked up again."""
+    if not hit or time.time() - hit.get("at", 0) >= ARTIST_CACHE_DAYS * 86400:
+        return False
+    return hit.get("v") == ARTIST_CACHE_VERSION or hit.get("status") not in ("ambiguous", "loose")
+
+
 def _match_artist(name, cache):
     """MusicBrainz artist for a credited name. 'exact' only when exactly one artist
     scores 100 with this exact name (or alias); otherwise the user chooses."""
     key = _norm(name)
     hit = cache.get(key)
-    if hit and time.time() - hit.get("at", 0) < ARTIST_CACHE_DAYS * 86400:
+    if _cache_fresh(hit):
         return hit
     q = name.replace("\\", "\\\\").replace('"', '\\"')
     try:
-        d = _mb_get("artist", {"query": f'artist:"{q}" OR alias:"{q}"', "limit": 5})
+        # 100 is the most MusicBrainz gives in one answer. It was 5, which hid
+        # artists from the user's choice (John, 2026-12-07: "Dave Palmer" has
+        # 8 or more entries and the right one wasn't offered).
+        d = _mb_get("artist", {"query": f'artist:"{q}" OR alias:"{q}"', "limit": 100})
     except Exception:
         return {"status": "error", "options": []}
     options = []
@@ -743,8 +1182,18 @@ def _match_artist(name, cache):
     # (seen live: "Frank Gambale" vs "Frank Gambale All Star Band").
     exact = [o for o in options if o["same_name"]]
     status = "exact" if len(exact) == 1 else ("ambiguous" if len(exact) > 1 else ("loose" if options else "none"))
+    # Offered to the user: EVERY artist with this name, plus the first few
+    # near matches (a name that only contains this one, e.g. a band).
+    offered, near = [], 0
+    for o in options:
+        if not o["same_name"]:
+            near += 1
+            if near > NEAR_MATCH_OPTIONS:
+                continue
+        offered.append(o)
     hit = {"status": status, "mbid": exact[0]["mbid"] if status == "exact" else None,
-           "name": exact[0]["name"] if status == "exact" else None, "options": options[:4], "at": time.time()}
+           "name": exact[0]["name"] if status == "exact" else None, "options": offered,
+           "at": time.time(), "v": ARTIST_CACHE_VERSION}
     cache[key] = hit
     return hit
 
@@ -780,7 +1229,7 @@ def _check_stream(mf_id):
         return
     yield signal("progress", percent=2, label="Checking MusicBrainz: reading the release…")
     try:
-        found = _release_relationships(info["mb_album_id"])
+        release = _read_release(info["mb_album_id"])
     except Exception as e:
         yield event("error", f"MusicBrainz couldn't be reached: {e}")
         return
@@ -791,7 +1240,7 @@ def _check_stream(mf_id):
                       and c["status"] in ("pending", "sent")})
     if unknown:
         for i, term in enumerate(unknown, 1):
-            yield signal("progress", percent=3 + int(20 * i / len(unknown)),
+            yield signal("progress", percent=3 + int(17 * i / len(unknown)),
                          label=f"Checking MusicBrainz: instrument names, {i} of {len(unknown)}")
             try:
                 _lookup_instrument(term, instruments)
@@ -801,10 +1250,16 @@ def _check_stream(mf_id):
         INSTRUMENT_CACHE.write_text(json.dumps(instruments, indent=1), encoding="utf-8")
         info, credits = _album_credits(mf_id, state)
 
+    # Single-track credits: which track is which (may read Discogs).
+    if any(c["track"] and c["relationship"]["sendable"] for c in credits):
+        yield signal("progress", percent=22, label="Checking the track titles against Discogs…")
+    match = _match_album_tracks(mf_id, info, release, instruments, state)
+    info, credits = _album_credits(mf_id, state)
+
     cache = _read_json(ARTIST_MATCH_CACHE, {})
-    album_scope = [c for c in credits if not c["track"] and c["relationship"]["sendable"]
-                   and c["status"] in ("pending", "sent")]
-    need_lookup = sorted({c["name"] for c in album_scope if not c["artist_mbid"]}, key=_norm)
+    in_scope = [c for c in credits if c["relationship"]["sendable"] and not c.get("track_pending")
+                and c["status"] in ("pending", "sent")]
+    need_lookup = sorted({c["name"] for c in in_scope if not c["artist_mbid"]}, key=_norm)
     matches = {}
     for i, name in enumerate(need_lookup, 1):
         if _norm(name) not in cache or time.time() - cache[_norm(name)].get("at", 0) >= ARTIST_CACHE_DAYS * 86400:
@@ -816,37 +1271,57 @@ def _check_stream(mf_id):
 
     now = datetime.now().isoformat()
     counts = {"already": 0, "added": 0, "similar": 0}
-    for c in album_scope:
-        entry = state.setdefault(c["key"], {})
+    for c in in_scope:
         m = None if c["artist_mbid"] else matches.get(c["name"])
-        if m:   # options are kept only when the user has to choose (keeps the state file small)
-            # .get: a lookup that failed has only a status ("error") and no
-            # mbid or name. m[k] crashed here, which cut the stream and left
-            # the screen saying "network error" with nothing saved (John,
-            # 2026-12-05: one name of 142 failed on The Kenton Era).
-            entry["artist_match"] = {k: m.get(k) for k in ("status", "mbid", "name")}
-            if m["status"] != "exact":
-                entry["artist_match"]["options"] = [{k: o[k] for k in ("mbid", "name", "disambiguation", "country")}
-                                                    for o in m["options"]]
         mbid = c["artist_mbid"] or (m or {}).get("mbid")
-        where, has = _on_musicbrainz(c, mbid, found)
-        entry["mb_check"], entry["mb_has"] = where, has
-        if where == "exact":
-            if c["status"] == "sent":
-                entry.update(status="submitted", timestamp=now, confirmed_at=now)
-                counts["added"] += 1
-                if not entry.get("remediation_logged"):
-                    _log_remediation({"key": c["key"], "mf_id": mf_id, "artist": info["artist_name"],
-                                      "album": info["album_title"], "name": c["name"], "role": c["role"],
-                                      "provenance": c["provenance"], "mb_release_id": info["mb_album_id"],
-                                      "artist_mbid": mbid, "relationship": c["relationship"]["label"],
-                                      "via": "album pass (v2)"})
-                    entry["remediation_logged"] = True
+        seen = set()   # a row of several logged credits is counted once
+        for key in c["keys"]:
+            entry = state.setdefault(key, {})
+            if m:   # options are kept only when the user has to choose (keeps the state file small)
+                # .get: a lookup that failed has only a status ("error") and no
+                # mbid or name. m[k] crashed here, which cut the stream and left
+                # the screen saying "network error" with nothing saved (John,
+                # 2026-12-05: one name of 142 failed on The Kenton Era).
+                entry["artist_match"] = {k: m.get(k) for k in ("status", "mbid", "name")}
+                if m["status"] != "exact":
+                    entry["artist_match"]["options"] = [{k: o[k] for k in ("mbid", "name", "disambiguation", "country")}
+                                                        for o in m["options"]]
+            recs = []
+            if c["track"]:
+                # Track by track: against that recording's own credits, and the
+                # release's (a credit for the whole release covers every track).
+                mine = (match.get("credits") or {}).get(key) or {}
+                recs = mine.get("recs") or []
+                res = [_on_musicbrainz(c, mbid, release["release"] + release["by_rec"].get(r, [])) for r in recs]
+                mine["there"] = [r for r, (w, _h) in zip(recs, res) if w == "exact"]
+                if recs and len(mine["there"]) == len(recs):
+                    where = "exact"
+                else:
+                    where = "similar" if any(w == "similar" for w, _h in res) else None
+                has = next((h for w, h in res if w == where), None) if where else None
             else:
-                entry.update(status="on_mb", timestamp=now)
-                counts["already"] += 1
-        elif where == "similar":
-            counts["similar"] += 1
+                where, has = _on_musicbrainz(c, mbid, release["found"])
+            entry["mb_check"], entry["mb_has"] = where, has
+            if where == "exact":
+                if entry.get("status") == "sent":
+                    entry.update(status="submitted", timestamp=now, confirmed_at=now)
+                    seen.add("added")
+                    if not entry.get("remediation_logged"):
+                        _log_remediation({"key": key, "mf_id": mf_id, "artist": info["artist_name"],
+                                          "album": info["album_title"], "name": c["name"], "role": c["role"],
+                                          "provenance": c["provenance"], "mb_release_id": info["mb_album_id"],
+                                          "artist_mbid": mbid, "relationship": c["relationship"]["label"],
+                                          **({"mb_recording_ids": recs} if c["track"] else {}),
+                                          "via": "album pass (v2)"})
+                        entry["remediation_logged"] = True
+                elif entry.get("status") != "dismissed":
+                    entry.update(status="on_mb", timestamp=now)
+                    seen.add("already")
+            elif where == "similar":
+                seen.add("similar")
+        for what in seen:
+            counts[what] += 1
+    _save_match(mf_id, match)
     state.setdefault(f"album|{mf_id}", {})["checked_at"] = now
     _save_state(state)
     yield signal("progress", percent=100, label="Checked")
@@ -887,18 +1362,20 @@ def _set_credit():
 
 
 def _set_artist():
-    """The user picked which MusicBrainz artist a credit means (or cleared it)."""
+    """The user picked which MusicBrainz artist a credit means (or cleared it).
+    "keys": every logged credit behind one row (single-track credits)."""
     data = request.get_json(silent=True) or {}
-    key = data.get("key")
-    if not key:
+    keys = data.get("keys") or ([data["key"]] if data.get("key") else [])
+    if not keys or not all(isinstance(k, str) and k for k in keys):
         return jsonify({"status": "error", "message": "No credit given."}), 400
     state = _load_state()
-    entry = state.setdefault(key, {})
-    if data.get("mbid"):
-        entry["artist_mbid"], entry["artist_name"] = data["mbid"], data.get("name") or ""
-    else:
-        entry.pop("artist_mbid", None)
-        entry.pop("artist_name", None)
+    for key in keys:
+        entry = state.setdefault(key, {})
+        if data.get("mbid"):
+            entry["artist_mbid"], entry["artist_name"] = data["mbid"], data.get("name") or ""
+        else:
+            entry.pop("artist_mbid", None)
+            entry.pop("artist_name", None)
     _save_state(state)
     return jsonify({"status": "ok"})
 
@@ -920,7 +1397,12 @@ def _skip_album():
 
 def _note_line(c):
     rel = c["relationship"]
-    line = f"- {rel['label']}: {c['name']} (from {SOURCE_PHRASE.get(c['provenance'], c['provenance'])}"
+    line = f"- {rel['label']}: {c['name']}"
+    if c.get("track"):
+        line += f", track{'' if len(c['recs']) == 1 else 's'} {c['tracks']}"
+    line += f" (from {SOURCE_PHRASE.get(c['provenance'], c['provenance'])}"
+    if c.get("track") and c.get("discogs_release"):
+        line += f": https://www.discogs.com/release/{c['discogs_release']}"
     if c.get("verified_source_url"):
         line += f": {c['verified_source_url']}"
     line += ")"
@@ -931,7 +1413,7 @@ def _note_line(c):
 
 
 def _batch():
-    """Builds the companion-window script for up to 25 ticked credits."""
+    """Builds the companion-window script for up to 25 selected credits."""
     data = request.get_json(silent=True) or {}
     mf_id, keys = data.get("mf_id"), list(dict.fromkeys(data.get("keys") or []))[:BATCH_SIZE]
     state = _load_state()
@@ -942,26 +1424,32 @@ def _batch():
     items = []
     for k in keys:
         c = by_key.get(k)
-        if not c or c["track"] or not c["relationship"]["sendable"] or c["status"] != "pending":
+        if not c or not c["relationship"]["sendable"] or c["status"] != "pending":
             continue
+        if c["track"] and (c.get("track_pending") or not c["recs"]):
+            continue   # its tracks aren't confirmed (yet)
         if c["relationship"]["kind"] == "instrument" and not c["relationship"].get("instrument_known"):
             continue   # not checked against MusicBrainz's instrument list yet
-        entry = state.get(k) or {}
-        mbid = c["artist_mbid"] or ((entry.get("artist_match") or {}).get("mbid"))
+        mbid = c["artist_mbid"] or ((c.get("artist_match") or {}).get("mbid"))
         if not mbid:
             continue
         rel = c["relationship"]
         items.append({"key": k, "name": c["name"], "mbid": mbid, "linkType": str(rel["link_type"]),
                       "typeTerm": rel["type_term"], "instrument": rel["instrument"],
                       "background": rel["kind"] == "background", "label": rel["label"],
+                      # Single-track credits: the recordings to select on the page.
+                      "recordings": c["recs"] if c["track"] else None,
+                      "tracks": c["tracks"] if c["track"] else None,
                       "noteLine": _note_line(c)})
     if not items:
-        return jsonify({"status": "error", "message": "None of the ticked credits can be sent yet."}), 400
+        return jsonify({"status": "error", "message": "None of the selected credits can be sent yet."}), 400
     token = secrets.token_urlsafe(16)
     batches = current_app.extensions.setdefault("mbs_batches", {})
     batches[token] = {"mf_id": mf_id, "keys": [i["key"] for i in items], "results": {},
+                      "members": {i["key"]: by_key[i["key"]]["keys"] for i in items},
                       "finished": False, "closed": False, "started": time.time()}
-    head = "Release relationships added from published credits for this release:"
+    head = ("Relationships added from published credits for this release:" if any(i["recordings"] for i in items)
+            else "Release relationships added from published credits for this release:")
     foot = ("Artists were matched by MusicBrainz ID, by a unique exact name match, "
             "or chosen by the submitter.\n\n"
             f"Proposed with Intelli-Tagger Studio. Methodology: {INTELLITAGGER_HEURISTICS_URL}")
@@ -996,10 +1484,14 @@ def _batch_done():
         now = datetime.now().isoformat()
         for k, r in b["results"].items():
             if r.get("ok") and k in b["keys"]:
-                entry = state.setdefault(k, {})
-                if entry.get("status") not in ("submitted", "on_mb"):
-                    entry.update(status="sent", timestamp=now, sent_at=now)
-                    marked += 1
+                done = False
+                for member in (b.get("members") or {}).get(k) or [k]:
+                    entry = state.setdefault(member, {})
+                    # A deselected credit that shares the row was not sent.
+                    if entry.get("status") not in ("submitted", "on_mb", "dismissed"):
+                        entry.update(status="sent", timestamp=now, sent_at=now)
+                        done = True
+                marked += done
         _save_state(state)
     return jsonify({"status": "ok", "marked": marked})
 
@@ -1014,6 +1506,11 @@ def _automation_js(items, head, foot, report_url):
     Selectors and waits are 1.x's live-tested ones. New and still to be
     confirmed live: several credits in one session, and the vocal attribute
     for backing vocals.
+
+    2026-12-07: an item with "recordings" is a single-track credit. Its
+    tracks' checkboxes are selected and "Batch-add a relationship to
+    recordings" opens the same dialog. Written from MusicBrainz's published
+    source, NOT yet run on the live page: John's live test decides.
     """
     payload = json.dumps({"items": items, "head": head, "foot": foot, "report": report_url})
     return """
@@ -1071,12 +1568,65 @@ def _automation_js(items, head, foot, report_url):
     await pause(300);
   }
 
+  // --- Single-track credits (2026-12-07) ---
+  // The page lists every track (tr.track) with a checkbox for its recording
+  // (input.recording) and a link to it (/recording/<id>). The credit's tracks
+  // are selected, then "Batch-add a relationship to recordings" opens the
+  // same dialog the release button does. Markup read from MusicBrainz's own
+  // source (root/static/scripts/release/components); to be confirmed live.
+  function trackBox(recId) {
+    var rows = document.querySelectorAll('tr.track');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].querySelector('a[href*="/recording/' + recId + '"]')) return rows[i].querySelector('input.recording');
+    }
+    return null;
+  }
+  function clearTracks() {
+    var on = document.querySelectorAll('tr.track input.recording:checked');
+    for (var i = 0; i < on.length; i++) on[i].click();
+  }
+  async function selectTracks(item) {
+    await waitFor(function () { return document.querySelector('tr.track input.recording'); }, 20000);
+    clearTracks();
+    await pause(150);
+    for (var i = 0; i < item.recordings.length; i++) {
+      var box = trackBox(item.recordings[i]);
+      // Never a partial credit: every track, or nothing.
+      if (!box) throw new Error('one of its tracks is not shown on the MusicBrainz page (tracks ' + item.tracks + ')');
+      if (!box.checked) box.click();
+    }
+    await pause(200);
+    var want = item.recordings.length;
+    if (document.querySelectorAll('tr.track input.recording:checked').length !== want) {
+      throw new Error('the tracks could not be selected on the MusicBrainz page (tracks ' + item.tracks + ')');
+    }
+    return waitFor(function () {
+      var b = document.querySelector('button.batch-add-recording-relationship');
+      return b && !b.disabled ? b : null;
+    }, 6000);
+  }
+
   async function addOne(item) {
-    var addBtn = await waitFor(function () {
-      var s = document.getElementById('release-rels');
-      return s ? s.querySelector('button.add-relationship') : null;
-    }, 20000);
+    var addBtn;
+    if (item.recordings) {
+      addBtn = await selectTracks(item);
+    } else {
+      addBtn = await waitFor(function () {
+        var s = document.getElementById('release-rels');
+        return s ? s.querySelector('button.add-relationship') : null;
+      }, 20000);
+    }
     addBtn.click();
+    if (item.recordings) {
+      // "Related type" must be Artist (the dialog can link recordings to other things too).
+      var kind = await waitFor(function () { return visible('select.entity-type') || visible('input.relationship-type'); }, 6000);
+      if (kind.tagName === 'SELECT' && kind.value !== 'artist') {
+        var sd = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+        sd.set.call(kind, 'artist');
+        kind.dispatchEvent(new Event('change', {bubbles: true}));
+        await pause(300);
+      }
+    }
     var typeInput = await waitFor(function () { return visible('input.relationship-type'); }, 6000);
     typeInput.click(); typeInput.focus();
     setValue(typeInput, item.typeTerm);
@@ -1139,6 +1689,8 @@ def _automation_js(items, head, foot, report_url):
         await report({key: item.key, ok: false, message: (e && e.message) || 'unknown error'});
         await closeDialog();
       }
+      // The next credit must not inherit this one's selected tracks.
+      if (item.recordings) { try { clearTracks(); await pause(150); } catch (e2) { /* page changed */ } }
     }
     if (added.length) {
       var note = DATA.head + '\\n' + added.map(function (x) { return x.noteLine; }).join('\\n') + '\\n\\n' + DATA.foot;
