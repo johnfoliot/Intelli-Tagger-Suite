@@ -116,11 +116,13 @@ def _grounded_bio(artist_name, enhanced, albums):
     # sources). Plus a system instruction to always search, and one retry.
     rules = ("Start with the artist's name; plain prose, no headings or lists. Only use facts from your "
              "search results; do not invent dates, band members, chart positions or quotes. If little is "
-             "documented about this artist, write less rather than guess.")
+             "documented about this artist, write less rather than guess. "
+             # John, 2026-12-13. Part of the rules so every prompt carries it
+             # (the prompts below are tried in turn, not sent together).
+             "Do not mention any Christmas release by the artist.")
     prompts = [
         f"Search the web, then write {length} The subject is {who}. {rules}",
         f"You must use Google Search before answering. Search the web for {who}, then write {length} {rules}",
-        f"All biographies should avoid making direct references to any Christmas release issued by the artist",
     ]
     config = types.GenerateContentConfig(
         tools=[types.Tool(google_search=types.GoogleSearch())],
