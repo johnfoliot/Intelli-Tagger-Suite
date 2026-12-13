@@ -14,6 +14,12 @@
       "port": 5050
     },
     {
+      "name": "mbs-sandbox",
+      "runtimeExecutable": "D:\\Intelli-Tagger Suite\\venv\\Scripts\\python.exe",
+      "runtimeArgs": ["D:\\Intelli-Tagger Suite\\dev\\serve_ui_only.py", "5051", "D:\\Intelli-Tagger Suite\\debug\\mbs-sandbox"],
+      "port": 5051
+    },
+    {
       "name": "axe-vendor",
       "runtimeExecutable": "D:\\Intelli-Tagger Suite\\venv\\Scripts\\python.exe",
       "runtimeArgs": ["-m", "http.server", "8935", "--bind", "127.0.0.1", "--directory", "D:\\Intelli-Tagger Suite\\dev\\vendor"],

@@ -1,7 +1,8 @@
 <!-- --- START OF FILE help.mfi --- -->
 <!-- v3 (2026-11-17, help overhaul): John's structure (intro, What it does,
      How to use this tool, then more) and the shared blocks in ui/css/help.css.
-     2026-12-07: credits for single tracks are sent now; "Set aside by you". -->
+     2026-12-07: credits for single tracks are sent now; "Set aside by you".
+     2026-12-13: writing credits for single tracks go to the track's song. -->
 <p>MusicBrainz gives Intelli-Tagger Studio a great deal. This tool is how you give something back.</p>
 
 <h3>What it does:</h3>
@@ -26,6 +27,14 @@
     <li><strong>Sources:</strong> credits from Discogs, AllMusic and Wikipedia, and your own entries. Also AI web search credits, but only ones you checked in the verify window and rated Explicit or Inferred. AI credits that are unchecked, rated Anecdotal, or only switched to Confirmed in Album Personnel are never sent.</li>
     <li><strong>Roles:</strong> producer, arranger, composer, writer, lyricist, vocals, backing vocals, choir vocals ("Choir" or "Chorus"), and named instruments. Instruments are matched to MusicBrainz's own instrument list ("Sax (Tenor)" becomes "tenor saxophone"); a role with no exact match isn't sent.</li>
     <li><strong>Single tracks:</strong> a credit Discogs gives for certain tracks ("guitar on 3 and 7") is added to those tracks on MusicBrainz, not to the whole release. Discogs and MusicBrainz often list different editions, so a track is used only when its title is the same on both.</li>
+    <li><strong>Writing credits for single tracks</strong> (writer, composer, lyricist) go on the track's song, which MusicBrainz calls a "work", as MusicBrainz's style guide asks. Each credit says what sending does:
+        <ul>
+            <li>If the track is already linked to its song, the credit is added to that song.</li>
+            <li>If it isn't, Intelli-Tagger Studio looks for an existing song with the track's title that already credits at least one of the track's writers. The track is linked to that song, and the credit is added if the song doesn't have it yet. If more than one song fits equally, you choose which. A song is never created.</li>
+            <li>If the song already credits other writers but not this one, the credit starts deselected: Discogs sometimes lists whoever arranged an old song as its writer. Select it only if that person also wrote the song itself.</li>
+            <li>"Writer" on a song MusicBrainz lists as having no lyrics is sent as "Composer".</li>
+        </ul>
+    </li>
     <li><strong>Artists:</strong> a credit goes out only when the person is matched for certain: by their MusicBrainz ID, or because exactly one MusicBrainz artist has that name. Otherwise Intelli-Tagger Studio shows the likely artists and you choose (or choose "None of these").</li>
 </ul>
 
@@ -34,19 +43,20 @@
     <li><strong>Already on MusicBrainz:</strong> found on the release, a track or a song.</li>
     <li><strong>Similar credit already there:</strong> MusicBrainz has the same person credited differently (say, "bass" where the source says "double bass"). These start deselected. Select one if it's a different credit; if it's the same one, choose <span class="ui-button">Same credit: don't send</span>.</li>
     <li><strong>Set aside by you:</strong> credits you decided not to send. They no longer count towards the album, and an album with nothing left to decide leaves the list. <span class="ui-button">Put back</span> returns a credit to its place.</li>
-    <li><strong>Only on some tracks:</strong> credits for certain tracks that can't be sent as track credits. The reason is shown beside each one:
+    <li><strong>Only on some tracks:</strong> credits for certain tracks that can't be sent. They are grouped by the reason:
         <ul>
             <li>The track's title on Discogs doesn't match one track on the MusicBrainz release, or the two releases have different tracks.</li>
-            <li>It is a writing credit (writer, composer, lyricist). On MusicBrainz those belong on the song, and MusicBrainz Submit can't send them for single tracks yet.</li>
+            <li>A writing credit whose song isn't on MusicBrainz (no song has the track's title and any of its writers), or whose track is linked to several songs (a medley).</li>
             <li>The source is Wikipedia or AllMusic, which give track numbers but not titles, so the tracks can't be confirmed.</li>
         </ul>
     </li>
-    <li><strong>Can't be sent:</strong> roles too general for MusicBrainz ("Featuring", "Musician") and kinds Intelli-Tagger Studio can't send yet (engineering, mastering, artwork and so on).</li>
+    <li><strong>Can't be sent:</strong> grouped by the reason: roles too general for MusicBrainz ("Featuring", "Musician") and kinds Intelli-Tagger Studio can't send yet (engineering, mastering, artwork and so on).</li>
     <li><strong>Confirmed against a different release:</strong> if the page you confirmed a credit with names a different album, the credit starts deselected, with the link, so you can check.</li>
 </ul>
 
 <h3>Waiting for MusicBrainz</h3>
 <p>Edits by newer MusicBrainz editors are voted on for up to a week before they show. Intelli-Tagger Studio checks again each time you open the album, or when you choose <span class="ui-button">Check MusicBrainz again</span>. Once a credit is there, it moves to "added by you".</p>
+<p>Both moments are written to the album's own Intelli-Tagger.log, in a "MusicBrainz Submit" block: when you say you entered the edit (the credits sent, with the release's link), and when the credits show on MusicBrainz.</p>
 
 <h3>Skipping an album</h3>
 <p><span class="ui-button">Skip this album</span> hides it from the list. Select <strong>Show skipped albums</strong> to see it again, and choose <span class="ui-button">Stop skipping this album</span> to bring it back.</p>

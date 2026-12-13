@@ -31,6 +31,11 @@
 #   Tracks:   (2026-12-07) credits for single tracks go to those tracks'
 #             recordings, on the same page, once each track is confirmed
 #             by its title. See SINGLE-TRACK CREDITS below.
+#   Songs:    (2026-12-13) writing credits for single tracks go to the track's
+#             SONG (MusicBrainz's "work"), as MusicBrainz's style guide asks.
+#             A track not yet linked to its song is linked to an existing
+#             song found by title and writer. No song is ever created. See
+#             SONGS below.
 #
 # The 1.x "Original Year Corrections" tab (year_corrections.py) was removed
 # on 2026-11-18. It seeded MusicBrainz's "Add release" page with a release
@@ -73,6 +78,9 @@ DISCOGS_TRACKS_CACHE = MB_DIR / "discogs_track_credits_cache.json"
 DISCOGS_TRACKLISTS = MB_DIR / "discogs_tracklists.json"
 TRACK_MATCH_DIR = MB_DIR / "track_matches"
 ALBUMS_SNAPSHOT = MB_DIR / "submit_albums_snapshot.json"
+# Songs (2026-12-13): what a search for a track's song on MusicBrainz found.
+SONG_CACHE = MB_DIR / "song_matches.json"
+SONG_CACHE_DAYS = 30
 
 INTELLITAGGER_HEURISTICS_URL = "https://github.com/johnfoliot/Intelli-Tagger-Suite/blob/main/AI%20Heuristics.md"
 BATCH_SIZE = 25
@@ -359,6 +367,47 @@ def _save_state(state):
     tmp.replace(PERSONNEL_REVIEW_STATE)
 
 
+def _album_log(mf_id, heading, lines, kind="success"):
+    """(2026-12-13, John) A short "MusicBrainz Submit" block in the album's
+    own Intelli-Tagger.log, the human-readable history other tools write to
+    as well. The remediation log (JSONL) stays the record across albums.
+    Never breaks the request: an album folder that's gone is skipped."""
+    folder = _album_folder(mf_id)
+    if not folder or not lines:
+        return
+    try:
+        from common.mf_events import _LogWriter
+        log = _LogWriter(folder, "MusicBrainz Submit")
+        log.line("step", heading)
+        for text in lines:   # "info" while only sent, "success" ([ok]) once on MusicBrainz
+            log.line(kind, text)
+        log.close(True)
+    except Exception:
+        pass
+
+
+def _credit_log_line(c):
+    """One credit as the album log says it: what, who, where on MusicBrainz."""
+    rel = c["relationship"]
+    what = rel.get("instrument") if rel.get("kind") == "instrument" and rel.get("instrument_known") else rel.get("label")
+    what = what or c.get("role") or ""
+    line = f"{what[:1].upper() + what[1:]}: {c['name']}"
+    if rel.get("scope") == "work":
+        bits = []
+        for s in c.get("songs") or []:
+            if not s.get("work"):
+                continue
+            did = ("track linked to its song, which already credits them" if s["link"] and not s["add"]
+                   else "track linked to its song, credit added to the song" if s["link"]
+                   else "credit added to the track's song")
+            bits.append(f'track {s["n"]} "{s["title"]}", song "{s["song_title"]}" '
+                        f"https://musicbrainz.org/work/{s['work']} ({did})")
+        return line + (": " + "; ".join(bits) if bits else "")
+    if c.get("track"):
+        return line + f", track{'' if len(c.get('recs') or []) == 1 else 's'} {c.get('tracks')}"
+    return line + ", whole release"
+
+
 def _log_remediation(payload):
     entry = {"type": "personnel", "timestamp": datetime.now().isoformat(), **payload}
     REMEDIATION_LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -544,9 +593,9 @@ def _mark_discogs_track_credits(cands):
 #     TITLES agree and the answer is unambiguous. Anything else stays in
 #     "Only on some tracks" with the reason.
 #
-# Not sent (yet): writing credits for single tracks, which belong on the song
-# (MusicBrainz's "work"), and track credits from sources that give track
-# numbers but no titles (Wikipedia, AllMusic).
+# Writing credits for single tracks go one level further, to the track's song
+# (see SONGS). Not sent: track credits from sources that give track numbers
+# but no titles (Wikipedia, AllMusic).
 SONG_KINDS = {"composer", "writer", "lyricist"}
 # Recording-scope link_type IDs, read from MusicBrainz's own relationship
 # dialog (John, 2026-07-09; see project_mb_contribution_tool memory).
@@ -577,17 +626,11 @@ def _track_relationship(c, instruments):
     rel = _release_relationship(plain, instruments)
     if not rel["sendable"]:
         return rel
-    if rel["kind"] in SONG_KINDS:
-        no = _not_sendable(rel["label"], "A writing credit for single tracks belongs on the song in MusicBrainz. "
-                           "MusicBrainz Submit can't send those yet.", "tracks")
-        # Not sent, but its tracks can still be named on screen the same
-        # title-confirmed way (John, 2026-12-07: "source says A5" read as
-        # if the track wasn't known).
-        no["name_tracks"] = c.get("provenance") == "Discogs"
-        return no
     if c.get("provenance") != "Discogs":
         return _not_sendable(rel["label"], "The source gives track numbers but not track titles, so the tracks "
                              "can't be confirmed on this release.", "tracks")
+    if rel["kind"] in SONG_KINDS:
+        return _song_rel(rel, rel["kind"])
     rel["link_type"] = RECORDING_LINK[rel["kind"]]
     rel["scope"] = "recording"
     return rel
@@ -805,23 +848,22 @@ def _save_match(mf_id, match):
 def _match_album_tracks(mf_id, info, release, instruments, state):
     """Works out, for every single-track credit of the album that could be
     sent, which MusicBrainz tracks it is for (or why that can't be said), and
-    keeps the answer for the screen. May read Discogs (one search, one release)."""
+    keeps the answer for the screen. May read Discogs (one search, one release).
+    -> (match, [(credit, key)] of the writing credits whose tracks were found:
+    their songs are worked out next, by _settle_songs)."""
     cands, _albums_by_id = _queue()
-    members, shown = [], []     # to send / only to name their tracks on screen
+    members = []
     for c in cands:
         if c["mf_id"] != mf_id or not _is_track_credit(c):
             continue
-        rel = _track_relationship(c, instruments)
-        if rel["sendable"]:
+        if _track_relationship(c, instruments)["sendable"]:
             members.append(c)
-        elif rel.get("name_tracks"):
-            shown.append(c)
     match = {"at": datetime.now().isoformat(), "discogs_release": "",
              "order": [t["rec"] for t in release["tracks"]],
              "tracks": {t["rec"]: [t["n"], t["title"]] for t in release["tracks"]}, "credits": {}}
-    if not members and not shown:
+    if not members:
         _save_match(mf_id, match)
-        return match
+        return match, []
     discogs = _discogs_tracklist(mf_id, info)
     pos_map, why_all = None, None
     if discogs is None:
@@ -832,18 +874,341 @@ def _match_album_tracks(mf_id, info, release, instruments, state):
         if pos_map is None:
             why_all = ("The Discogs release these credits come from doesn't have the same tracks as this "
                        "MusicBrainz release, so the tracks can't be confirmed.")
+    songs = []
     for c in members:
         key = _candidate_key(c)
         tracks, why = (None, why_all) if why_all else _match_member(c, discogs, pos_map)
         match["credits"][key] = {"why": why} if why else {"recs": [t["rec"] for t in tracks], "there": []}
         if discogs is not None:   # not known either way while Discogs can't be read
             state.setdefault(key, {})["trk"] = "no" if why else "ok"
-    for c in shown:
-        tracks, why = (None, why_all) if why_all else _match_member(c, discogs, pos_map)
-        if tracks:   # unmatched ones keep the source's own words
-            match["credits"][_candidate_key(c)] = {"show": [t["rec"] for t in tracks]}
+        if not why and _role_kind(c) in SONG_KINDS:
+            songs.append((c, key))
     _save_match(mf_id, match)
-    return match
+    return match, songs
+
+
+# --- [ SONGS ] ---------------------------------------------------------------
+# (2026-12-13, John: "Link existing songs".) MusicBrainz's style guide puts a
+# writing credit (writer, composer, lyricist) on the SONG, its "work", never
+# on a recording, and at the most specific level known: a credit for certain
+# tracks goes to those tracks' songs, not the release
+# (https://musicbrainz.org/doc/Style/Relationships).
+#
+# A track reaches its song through a "recording of" link. Most tracks in the
+# library have none yet (Christmas Gumbo: none of 12), so:
+#   - linked to one song: the credit is added to that song;
+#   - linked to several (a medley): not sent, which song is meant can't be told;
+#   - not linked: MusicBrainz is searched for an EXISTING song with the
+#     track's title (or an alias of it) that already credits at least one of
+#     the writers Discogs gives for that track. One such song: the track is
+#     linked to it, then any writer it lacks is added. Several: the one
+#     crediting the most of them, or the user chooses. None: not sent.
+#     A song is never created (a search that missed would make a duplicate).
+# A writer the song already has is not sent again; the link alone completes
+# the credit. A writer the song lacks while it credits others starts
+# deselected with a note: Discogs often credits an arranger of an old song as
+# its writer. "Writer" on a song MusicBrainz lists as having no lyrics is sent
+# as "Composer", as the style guide says for instrumental works.
+WORK_LINK = {   # kind: (link_type ID on MusicBrainz's song-artist list, dialog search terms)
+    "writer": (167, ["writer", "wrote"]),
+    "composer": (168, ["composer", "composed"]),
+    "lyricist": (165, ["lyricist", "lyrics"]),
+}
+RECORDING_OF_LINK = 278   # recording-work "performance" ("recording of"), confirmed on musicbrainz.org/relationship
+WRITING_TYPES = {"writer", "composer", "lyricist", "librettist"}
+MAX_SONG_READS = 10        # candidate songs read in full per track (one request each)
+SONG_CACHE_V = 4          # raise when what _find_songs keeps changes
+# Read from live songs, 2026-12-13 ("White Christmas" has four arrangements,
+# a version in an anime soundtrack and a stage musical of the same name).
+# Not "based on": the original "Rudolph, the Red-Nosed Reindeer" is based on
+# a book. A song with an arranger AND a disambiguation ("for voice, choir and
+# orchestra, Elms") is an arrangement even without the link to its original.
+DERIVED_WORK_RELS = {"arrangement", "other version", "parts", "revision of", "orchestration"}
+ARRANGER_TYPES = {"arranger", "instrument arranger", "vocal arranger", "orchestrator"}
+CONTAINER_WORK_TYPES = {"Musical", "Opera", "Operetta", "Song-cycle", "Suite", "Soundtrack", "Show",
+                        "Audio drama", "Play", "Zarzuela", "Ballet", "Cantata", "Oratorio", "Mass"}
+WHY_MEDLEY = ("The track is linked to more than one song on MusicBrainz (a medley), so which song this credit "
+              "is for can't be told.")
+WHY_NO_SONG = ("MusicBrainz has no song with the track's title that credits any of the track's writers, so there "
+               "is no song to add the credit to. Intelli-Tagger Studio doesn't create songs.")
+WHY_SONG_REFUSED = "You chose none of the songs MusicBrainz offered for the track."
+WHY_SEARCH_FAILED = "MusicBrainz couldn't be searched for the track's song. Check MusicBrainz again later."
+WHY_NO_LYRICS = "MusicBrainz lists the song as having no lyrics, so a lyricist credit doesn't fit it."
+
+
+def _role_kind(c):
+    """The relationship kind a credit's role gives, ignoring any track list in it."""
+    return mb_relationship(c.get("relation_type"), TRACK_LIST_ANYCASE.sub(" ", c.get("role") or "")).get("kind")
+
+
+def _song_rel(rel, kind):
+    """A writing credit as a song (work) relationship of the given kind."""
+    _lt, _term, label, mb_types = KINDS[kind]
+    return {**rel, "kind": kind, "label": label, "mb_types": sorted(mb_types), "scope": "work",
+            "link_type": WORK_LINK[kind][0], "type_term": WORK_LINK[kind][1][0], "type_terms": WORK_LINK[kind][1]}
+
+
+def _artist_rels(rels):
+    """MusicBrainz relationships to artists as (artist_mbid, name, credited as, type, (attributes...))."""
+    return [(x["artist"].get("id"), x["artist"].get("name"), x.get("target-credit") or "",
+             x.get("type"), tuple(a.lower() for a in (x.get("attributes") or [])))
+            for x in rels or [] if x.get("target-type") == "artist" and x.get("artist")]
+
+
+def _song(w, rels):
+    """A song as kept in the match file."""
+    langs = w.get("languages") or ([w["language"]] if w.get("language") else [])
+    return {"id": w["id"], "title": w.get("title") or "", "dis": w.get("disambiguation") or "",
+            "languages": langs, "rels": [list(r) for r in rels]}
+
+
+def _song_writers(song):
+    """'Irving Berlin (composer, lyricist); …' for the screen."""
+    by = {}
+    for _id, name, credited, typ, _a in song["rels"]:
+        if typ in WRITING_TYPES:
+            by.setdefault(credited or name, []).append(typ)
+    return "; ".join(f"{n} ({', '.join(dict.fromkeys(t))})" for n, t in by.items())
+
+
+def _names_on(song):
+    """Folded names (and credited-as names) of everyone with a writing credit on the song."""
+    out = set()
+    for _id, name, credited, typ, _a in song["rels"]:
+        if typ in WRITING_TYPES:
+            out |= {_norm(name), _norm(credited)} - {""}
+    return out
+
+
+def _duo_on(name, song):
+    """A writing team credited under one name ("Livingston & Evans"), each
+    of whom the song already credits (Jay Livingston, Ray Evans): a surname
+    alone counts, as the team's name gives only surnames."""
+    names = _names_on(song)
+    parts = [_norm(p) for p in re.split(r"\s*&\s*|\s+and\s+|\s*/\s*", name or "")]
+    parts = [p for p in parts if p]
+    if len(parts) < 2:
+        return False
+    last = {n.split()[-1] for n in names if n}
+    return all(p in names or (len(p.split()) == 1 and p in last) for p in parts)
+
+
+def _song_title_fits(a, b):
+    """A song's title against a track's: the same, spelled a little
+    differently, or split differently ("Snowman" / "Snow Man")."""
+    if _same_title(a, b, fuzzy=True):
+        return True
+    full_a, base_a, version_a = a
+    full_b, base_b, version_b = b
+    if version_a or version_b:
+        return full_a.replace(" ", "") == full_b.replace(" ", "")
+    return bool(base_a) and base_a.replace(" ", "") == base_b.replace(" ", "")
+
+
+def _find_songs(track, writers, cache):
+    """Existing songs on MusicBrainz this track may be a recording of: the
+    track's title (or an alias of it), crediting at least one of `writers`.
+    Each with "overlap" (how many of them it credits). None when MusicBrainz
+    can't be searched now."""
+    wanted = {_norm(n) for n in writers} - {""}
+    key = "|".join([_norm(track["title"])] + sorted(wanted))
+    hit = cache.get(key)
+    if hit and hit.get("v") == SONG_CACHE_V and time.time() - hit.get("at", 0) < SONG_CACHE_DAYS * 86400:
+        return hit["songs"]
+    title_keys = [_title_keys(track["title"]), _title_keys(track["rtitle"])]
+
+    def esc(s):
+        return (s or "").replace("\\", "\\\\").replace('"', '\\"')
+
+    def fits(w):
+        names = [w.get("title")] + [a.get("name") for a in w.get("aliases") or []]
+        return any(_song_title_fits(_title_keys(n), k) for n in names if n for k in title_keys)
+
+    # The song index knows the artists credited on each song, so the writers
+    # narrow the search a lot (a title like "Silent Night" alone finds
+    # hundreds of arrangements and translations).
+    terms = set()
+    for n in writers:   # a team's name is searched by each member's name too
+        terms |= {n} | {p for p in re.split(r"\s*&\s*|\s+and\s+|\s*/\s*", n or "") if p != n}
+    who = " OR ".join(f'artist:"{esc(n)}"' for n in sorted(terms) if n.strip())
+    cands = {}
+    for title in dict.fromkeys(t for t in (track["title"], track["rtitle"]) if t):
+        q = f'work:"{esc(title)}"' + (f" AND ({who})" if who else "")
+        try:
+            d = _mb_get("work", {"query": q, "limit": 25})
+        except Exception:
+            return None
+        for w in d.get("works") or []:
+            if fits(w):
+                cands.setdefault(w["id"], w)
+    if not cands and who:
+        # The title may be spelled differently there ("Frosty the Snowman" is
+        # "Frosty the Snow Man" on MusicBrainz): every song of these writers,
+        # compared by title the forgiving way.
+        try:
+            d = _mb_get("work", {"query": who, "limit": 100})
+        except Exception:
+            return None
+        for w in d.get("works") or []:
+            if fits(w):
+                cands.setdefault(w["id"], w)
+    songs, queue, read = [], list(cands), set()
+    while queue and len(read) < MAX_SONG_READS:
+        wid = queue.pop(0)
+        if wid in read:
+            continue
+        read.add(wid)
+        try:   # the search answer doesn't carry the song's credits: read them
+            full = _mb_get(f"work/{wid}", {"inc": "artist-rels+aliases+work-rels"})
+        except Exception:
+            return None
+        s = _song(full, _artist_rels(full.get("relations")))
+        s["overlap"] = sum(1 for n in writers if _norm(n) in _names_on(s) or _duo_on(n, s))
+        # A version made from another song (an arrangement, "other version"),
+        # a part of a bigger work, or a whole show: a recording of the song
+        # itself belongs to the original. Its original, when it has the same
+        # title, is read too: it may not be among the search's answers.
+        made_from = [x["work"] for x in full.get("relations") or []
+                     if x.get("target-type") == "work" and x.get("direction") == "backward"
+                     and x.get("type") in DERIVED_WORK_RELS and x.get("work")]
+        s["derived"] = (full.get("type") in CONTAINER_WORK_TYPES or bool(made_from)
+                        or bool(s["dis"] and any(r[3] in ARRANGER_TYPES for r in s["rels"])))
+        for p in made_from:
+            if p.get("id") and p["id"] not in read and fits(p):
+                queue.insert(0, p["id"])
+        if not s["overlap"]:
+            continue
+        # The track's own title is the song's main title (not only an alias):
+        # an English recording of "Silent Night" belongs to the English song,
+        # not to "Stille Nacht" which has "Silent Night" as an alias.
+        s["main"] = any(_song_title_fits(_title_keys(full.get("title")), k) for k in title_keys)
+        songs.append(s)
+    cache[key] = {"at": time.time(), "v": SONG_CACHE_V, "songs": songs}
+    return songs
+
+
+def _pick_song(found):
+    """('one', song) | ('pick', [songs to choose from]) for one track's
+    candidate songs (see _find_songs), by MusicBrainz's own logic: the
+    original song, under the track's own title, crediting the most of the
+    track's writers. Ties go to the user; a derived version is never linked
+    without the user choosing it."""
+    pool = [s for s in found if not s["derived"]]
+    if not pool:
+        return "pick", found
+    if any(s["main"] for s in pool):
+        pool = [s for s in pool if s["main"]]
+    pool.sort(key=lambda s: -s["overlap"])
+    if len(pool) == 1 or pool[0]["overlap"] > pool[1]["overlap"]:
+        return "one", pool[0]
+    return "pick", [s for s in pool if s["overlap"] == pool[0]["overlap"]]
+
+
+def _settle_songs(mf_id, match, release, songs, state):
+    """Generator (progress for the check). For each writing credit whose tracks
+    were found: the song of each of its tracks, and whether the track still
+    has to be linked to it. Fills match["songs"] {rec: {...}} and match["works"]
+    {work id: song}, and per credit "song" {rec: work id}, "link" [recs to link],
+    "pick" [recs whose song the user still has to choose], or "why"."""
+    writers = {}   # rec -> names Discogs credits as writing that track
+    for c, key in songs:
+        for r in match["credits"][key].get("recs") or []:
+            writers.setdefault(r, set()).add(c.get("name") or "")
+    tracks = {t["rec"]: t for t in release["tracks"]}
+    match["songs"], match["works"] = {}, {}
+    todo = []
+    for r in writers:
+        linked = release["works_by_rec"].get(r) or []
+        if len(linked) == 1:
+            match["works"][linked[0]["id"]] = linked[0]
+            match["songs"][r] = {"mode": "on", "work": linked[0]["id"]}
+        elif linked:
+            match["songs"][r] = {"mode": "none", "why": WHY_MEDLEY}
+        else:
+            todo.append(r)
+    cache = _read_json(SONG_CACHE, {})
+    if not isinstance(cache, dict):
+        cache = {}
+    for i, r in enumerate(todo, 1):
+        yield signal("progress", percent=22 + int(16 * i / len(todo)),
+                     label=f"Looking for the tracks' songs on MusicBrainz, {i} of {len(todo)}")
+        found = _find_songs(tracks[r], writers[r], cache)
+        if found is None:
+            match["songs"][r] = {"mode": "none", "why": WHY_SEARCH_FAILED}
+            continue
+        for s in found:
+            match["works"][s["id"]] = s
+        chosen = (state.get(f"song|{mf_id}|{r}") or {}).get("work")
+        if chosen == "none":
+            match["songs"][r] = {"mode": "none", "why": WHY_SONG_REFUSED}
+        elif chosen and any(s["id"] == chosen for s in found):
+            match["songs"][r] = {"mode": "link", "work": chosen, "chosen": True}
+        elif not found:
+            match["songs"][r] = {"mode": "none", "why": WHY_NO_SONG}
+        else:
+            how, got = _pick_song(found)
+            if how == "one":
+                match["songs"][r] = {"mode": "link", "work": got["id"]}
+            else:
+                # Equally good (often a duplicate on MusicBrainz), or only
+                # arrangements fit: the user chooses; nothing is guessed.
+                match["songs"][r] = {"mode": "pick", "options": [s["id"] for s in got]}
+    try:
+        SONG_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = SONG_CACHE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cache), encoding="utf-8")
+        os.replace(tmp, SONG_CACHE)
+    except OSError:
+        pass   # only a cache
+
+    for c, key in songs:
+        m = match["credits"][key]
+        for f in ("song", "link", "pick", "kind", "why"):
+            m.pop(f, None)
+        recs = m.get("recs") or []
+        why = next((match["songs"][r]["why"] for r in recs if match["songs"][r]["mode"] == "none"), None)
+        kind = _role_kind(c)
+        if not why:
+            m["song"] = {r: match["songs"][r]["work"] for r in recs if match["songs"][r].get("work")}
+            m["link"] = [r for r in recs if match["songs"][r]["mode"] == "link"]
+            m["pick"] = [r for r in recs if match["songs"][r]["mode"] == "pick"]
+            works = [match["works"][w] for w in dict.fromkeys(m["song"].values())]
+            silent = [w for w in works if w["languages"] == ["zxx"]]
+            if kind == "lyricist" and silent:
+                why = WHY_NO_LYRICS
+            elif kind == "writer" and works and len(silent) == len(works) and not m["pick"]:
+                m["kind"] = "composer"
+        if why:
+            m["why"] = why
+            m["show"] = recs   # its tracks are still named on screen
+        state.setdefault(key, {})["trk"] = "no" if why else "ok"
+
+
+def _song_check(c, mbid, match, key):
+    """The MusicBrainz check of one writing credit, track by track.
+    -> (exact | others | None, what MusicBrainz has, recs fully there).
+    A track counts as there when it is linked to its song and the song credits
+    this person. 'others': a song credits other writers but not this person."""
+    m = (match.get("credits") or {}).get(key) or {}
+    recs, link = m.get("recs") or [], set(m.get("link") or [])
+    there, on_song, others = [], [], []
+    for r in recs:
+        song = (match.get("works") or {}).get((m.get("song") or {}).get(r))
+        if not song:
+            continue   # its song is still to be chosen
+        rels = [(a, n, cr, t, tuple(at)) for a, n, cr, t, at in song["rels"]]
+        if _on_musicbrainz(c, mbid, rels)[0] == "exact" or _duo_on(c["name"], song):
+            # Credited on the song already: done if the track is linked to
+            # it, otherwise the link is all that's left to send.
+            (on_song if r in link else there).append(r)
+        elif _names_on(song):
+            others.append(f"“{song['title']}” credits {_song_writers(song)}")
+    m["there"], m["on_song"] = there, on_song
+    if recs and len(there) == len(recs):
+        return "exact", None, there
+    if others:
+        return "others", "; ".join(dict.fromkeys(others)), there
+    return None, None, there
 
 
 def _queue_key():
@@ -890,7 +1255,7 @@ def _status(c, state):
 def run_logic(action, tools_dir, env_path):
     actions = {
         "albums": _albums, "album": _album, "check": _check, "set_credit": _set_credit,
-        "set_artist": _set_artist, "skip_album": _skip_album, "batch": _batch,
+        "set_artist": _set_artist, "set_song": _set_song, "skip_album": _skip_album, "batch": _batch,
         "batch_status": _batch_status, "batch_done": _batch_done,
     }
     fn = actions.get(action)
@@ -923,6 +1288,7 @@ def _albums():
     sendable = {}   # each distinct relationship text is worked out once, not once per credit
     is_track = {}   # same for "is this a single-track credit?"
     counted = set()
+    writers = _track_writers(cands)
     out = {}
     for c in cands:
         mf = c["mf_id"]
@@ -959,6 +1325,8 @@ def _albums():
                 sendable[k] = _relationship(c, instruments)["sendable"]
             if not sendable[k]:
                 continue
+            if not is_track[tk] and _norm(c.get("name")) in writers.get(mf, ()) and _role_kind(c) in SONG_KINDS:
+                continue   # goes on the songs instead (see _track_writers)
             a["to_send"] += 1
         if unit:
             counted.add(unit)
@@ -983,6 +1351,28 @@ def _albums():
 
 
 # --- [ ONE ALBUM ] ----------------------------------------------------------
+
+WHY_LEVEL = ("Discogs gives this person's writing credits track by track, so they go on those tracks' songs "
+             "instead of the whole release (MusicBrainz's style guide: use the most specific level known).")
+
+
+def _track_writers(cands, mf_id=None):
+    """{mf_id: {names}} of the people Discogs credits with writing certain
+    tracks. A whole-release writing credit for one of them (AllMusic's
+    "Composer", say) is not sent: MusicBrainz's style guide asks for the most
+    specific level known and no redundant credits, and on a compilation a
+    release-wide "Composer" is wrong for every track they didn't write."""
+    kinds, out = {}, {}
+    for c in cands:
+        if (mf_id and c["mf_id"] != mf_id) or c.get("provenance") != "Discogs":
+            continue
+        rk = (c.get("relation_type"), c.get("role"))
+        if rk not in kinds:
+            kinds[rk] = _role_kind(c)
+        if kinds[rk] in SONG_KINDS and _is_track_credit(c):
+            out.setdefault(c["mf_id"], set()).add(_norm(c.get("name")))
+    return out
+
 
 def _relationship(c, instruments):
     """What a credit becomes on MusicBrainz: a release relationship, or for a
@@ -1020,6 +1410,7 @@ def _album_credits(mf_id, state):
     instruments = _instruments()
     match = _load_match(mf_id) or {}
     matched = match.get("credits") or {}
+    song_writers = _track_writers(cands, mf_id).get(mf_id, set())
     rows, groups = [], {}
     for c in cands:
         if c["mf_id"] != mf_id:
@@ -1029,6 +1420,8 @@ def _album_credits(mf_id, state):
         own = state.get(key) or {}
         status = _status(c, state)
         if not _is_track_credit(c):
+            if rel["sendable"] and rel["kind"] in SONG_KINDS and _norm(c.get("name")) in song_writers:
+                rel = _not_sendable(rel["label"], WHY_LEVEL, "level")
             rows.append({
                 "key": key, "keys": [key], "name": c.get("name"), "role": c.get("role"),
                 "source": SOURCE_LABEL.get(c.get("provenance"), c.get("provenance")),
@@ -1053,14 +1446,16 @@ def _album_credits(mf_id, state):
         m = matched.get(key)
         pending, recs = False, []
         if rel["sendable"]:
-            if m is None:
+            if m is None or (rel.get("scope") == "work" and "song" not in m and not m.get("why")):
                 pending = True          # the album hasn't been checked since this credit arrived
             elif m.get("why"):
                 rel = _not_sendable(rel["label"], m["why"], "tracks")
             else:
+                if m.get("kind"):       # "Writer" on a song without lyrics goes as "Composer"
+                    rel = {**_song_rel(rel, m["kind"]), "credited_kind": rel["label"]}
                 there = set(m.get("there") or []) if status in ("pending", "dismissed") else set()
                 recs = [r for r in m.get("recs") or [] if r not in there]
-        show = (m or {}).get("show") if rel.get("name_tracks") else None
+        show = (m or {}).get("show") if m and m.get("why") else None
         # Selected and deselected credits of one person share a row (its
         # checkbox is on when any of them is still to send).
         phase = "open" if status in ("pending", "dismissed") else status
@@ -1075,6 +1470,8 @@ def _album_credits(mf_id, state):
                 "verification_tier": None, "verified_source_url": None, "source_elsewhere": False,
                 "track": True, "track_pending": pending, "tracks": None, "track_list": [],
                 "recs": [], "_specs": [], "_show": [], "_show_all": True,
+                # Writing credits: each track's song, and what is left to send.
+                "_song": {}, "_link": set(), "_on_song": set(), "_pick": set(),
                 "discogs_release": match.get("discogs_release") or "",
                 "relationship": rel,
                 "status": status,
@@ -1087,6 +1484,11 @@ def _album_credits(mf_id, state):
         if status == "pending":
             g["status"] = "pending"
         g["recs"].extend(r for r in recs if r not in g["recs"])
+        if recs and rel.get("scope") == "work":
+            g["_song"].update({r: w for r, w in (m.get("song") or {}).items() if r in recs})
+            g["_link"].update(r for r in m.get("link") or [] if r in recs)
+            g["_on_song"].update(r for r in m.get("on_song") or [] if r in recs)
+            g["_pick"].update(r for r in m.get("pick") or [] if r in recs)
         if show:
             g["_show"].extend(r for r in show if r not in g["_show"])
         else:
@@ -1100,7 +1502,7 @@ def _album_credits(mf_id, state):
             g["artist_chosen"] = bool(own.get("artist_mbid"))
         if not g["artist_match"] and own.get("artist_match"):
             g["artist_match"] = own["artist_match"]
-        if own.get("mb_check") == "similar" or (own.get("mb_check") and not g["mb_check"]):
+        if own.get("mb_check") in ("similar", "others") or (own.get("mb_check") and not g["mb_check"]):
             g["mb_check"], g["mb_has"] = own.get("mb_check"), own.get("mb_has")
 
     order = {r: i for i, r in enumerate(match.get("order") or [])}
@@ -1116,6 +1518,29 @@ def _album_credits(mf_id, state):
                            for r in listed]
         # MusicBrainz's own track numbers once matched; the source's words until then.
         g["tracks"] = ", ".join(t["n"] for t in g["track_list"]) if g["recs"] else "; ".join(specs)
+        # Writing credits: per track, its song and what sending does there
+        # ("link": link the track to it; "add": add this writer to it), and
+        # the tracks whose song the user has to choose ("pick").
+        song, link, on_song, pick = g.pop("_song"), g.pop("_link"), g.pop("_on_song"), g.pop("_pick")
+        if g["relationship"].get("scope") == "work":
+            works = match.get("works") or {}
+            g["songs"] = []
+            for r in g["recs"]:
+                n, title = names.get(r) or ["?", ""]
+                s = works.get(song.get(r)) or {}
+                g["songs"].append({"rec": r, "n": n, "title": title, "work": s.get("id"),
+                                   "song_title": s.get("title"), "dis": s.get("dis"),
+                                   "writers": _song_writers(s) if s else "",
+                                   "link": r in link, "add": r not in on_song, "pick": r in pick,
+                                   "options": [{"id": w, "title": works[w]["title"], "dis": works[w]["dis"],
+                                                "writers": _song_writers(works[w])}
+                                               for w in ((match.get("songs") or {}).get(r) or {}).get("options") or []
+                                               if w in works] if r in pick else []})
+            g["song_pick"] = any(x["pick"] for x in g["songs"])
+            # Every song already credits this writer: only the tracks' links
+            # are sent, so no MusicBrainz artist is needed (a team name such
+            # as "Livingston & Evans" has none).
+            g["link_only"] = bool(g["songs"]) and all(x["link"] and not x["add"] for x in g["songs"])
     rows.sort(key=lambda r: (r["relationship"].get("label") or "", _norm(r["name"])))
     return info, rows
 
@@ -1150,34 +1575,38 @@ def _read_release(release_id):
     "by_rec":  {recording id: that recording's own}.
     "tracks":  [{"rec", "n", "title", "rtitle"}] in order ("n" is the track
                number as MusicBrainz shows it, with the disc when there are several).
+    "works_by_rec": {recording id: [songs it is a recording of]} (see _song).
     """
     d = _mb_get(f"release/{release_id}", {
         "inc": "artist-rels+recordings+recording-level-rels+work-rels+work-level-rels+artist-credits"})
 
-    def take(rels):
-        return [(x["artist"].get("id"), x["artist"].get("name"), x.get("target-credit") or "",
-                 x.get("type"), tuple(a.lower() for a in (x.get("attributes") or [])))
-                for x in rels or [] if x.get("target-type") == "artist" and x.get("artist")]
-
+    take = _artist_rels
     release = take(d.get("relations"))
-    found, by_rec, tracks = list(release), {}, []
+    found, by_rec, tracks, works_by_rec = list(release), {}, [], {}
     media = d.get("media") or []
     for medium in media:
         for track in medium.get("tracks") or []:
             rec = track.get("recording") or {}
             own = take(rec.get("relations"))
             found.extend(own)
+            songs = []
             for x in rec.get("relations") or []:
                 if x.get("target-type") == "work" and x.get("work"):
                     found.extend(take(x["work"].get("relations")))
+                    if x["work"].get("id") and x.get("type") == "performance":   # "recording of"
+                        songs.append(_song(x["work"], take(x["work"].get("relations"))))
             if not rec.get("id"):
                 continue
             by_rec.setdefault(rec["id"], []).extend(own)
+            works_by_rec.setdefault(rec["id"], [])
+            for s in songs:
+                if all(s["id"] != o["id"] for o in works_by_rec[rec["id"]]):
+                    works_by_rec[rec["id"]].append(s)
             number = str(track.get("number") or track.get("position") or "")
             tracks.append({"rec": rec["id"],
                            "n": f"{medium.get('position')}.{number}" if len(media) > 1 else number,
                            "title": track.get("title") or "", "rtitle": rec.get("title") or ""})
-    return {"found": found, "release": release, "by_rec": by_rec, "tracks": tracks}
+    return {"found": found, "release": release, "by_rec": by_rec, "tracks": tracks, "works_by_rec": works_by_rec}
 
 
 def _on_musicbrainz(credit, mbid, found):
@@ -1315,9 +1744,13 @@ def _check_stream(mf_id):
         info, credits = _album_credits(mf_id, state)
 
     # Single-track credits: which track is which (may read Discogs).
-    if any(c["track"] and (c["relationship"]["sendable"] or c["relationship"].get("name_tracks")) for c in credits):
-        yield signal("progress", percent=22, label="Checking the track titles against Discogs…")
-    match = _match_album_tracks(mf_id, info, release, instruments, state)
+    if any(c["track"] and c["relationship"]["sendable"] for c in credits):
+        yield signal("progress", percent=21, label="Checking the track titles against Discogs…")
+    match, songs = _match_album_tracks(mf_id, info, release, instruments, state)
+    # Writing credits: each track's song (may search MusicBrainz).
+    if songs:
+        yield from _settle_songs(mf_id, match, release, songs, state)
+        _save_match(mf_id, match)
     info, credits = _album_credits(mf_id, state)
 
     cache = _read_json(ARTIST_MATCH_CACHE, {})
@@ -1327,7 +1760,7 @@ def _check_stream(mf_id):
     matches = {}
     for i, name in enumerate(need_lookup, 1):
         if _norm(name) not in cache or time.time() - cache[_norm(name)].get("at", 0) >= ARTIST_CACHE_DAYS * 86400:
-            yield signal("progress", percent=25 + int(70 * i / max(1, len(need_lookup))),
+            yield signal("progress", percent=40 + int(55 * i / max(1, len(need_lookup))),
                          label=f"Checking MusicBrainz: matching artists, {i} of {len(need_lookup)}")
         matches[name] = _match_artist(name, cache)
     ARTIST_MATCH_CACHE.parent.mkdir(parents=True, exist_ok=True)
@@ -1335,6 +1768,7 @@ def _check_stream(mf_id):
 
     now = datetime.now().isoformat()
     counts = {"already": 0, "added": 0, "similar": 0}
+    confirmed = []   # rows whose sent credits are now on MusicBrainz, for the album log
     for c in in_scope:
         m = None if c["artist_mbid"] else matches.get(c["name"])
         mbid = c["artist_mbid"] or (m or {}).get("mbid")
@@ -1351,7 +1785,9 @@ def _check_stream(mf_id):
                     entry["artist_match"]["options"] = [{k: o[k] for k in ("mbid", "name", "disambiguation", "country")}
                                                         for o in m["options"]]
             recs = []
-            if c["track"]:
+            if c["track"] and c["relationship"].get("scope") == "work":
+                where, has, recs = _song_check(c, mbid, match, key)
+            elif c["track"]:
                 # Track by track: against that recording's own credits, and the
                 # release's (a credit for the whole release covers every track).
                 mine = (match.get("credits") or {}).get(key) or {}
@@ -1370,12 +1806,17 @@ def _check_stream(mf_id):
                 if entry.get("status") == "sent":
                     entry.update(status="submitted", timestamp=now, confirmed_at=now)
                     seen.add("added")
+                    if c not in confirmed:
+                        confirmed.append(c)
                     if not entry.get("remediation_logged"):
                         _log_remediation({"key": key, "mf_id": mf_id, "artist": info["artist_name"],
                                           "album": info["album_title"], "name": c["name"], "role": c["role"],
                                           "provenance": c["provenance"], "mb_release_id": info["mb_album_id"],
                                           "artist_mbid": mbid, "relationship": c["relationship"]["label"],
                                           **({"mb_recording_ids": recs} if c["track"] else {}),
+                                          **({"mb_work_ids": sorted({(match["credits"][key].get("song") or {}).get(r)
+                                                                     for r in recs} - {None})}
+                                             if c["relationship"].get("scope") == "work" else {}),
                                           "via": "album pass (v2)"})
                         entry["remediation_logged"] = True
                 elif entry.get("status") != "dismissed":
@@ -1388,6 +1829,10 @@ def _check_stream(mf_id):
     _save_match(mf_id, match)
     state.setdefault(f"album|{mf_id}", {})["checked_at"] = now
     _save_state(state)
+    if confirmed:
+        _album_log(mf_id, f"Now on MusicBrainz (https://musicbrainz.org/release/{info['mb_album_id']}): "
+                   f"{len(confirmed)} credit{'' if len(confirmed) == 1 else 's'} sent from Intelli-Tagger Studio",
+                   [_credit_log_line(c) for c in confirmed])
     yield signal("progress", percent=100, label="Checked")
     bits = []
     if counts["added"]:
@@ -1444,6 +1889,20 @@ def _set_artist():
     return jsonify({"status": "ok"})
 
 
+def _set_song():
+    """The user chose which MusicBrainz song a track is a recording of, when
+    more than one fitted equally ("none": none of them). The screen then
+    checks the album again, which uses the choice."""
+    data = request.get_json(silent=True) or {}
+    mf_id, rec, work = data.get("mf_id"), data.get("rec"), data.get("work")
+    if not (isinstance(mf_id, str) and isinstance(rec, str) and isinstance(work, str) and mf_id and rec and work):
+        return jsonify({"status": "error", "message": "No song given."}), 400
+    state = _load_state()
+    state[f"song|{mf_id}|{rec}"] = {"work": work, "timestamp": datetime.now().isoformat()}
+    _save_state(state)
+    return jsonify({"status": "ok"})
+
+
 def _skip_album():
     data = request.get_json(silent=True) or {}
     mf_id = data.get("mf_id")
@@ -1459,9 +1918,44 @@ def _skip_album():
 
 # --- [ BATCH ] --------------------------------------------------------------
 
+def _song_steps(c):
+    """A writing credit's work on the MusicBrainz page:
+    links [{rec, work, n, title, songTitle}] tracks to link to their song first,
+    works [work ids] songs to add the writer to (not already credited there)."""
+    links, works = [], []
+    for s in c.get("songs") or []:
+        if not s["work"]:
+            continue
+        if s["link"]:
+            links.append({"rec": s["rec"], "work": s["work"], "n": s["n"], "songTitle": s["song_title"]})
+        if s["add"] and s["work"] not in works:
+            works.append(s["work"])
+    return links, works
+
+
+def _link_note(s, writers, discogs_release):
+    """The edit note's line for linking one track to its song: why this song."""
+    src = f"https://www.discogs.com/release/{discogs_release}" if discogs_release else "Discogs"
+    return (f"- Track {s['n']} “{s['title']}” is a recording of the work “{s['song_title']}” "
+            f"(https://musicbrainz.org/work/{s['work']}): matching title, and the work already credits "
+            f"{s['writers']}. Discogs credits the track's writing to {', '.join(writers)} ({src}).")
+
+
 def _note_line(c):
     rel = c["relationship"]
     line = f"- {rel['label']}: {c['name']}"
+    if rel.get("scope") == "work":
+        # Only the songs this writer is added to; the tracks' links have
+        # lines of their own (_link_note), one per track.
+        line += ", on " + "; ".join(f"the song “{s['song_title']}” (https://musicbrainz.org/work/{s['work']}), "
+                                    f"track {s['n']}" for s in c["songs"] if s["work"] and s["add"])
+        if rel.get("credited_kind"):
+            line += (f". Credited as {rel['credited_kind'].lower()}; entered as {rel['label'].lower()} because "
+                     "MusicBrainz lists the song as having no lyrics")
+        line += f" (from {SOURCE_PHRASE.get(c['provenance'], c['provenance'])}"
+        if c.get("discogs_release"):
+            line += f": https://www.discogs.com/release/{c['discogs_release']}"
+        return line + ")"
     if c.get("track"):
         line += f", track{'' if len(c['recs']) == 1 else 's'} {c['tracks']}"
     line += f" (from {SOURCE_PHRASE.get(c['provenance'], c['provenance'])}"
@@ -1485,6 +1979,12 @@ def _batch():
     if not info or not info["mb_album_id"]:
         return jsonify({"status": "error", "message": "This album has no MusicBrainz release ID."}), 400
     by_key = {c["key"]: c for c in credits}
+    rec_writers = {}   # track -> the writers Discogs gives for it (for the edit note)
+    for c in credits:
+        for s in c.get("songs") or []:
+            rec_writers.setdefault(s["rec"], [])
+            if c["name"] not in rec_writers[s["rec"]]:
+                rec_writers[s["rec"]].append(c["name"])
     items = []
     for k in keys:
         c = by_key.get(k)
@@ -1492,30 +1992,51 @@ def _batch():
             continue
         if c["track"] and (c.get("track_pending") or not c["recs"]):
             continue   # its tracks aren't confirmed (yet)
+        if c.get("song_pick"):
+            continue   # the user hasn't chosen a track's song yet
         if c["relationship"]["kind"] == "instrument" and not c["relationship"].get("instrument_known"):
             continue   # not checked against MusicBrainz's instrument list yet
         mbid = c["artist_mbid"] or ((c.get("artist_match") or {}).get("mbid"))
-        if not mbid:
+        if not mbid and not c.get("link_only"):
             continue
         rel = c["relationship"]
+        song = rel.get("scope") == "work"
+        links, works = _song_steps(c) if song else ([], [])
+        if song and not links and not works:
+            continue
+        for link in links:   # the reason for each link, said once per track in the edit note
+            s = next(x for x in c["songs"] if x["rec"] == link["rec"])
+            link["note"] = _link_note(s, rec_writers.get(link["rec"], [c["name"]]), c.get("discogs_release"))
         items.append({"key": k, "name": c["name"], "mbid": mbid, "linkType": str(rel["link_type"]),
-                      "typeTerm": rel["type_term"], "instrument": rel["instrument"],
+                      "typeTerm": rel["type_term"], "typeTerms": rel.get("type_terms") or [rel["type_term"]],
+                      "instrument": rel["instrument"],
                       "vocal": VOCAL_TYPE.get(rel["kind"]), "label": rel["label"],
                       # Single-track credits: the recordings to select on the page.
-                      "recordings": c["recs"] if c["track"] else None,
+                      "recordings": c["recs"] if c["track"] and not song else None,
+                      # Writing credits: tracks to link to their song, then songs to credit.
+                      "links": links if song else None, "works": works if song else None,
                       "tracks": c["tracks"] if c["track"] else None,
-                      "noteLine": _note_line(c)})
+                      # A credit that only links its tracks has no line of its own.
+                      "noteLine": _note_line(c) if not song or works else None})
     if not items:
         return jsonify({"status": "error", "message": "None of the selected credits can be sent yet."}), 400
     token = secrets.token_urlsafe(16)
     batches = current_app.extensions.setdefault("mbs_batches", {})
     batches[token] = {"mf_id": mf_id, "keys": [i["key"] for i in items], "results": {},
                       "members": {i["key"]: by_key[i["key"]]["keys"] for i in items},
+                      "log": {i["key"]: _credit_log_line(by_key[i["key"]]) for i in items},
+                      "release": info["mb_album_id"],
                       "finished": False, "closed": False, "started": time.time()}
-    head = ("Relationships added from published credits for this release:" if any(i["recordings"] for i in items)
+    head = ("Relationships added from published credits for this release:"
+            if any(i["recordings"] or i["links"] or i["works"] for i in items)
             else "Release relationships added from published credits for this release:")
     foot = ("Artists were matched by MusicBrainz ID, by a unique exact name match, "
-            "or chosen by the submitter.\n\n"
+            "or chosen by the submitter. "
+            + ("Tracks were matched to the Discogs release by title. Each track was linked to an existing work with a matching "
+               "title that already credits at least one of the track's writers (chosen by the submitter where several fitted); "
+               "no works were created. "
+               if any(i["links"] for i in items) else "")
+            + "\n\n"
             f"Proposed with Intelli-Tagger Studio. Methodology: {INTELLITAGGER_HEURISTICS_URL}")
     report = request.host_url.rstrip("/") + f"/mb_report/{token}"
     script = _automation_js(items, head, foot, report)
@@ -1557,6 +2078,10 @@ def _batch_done():
                         done = True
                 marked += done
         _save_state(state)
+        sent = [b["log"][k] for k in b["keys"] if (b["results"].get(k) or {}).get("ok") and k in (b.get("log") or {})]
+        _album_log(b["mf_id"], f"Edit entered on MusicBrainz for https://musicbrainz.org/release/{b.get('release')} "
+                   f"({len(sent)} credit{'' if len(sent) == 1 else 's'}; it shows there once accepted, "
+                   f"which can take up to a week of voting)", sent, kind="info")
     return jsonify({"status": "ok", "marked": marked})
 
 
@@ -1575,6 +2100,10 @@ def _automation_js(items, head, foot, report_url):
     tracks' checkboxes are selected and "Batch-add a relationship to
     recordings" opens the same dialog. Written from MusicBrainz's published
     source, NOT yet run on the live page: John's live test decides.
+
+    2026-12-13: an item with "links"/"works" is a writing credit: tracks are
+    linked to their existing songs first, then the writer is added to the
+    songs (see the script's "Writing credits" part). Also NOT yet run live.
     """
     payload = json.dumps({"items": items, "head": head, "foot": foot, "report": report_url})
     return """
@@ -1670,7 +2199,91 @@ def _automation_js(items, head, foot, report_url):
     }, 6000);
   }
 
+  // --- Writing credits (2026-12-13) ---
+  // A writing credit goes on the track's SONG (work). A track not yet linked
+  // to its song is linked first: its checkbox, "Batch-add a relationship to
+  // recordings", related type Work, "recording of", the song's MBID. (Not
+  // the track's own "Add related work" button: that one starts from a NEW
+  // song named after the track, and a missed step would create it.) Then the
+  // song's checkbox (input.work beside its link, /work/<id>) and "Batch-add a
+  // relationship to works" add the writer. From MusicBrainz's source; to be
+  // confirmed live.
+  function trackRow(recId) {
+    var rows = document.querySelectorAll('tr.track');
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].querySelector('td.recording a[href*="/recording/' + recId + '"]')) return rows[i];
+    }
+    return null;
+  }
+  function linkedTo(recId, workId) {
+    var row = trackRow(recId);
+    return !!(row && row.querySelector('td.works a[href*="/work/' + workId + '"]'));
+  }
+  function workBox(workId) {
+    var links = document.querySelectorAll('td.works h3 a[href*="/work/' + workId + '"]');
+    for (var i = 0; i < links.length; i++) {
+      var box = links[i].closest('h3').querySelector('input.work');
+      if (box) return box;
+    }
+    return null;
+  }
+  async function clearWorks() {
+    for (var n = 0; n < 60; n++) {   // one click deselects that song wherever it is listed
+      var on = document.querySelector('td.works input.work:checked');
+      if (!on) return;
+      on.click();
+      await pause(100);
+    }
+  }
+  async function selectWorks(item) {
+    await clearWorks();
+    for (var i = 0; i < item.works.length; i++) {
+      var box = workBox(item.works[i]);
+      if (!box) throw new Error('its song is not shown on the MusicBrainz page (tracks ' + item.tracks + ')');
+      if (!box.checked) box.click();
+      await pause(100);
+    }
+    await pause(200);
+    // Exactly these songs, and no other, are selected.
+    var on = document.querySelectorAll('td.works input.work:checked');
+    for (var j = 0; j < on.length; j++) {
+      var a = on[j].closest('h3').querySelector('a[href*="/work/"]');
+      if (!a || !item.works.some(function (w) { return a.href.indexOf('/work/' + w) !== -1; })) {
+        throw new Error('the songs could not be selected on the MusicBrainz page (tracks ' + item.tracks + ')');
+      }
+    }
+    for (var k = 0; k < item.works.length; k++) {
+      var b = workBox(item.works[k]);
+      if (!b || !b.checked) throw new Error('the songs could not be selected on the MusicBrainz page (tracks ' + item.tracks + ')');
+    }
+    return waitFor(function () {
+      var btn = document.querySelector('button.batch-add-work-relationship');
+      return btn && !btn.disabled ? btn : null;
+    }, 6000);
+  }
+  async function addSong(item) {
+    for (var i = 0; i < item.links.length; i++) {
+      var l = item.links[i];
+      if (linkedTo(l.rec, l.work)) continue;   // linked by an earlier credit of this batch
+      var btn = await selectTracks({recordings: [l.rec], tracks: l.n});
+      btn.click();
+      await dialog({entityType: 'work', linkType: '278', typeTerms: ['recording of', 'performance'], target: l.work});
+      clearTracks();
+      try {
+        await waitFor(function () { return linkedTo(l.rec, l.work); }, 8000);
+      } catch (e) {
+        throw new Error('track ' + l.n + ' could not be linked to the song “' + l.songTitle + '”');
+      }
+    }
+    if (!item.works.length) return;
+    var add = await selectWorks(item);
+    add.click();
+    await dialog({entityType: 'artist', linkType: item.linkType, typeTerms: item.typeTerms, target: item.mbid});
+    await clearWorks();
+  }
+
   async function addOne(item) {
+    if (item.links) { await addSong(item); return; }
     var addBtn;
     if (item.recordings) {
       addBtn = await selectTracks(item);
@@ -1681,53 +2294,66 @@ def _automation_js(items, head, foot, report_url):
       }, 20000);
     }
     addBtn.click();
-    if (item.recordings) {
-      // "Related type" must be Artist (the dialog can link recordings to other things too).
+    await dialog({entityType: item.recordings ? 'artist' : null, linkType: item.linkType,
+                  typeTerms: item.typeTerms || [item.typeTerm], instrument: item.instrument,
+                  vocal: item.vocal, target: item.mbid});
+  }
+
+  // The open "Add relationship" dialog: related type, relationship type,
+  // instrument or vocal type, target (an MBID), then "Done".
+  async function dialog(o) {
+    if (o.entityType) {
+      // "Related type" (the batch dialogs can link to several kinds of thing).
       var kind = await waitFor(function () { return visible('select.entity-type') || visible('input.relationship-type'); }, 6000);
-      if (kind.tagName === 'SELECT' && kind.value !== 'artist') {
+      if (kind.tagName === 'SELECT' && kind.value !== o.entityType) {
         var sd = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
-        sd.set.call(kind, 'artist');
+        sd.set.call(kind, o.entityType);
         kind.dispatchEvent(new Event('change', {bubbles: true}));
         await pause(300);
+        if (kind.value !== o.entityType) throw new Error('the related type could not be set to ' + o.entityType);
       }
     }
-    var typeInput = await waitFor(function () { return visible('input.relationship-type'); }, 6000);
-    typeInput.click(); typeInput.focus();
-    setValue(typeInput, item.typeTerm);
-    var typeOpt = await waitFor(function () {
-      return document.querySelector('li[id$="-item-' + item.linkType + '"]');
-    }, 6000);
+    var typeOpt = null;
+    for (var t = 0; t < o.typeTerms.length && !typeOpt; t++) {
+      var typeInput = await waitFor(function () { return visible('input.relationship-type'); }, 6000);
+      typeInput.click(); typeInput.focus();
+      setValue(typeInput, o.typeTerms[t]);
+      typeOpt = await waitFor(function () {
+        return document.querySelector('li[id$="-item-' + o.linkType + '"]');
+      }, 4000).catch(function () { return null; });
+    }
+    if (!typeOpt) throw new Error('MusicBrainz did not offer the relationship type');
     typeOpt.click();
 
-    if (item.instrument) {
+    if (o.instrument) {
       var inst = await waitFor(function () {
         return visible('.attribute-container.instrument input[placeholder="instrument"]');
       }, 6000);
       inst.click(); inst.focus();
-      setValue(inst, item.instrument);
-      (await pickOption(item.instrument)).click();
+      setValue(inst, o.instrument);
+      (await pickOption(o.instrument)).click();
     }
-    if (item.vocal) {
+    if (o.vocal) {
       var voc = await waitFor(function () {
         return visible('.attribute-container.vocal input');
       }, 6000);
       voc.click(); voc.focus();
-      setValue(voc, item.vocal);
-      (await pickOption(item.vocal)).click();
+      setValue(voc, o.vocal);
+      (await pickOption(o.vocal)).click();
     }
 
     await pause(400);   // the dialog re-renders after a type/attribute is chosen
     var target = await waitFor(function () { return visible('input.relationship-target'); }, 6000);
     target.click(); target.focus();
-    setValue(target, item.mbid);
-    if (target.value !== item.mbid) {
+    setValue(target, o.target);
+    if (target.value !== o.target) {
       target = await waitFor(function () { return visible('input.relationship-target'); }, 4000);
       target.click(); target.focus();
-      setValue(target, item.mbid);
+      setValue(target, o.target);
     }
     await waitFor(function () {
-      if (target.value && target.value !== item.mbid) return true;
-      var opt = document.querySelector('li[id*="' + item.mbid + '"]');
+      if (target.value && target.value !== o.target) return true;
+      var opt = document.querySelector('li[id*="' + o.target + '"]');
       if (opt) { opt.click(); return true; }
       return false;
     }, 8000);
@@ -1754,10 +2380,19 @@ def _automation_js(items, head, foot, report_url):
         await closeDialog();
       }
       // The next credit must not inherit this one's selected tracks.
-      if (item.recordings) { try { clearTracks(); await pause(150); } catch (e2) { /* page changed */ } }
+      if (item.recordings || item.links) { try { clearTracks(); await pause(150); } catch (e2) { /* page changed */ } }
+      if (item.links) { try { await clearWorks(); } catch (e3) { /* page changed */ } }
     }
     if (added.length) {
-      var note = DATA.head + '\\n' + added.map(function (x) { return x.noteLine; }).join('\\n') + '\\n\\n' + DATA.foot;
+      // Each track's link to its song once (several writers may share it), then the credits.
+      var lines = [], linked = {};
+      added.forEach(function (x) {
+        (x.links || []).forEach(function (l) {
+          if (!linked[l.rec]) { linked[l.rec] = true; lines.push(l.note); }
+        });
+      });
+      added.forEach(function (x) { if (x.noteLine) lines.push(x.noteLine); });
+      var note = DATA.head + '\\n' + lines.join('\\n') + '\\n\\n' + DATA.foot;
       await pause(400);
       var noteEl = await waitFor(function () { return document.getElementById('edit-note-text'); }, 4000).catch(function () { return null; });
       if (noteEl) {

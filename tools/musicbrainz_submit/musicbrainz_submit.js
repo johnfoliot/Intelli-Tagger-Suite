@@ -13,6 +13,10 @@
  * 2026-12-07 (John's live test): the search ignores accents; warning notes
  * sit in a box on the page colour; credits the user decided not to send are
  * listed under "Set aside by you" with "Put back".
+ * 2026-12-13: writing credits for single tracks go to the track's song
+ * (c.songs: per track, the song and whether sending links the track to it
+ * and/or adds the writer; a chooser when several songs fit equally). The
+ * lists of credits not sent are grouped by reason, each reason said once.
  * The tool's script loads once per page; init() runs on every visit.
  */
 window.intellitagger = window.intellitagger || {};
@@ -329,6 +333,8 @@ window.intellitagger.musicbrainz_submit = {
         if (!checked) return false;
         if (c.relationship.kind === 'instrument' && !c.relationship.instrument_known) return false;
         if (c.track && (c.track_pending || !c.recs || !c.recs.length)) return false;   // its tracks aren't confirmed
+        if (c.song_pick) return false;   // a track's song is still to be chosen
+        if (c.link_only) return true;    // only the track's link to its song is sent: no artist needed
         return !!this.artistFor(c);
     },
 
@@ -411,10 +417,14 @@ window.intellitagger.musicbrainz_submit = {
             'Sent from Intelli-Tagger Studio. MusicBrainz shows them once the edit is accepted (edits by newer editors are voted on for up to a week); Intelli-Tagger Studio checks each time you open the album.');
         this.otherList(body, 'Already on MusicBrainz', g.there, (c) => [`${c.relationship.label || c.role}: ${c.name}`,
             [this.tracksNote(c), c.status === 'submitted' ? 'added by you' : ''].filter(Boolean).join(', ')]);
+        // Grouped by reason: each reason is said once, above the credits it
+        // applies to (John, 2026-12-13: the same sentence on 17 lines).
+        const reason = (c) => c.relationship.reason;
         this.otherList(body, 'Only on some tracks', g.tracks,
-            (c) => [`${c.relationship.label}: ${c.name}`, [this.whichTracks(c), c.relationship.reason].filter(Boolean).join('. ')],
-            'These are credits for certain tracks that can\'t be sent as track credits. The reason is beside each one.');
-        this.otherList(body, 'Can\'t be sent', g.no, (c) => [`${c.relationship.label}: ${c.name}`, c.relationship.reason]);
+            (c) => [`${c.relationship.label}: ${c.name}`, this.whichTracks(c)],
+            'Credits for certain tracks that can\'t be sent, grouped by the reason.', reason);
+        this.otherList(body, 'Can\'t be sent', g.no, (c) => [`${c.relationship.label}: ${c.name}`, ''],
+            'Grouped by the reason.', reason);
         $('mbs-foot').hidden = false;
         this.updateFoot();
     },
@@ -427,7 +437,7 @@ window.intellitagger.musicbrainz_submit = {
         box.type = 'checkbox';
         box.id = id;
         box.dataset.key = c.key;
-        box.checked = c.status === 'pending' && c.mb_check !== 'similar' && !c.source_elsewhere;
+        box.checked = c.status === 'pending' && c.mb_check !== 'similar' && c.mb_check !== 'others' && !c.source_elsewhere;
         const label = document.createElement('label');
         label.htmlFor = id;
         label.textContent = c.relationship.kind === 'instrument'
@@ -441,7 +451,17 @@ window.intellitagger.musicbrainz_submit = {
         meta.textContent = bits.join(', ');
         row.append(box, label, meta);
         const descs = [meta];
-        if (c.track && c.track_list && c.track_list.length) {
+        if (c.relationship.credited_kind) {
+            const k = document.createElement('span');
+            k.className = 'mbs-meta';
+            k.textContent = `Sent as ${c.relationship.label.toLowerCase()}: MusicBrainz lists the song as having no lyrics.`;
+            row.append(k);
+            descs.push(k);
+        }
+        if (c.songs && c.songs.length) {
+            // Writing credits: what sending does on each track's song.
+            c.songs.forEach((s) => row.append(this.songLine(c, s, descs)));
+        } else if (c.track && c.track_list && c.track_list.length) {
             // Which tracks, by MusicBrainz's own numbers and titles, so the
             // match can be checked at a glance before anything is sent.
             const t = document.createElement('span');
@@ -470,13 +490,19 @@ window.intellitagger.musicbrainz_submit = {
                 const where = !c.track ? 'on this release' : (c.recs && c.recs.length > 1 ? 'on one of these tracks, or on the whole release' : 'on this track, or on the whole release');
                 row.append(this.note(`MusicBrainz already credits this person ${where}${c.mb_has ? ` (${c.mb_has})` : ''}. Select it only if this is a different credit.`, descs));
             }
+            if (c.mb_check === 'others') {
+                // Discogs often credits whoever arranged an old song as its writer.
+                row.append(this.note(`On MusicBrainz, ${c.mb_has}. Select this only if ${c.name} also wrote the song itself, not just this version of it.`, descs));
+            }
             if (c.relationship.kind === 'instrument' && !c.relationship.instrument_known) {
                 row.append(this.note('MusicBrainz\'s instrument list couldn\'t be checked for this one. Check MusicBrainz again.', descs));
             }
             if (c.track && c.track_pending) {
                 row.append(this.note('Its tracks haven\'t been confirmed yet. Check MusicBrainz again.', descs));
             }
-            if (!this.artistFor(c)) {
+            if (c.link_only) {
+                // nothing to choose: the song already credits this writer
+            } else if (!this.artistFor(c)) {
                 if (m && m.options && m.options.length) {
                     row.append(this.artistPicker(c, m, descs));
                 } else {
@@ -494,15 +520,64 @@ window.intellitagger.musicbrainz_submit = {
         }
         // A credit that starts deselected has no "no" to record: deselecting
         // an empty checkbox does nothing. This button is that "no".
-        if ((checked && c.mb_check === 'similar') || c.source_elsewhere) {
+        if ((checked && (c.mb_check === 'similar' || c.mb_check === 'others')) || c.source_elsewhere) {
             if (c.status === 'pending') {
-                row.append(this.quietButton(c.source_elsewhere ? 'Different release: don\'t send' : 'Same credit: don\'t send',
-                    this.creditName(c), 'aside', c.key));
+                const text = c.source_elsewhere ? 'Different release: don\'t send'
+                    : c.mb_check === 'others' ? 'Not the song\'s writer: don\'t send' : 'Same credit: don\'t send';
+                row.append(this.quietButton(text, this.creditName(c), 'aside', c.key));
             }
         }
         descs.forEach((d, i) => { if (!d.id) d.id = `${id}-d${i}`; });
         box.setAttribute('aria-describedby', descs.map((d) => d.id).join(' '));
         return row;
+    },
+
+    /** One track of a writing credit: its song on MusicBrainz and what
+     *  sending does there, or a choice when several songs fit equally. */
+    songLine: function (c, s, descs) {
+        const track = `Track ${s.n} “${s.title}”`;
+        if (s.pick) {
+            const wrap = document.createElement('span');
+            wrap.className = 'mbs-pick';
+            const sid = `mbs-s-${Math.random().toString(36).slice(2, 10)}`;
+            const lab = document.createElement('label');
+            lab.htmlFor = sid;
+            lab.className = 'mbs-need';
+            lab.textContent = `${track}: more than one song on MusicBrainz fits. Which one is it?`;
+            const sel = document.createElement('select');
+            sel.id = sid;
+            sel.dataset.song = s.rec;
+            const first = document.createElement('option');
+            first.value = '';
+            first.textContent = 'Choose the song';
+            sel.append(first);
+            s.options.forEach((o) => {
+                const opt = document.createElement('option');
+                opt.value = o.id;
+                opt.textContent = [o.title, o.dis, o.writers ? `credits ${o.writers}` : ''].filter(Boolean).join(', ');
+                sel.append(opt);
+            });
+            const none = document.createElement('option');
+            none.value = 'none';
+            none.textContent = 'None of these: don\'t link it';
+            sel.append(none);
+            wrap.append(lab, sel);
+            descs.push(lab);
+            return wrap;
+        }
+        const t = document.createElement('span');
+        t.className = 'mbs-meta mbs-tracks';
+        const a = document.createElement('a');
+        a.href = `https://musicbrainz.org/work/${s.work}`;
+        a.target = '_blank';
+        a.rel = 'noreferrer';
+        a.textContent = `“${s.song_title}”${s.dis ? ` (${s.dis})` : ''}`;
+        const has = s.writers ? `, which credits ${s.writers}` : ', which credits no writers yet';
+        if (s.link && s.add) t.append(`${track}: links it to the song `, a, `${has}, and adds this credit there.`);
+        else if (s.link) t.append(`${track}: links it to the song `, a, ', which already credits this writer.');
+        else t.append(`${track}: adds this credit to its song `, a, '.');
+        descs.push(t);
+        return t;
     },
 
     creditName: function (c) {
@@ -685,7 +760,10 @@ window.intellitagger.musicbrainz_submit = {
         return wrap;
     },
 
-    otherList: function (body, title, list, line, help) {
+    /** A collapsed list of credits that aren't being sent. With `reasonOf`,
+     *  the credits are grouped by reason: each reason is one paragraph, the
+     *  credits it applies to listed under it (most common reason first). */
+    otherList: function (body, title, list, line, help, reasonOf) {
         if (!list.length) return;
         const d = document.createElement('details');
         d.className = 'mbs-other';
@@ -697,20 +775,36 @@ window.intellitagger.musicbrainz_submit = {
             p.textContent = help;
             d.append(p);
         }
-        const ul = document.createElement('ul');
-        list.forEach((c) => {
-            const [main, why] = line(c);
-            const li = document.createElement('li');
-            li.append(main);
-            if (why) {
-                const w = document.createElement('span');
-                w.className = 'mbs-why';
-                w.textContent = ` (${why})`;
-                li.append(w);
-            }
-            ul.append(li);
-        });
-        d.append(ul);
+        const listOf = (items) => {
+            const ul = document.createElement('ul');
+            items.forEach((c) => {
+                const [main, why] = line(c);
+                const li = document.createElement('li');
+                li.append(main);
+                if (why) {
+                    const w = document.createElement('span');
+                    w.className = 'mbs-why';
+                    w.textContent = ` (${why})`;
+                    li.append(w);
+                }
+                ul.append(li);
+            });
+            return ul;
+        };
+        if (!reasonOf) {
+            d.append(listOf(list));
+        } else {
+            const groups = Map.groupBy(list, (c) => reasonOf(c) || '');
+            [...groups].sort((a, b) => b[1].length - a[1].length).forEach(([why, items]) => {
+                if (why) {
+                    const p = document.createElement('p');
+                    p.className = 'mbs-reason';
+                    p.textContent = why;
+                    d.append(p);
+                }
+                d.append(listOf(items));
+            });
+        }
         body.append(d);
     },
 
@@ -755,6 +849,22 @@ window.intellitagger.musicbrainz_submit = {
             try { await this.post('set_credit', { keys: (c && c.keys) || [t.dataset.key], send: t.checked }); }
             catch (err) { window.MFAnnounce(`Error: that choice wasn't saved: ${err.message}`, { urgent: true }); }
             if (c) { c.status = t.checked ? 'pending' : 'dismissed'; this.keepHere.add(c.key); }
+            return;
+        }
+        if (t.matches('select[data-song]')) {
+            // The song is the track's, so the choice applies to every credit
+            // on that track: the album is checked again with it.
+            if (!t.value || !this.current) return;
+            try {
+                await this.post('set_song', { mf_id: this.current.album.mf_id, rec: t.dataset.song, work: t.value });
+            } catch (err) {
+                window.MFAnnounce(`Error: that choice wasn't saved: ${err.message}`, { urgent: true });
+                return;
+            }
+            window.MFAnnounce(t.value === 'none' ? 'Song not linked. Checking the album again.' : 'Song chosen. Checking the album again.');
+            const box = t.closest('.mbs-credit')?.querySelector('input[type="checkbox"]');
+            this.focusAfterCheck = box ? box.dataset.key : null;
+            await this.runCheck();
             return;
         }
         if (t.matches('select[data-pick]')) {
@@ -829,6 +939,13 @@ window.intellitagger.musicbrainz_submit = {
                         this.current = await this.post('album', { mf_id: mfId });
                         this.render();
                         $('mbs-check-log').append(...kept);
+                        // After choosing a song: back to that credit (its row
+                        // may have moved, e.g. to "Already on MusicBrainz").
+                        if (this.focusAfterCheck) {
+                            const box = document.querySelector(`#mbs-body input[type="checkbox"][data-key="${CSS.escape(this.focusAfterCheck)}"]`);
+                            (box || $('mbs-album-h')).focus();
+                            this.focusAfterCheck = null;
+                        }
                     } catch (e) { /* keep what's shown */ }
                 }
                 this.loadAlbums();

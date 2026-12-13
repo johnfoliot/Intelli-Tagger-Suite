@@ -247,6 +247,11 @@
     .mbs-other ul { margin: 0; padding: 0 0.75rem 0.6rem 2rem; font-size: 0.875rem; line-height: 1.45; color: var(--text-primary); }
     .mbs-other .mbs-why { color: var(--text-muted); }
     .mbs-other p { margin: 0; padding: 0 0.75rem 0.5rem; font-size: 0.8125rem; color: var(--text-muted); }
+    /* One reason, said once above the credits it applies to (2026-12-13). */
+    .mbs-other p.mbs-reason { padding-top: 0.35rem; padding-bottom: 0.2rem; font-size: 0.875rem; color: var(--text-primary); }
+    .mbs-other p.mbs-reason + ul { padding-bottom: 0.5rem; }
+    /* The song a writing credit goes to: a link to it on MusicBrainz. */
+    .mbs-credit .mbs-tracks a { color: inherit; text-decoration: underline; }
 
     .mbs-foot {
         flex-shrink: 0;

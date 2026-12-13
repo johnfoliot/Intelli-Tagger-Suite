@@ -120,6 +120,7 @@ def _grounded_bio(artist_name, enhanced, albums):
     prompts = [
         f"Search the web, then write {length} The subject is {who}. {rules}",
         f"You must use Google Search before answering. Search the web for {who}, then write {length} {rules}",
+        f"All biographies should avoid making direct references to any Christmas release issued by the artist",
     ]
     config = types.GenerateContentConfig(
         tools=[types.Tool(google_search=types.GoogleSearch())],
