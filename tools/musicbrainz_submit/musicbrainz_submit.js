@@ -522,8 +522,8 @@ window.intellitagger.musicbrainz_submit = {
         // an empty checkbox does nothing. This button is that "no".
         if ((checked && (c.mb_check === 'similar' || c.mb_check === 'others')) || c.source_elsewhere) {
             if (c.status === 'pending') {
-                const text = c.source_elsewhere ? 'Different release: don\'t send'
-                    : c.mb_check === 'others' ? 'Not the song\'s writer: don\'t send' : 'Same credit: don\'t send';
+                const text = c.source_elsewhere ? 'Do not submit to MusicBrainz'
+                    : c.mb_check === 'others' ? 'Do not submit to MusicBrainz' : 'Do not submit to MusicBrainz';
                 row.append(this.quietButton(text, this.creditName(c), 'aside', c.key));
             }
         }

@@ -10,7 +10,13 @@ Intelli-Tagger Studio never authenticates to MusicBrainz and never writes to it 
 
 ## What Intelli-Tagger Studio submits
 
-Today, Intelli-Tagger Studio proposes **release relationships** only: who produced, arranged, wrote, composed, sang or played an instrument on a release. (Original release-date proposals are paused, and per-track credits are not sent yet.)
+Today, Intelli-Tagger Studio proposes personnel relationships: who produced, arranged, wrote, composed, sang or played an instrument. Each credit goes to the most specific place the source supports:
+
+- **The release**, for credits the source gives for the whole album.
+- **The recordings of particular tracks**, for credits the source gives for certain tracks only ("guitar on 3 and 7").
+- **The song (work)**, for writer, composer and lyricist credits the source gives for certain tracks, following MusicBrainz's style guidelines. When a track isn't linked to its song yet, Intelli-Tagger Studio may propose linking it to an *existing* song (see "Release, track and song credits"). It never creates a new song.
+
+(Original release-date proposals are paused.)
 
 ## Where the data comes from
 
@@ -29,9 +35,9 @@ Each line of the edit note names the source of that credit (for example "from Di
 When an album is reviewed, Intelli-Tagger Studio reads the release's existing relationships from MusicBrainz (release, track and song level; the user can re-check at any time) and:
 
 - **Leaves out anything MusicBrainz already has.** If the same person is already credited in a related but different way (say "organ" where the source says "keyboards"), the credit is held back for the user to decide, unticked.
-- **Leaves out credits for only some tracks.** When the source limits a credit to certain tracks ("tracks 3, 5 and 11"), it isn't proposed as a release-wide fact.
-- **Maps each role to a MusicBrainz relationship by its wording**, and leaves out roles too general to map honestly ("Featuring", "Musician") or ones Intelli-Tagger Studio doesn't send yet (engineering, mastering, executive or reissue production, artwork).
-- **Matches instruments to MusicBrainz's own instrument list**, by an instrument's exact name first, then by an alias that belongs to exactly one instrument. A role with no such match isn't sent, rather than being guessed.
+- **Never turns a credit for some tracks into a release-wide fact.** When the source limits a credit to certain tracks ("tracks 3, 5 and 11"), it's proposed for those tracks only, or not at all.
+- **Maps each role to a MusicBrainz relationship by its wording**, and leaves out roles too general to map honestly ("Featuring", "Musician") or ones Intelli-Tagger Studio doesn't send yet (engineering, mastering, executive or reissue production, artwork). "Choir" and "Chorus" are sent as vocals with the vocal type "choir vocals", not as instruments.
+- **Matches instruments to MusicBrainz's own instrument list**, by an instrument's exact name first, then by an alias that belongs to exactly one instrument, then by name with accents ignored ("Guiro" finds "güiro") when exactly one instrument fits. MusicBrainz's own spelling is what's sent. A role with no such match isn't sent, rather than being guessed.
 
 ## The AI tier's anti-hallucination rule
 
@@ -64,9 +70,19 @@ Unconfirmed AI credits, and the names of the sites the AI's search consulted, ar
 
 If the page a user confirmed a credit with appears to describe a different album, the credit is held back, unticked, for the user to look at again.
 
-## Release-wide credits
+## Release, track and song credits
 
-Some personnel credits belong to a specific track (a guest soloist on one song, for instance); others describe the whole release. Intelli-Tagger Studio keeps that distinction and, for now, proposes only credits the source gives for the release as a whole, as release relationships: one real release-level fact, not an assumption copied onto every track. Credits the source ties to particular tracks are kept back for a later, track-level step.
+Some personnel credits belong to a specific track (a guest soloist on one song, for instance); others describe the whole release. Intelli-Tagger Studio keeps that distinction:
+
+- **Whole-release credits** are proposed as release relationships: one real release-level fact, not an assumption copied onto every track.
+- **Track credits** are proposed on those tracks' recordings. A source's track is tied to a MusicBrainz track only when their **titles** agree and the answer is unambiguous. Track position alone isn't trusted: in a sample checked in December 2026, matching by position pointed at the wrong track for about 6% of credits. Credits from a source that gives no track titles aren't sent. Whether MusicBrainz already has the credit is checked track by track.
+- **Track writing credits** (writer, composer, lyricist) are proposed on the song (work):
+  - If the track is already linked to one song, the credit is added to that song.
+  - If it isn't, Intelli-Tagger Studio looks for an existing song with the track's title that already credits at least one of the writers the source names for it, and proposes linking the track to that song ("recording of"). An original song is preferred over arrangements and stage shows; when more than one still fits, the user chooses. A new song is never created.
+  - If the song already credits that writer, only the link is proposed. Writing teams ("Livingston & Evans") are matched by surname.
+  - If the song credits other writers but not this one, the credit is held back, deselected, with a note for the user.
+  - "Writer" on a song with no lyrics is sent as "composer".
+- **No redundant credits.** A whole-release writing credit isn't proposed for someone the source already credits track by track, since the track-level credits are more specific.
 
 ## Artist matching is never assumed
 
