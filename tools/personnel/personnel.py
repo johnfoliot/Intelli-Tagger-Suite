@@ -908,8 +908,17 @@ def _commit_one(p, name, mf_id, _maybe_log_candidate):
             role_string = (p.get('role') or '').strip()
             if not role_string: return count
             provenance = p.get('provenance', 'Wikipedia')
+            # The screen's Tracks field (2026-12-15): once edited it decides
+            # the scope (blank = whole album), the same mapping Database
+            # Tools' track_scope uses. Absent = the field was never touched,
+            # so a "(track 3)" written into the role still counts.
+            track_scope = p.get('track_scope')
 
             for edge in normalize_personnel(role_string):
+                if track_scope is not None:
+                    track_scope = str(track_scope).strip()
+                    edge['evidence_scope'] = 'track' if track_scope else 'album'
+                    edge['evidence_detail'] = track_scope or None
                 edge_store.upsert_edge(
                     source_type="album", source_id=mf_id, target_type="artist", target_id=tid,
                     relation_type=edge['relation_type'], role=edge['role'],

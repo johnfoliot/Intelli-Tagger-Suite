@@ -243,6 +243,9 @@
     }
     .p-meta select { font-size: 0.8125rem; padding: 0.15rem 0.3rem; }
     .p-meta button { font-size: 0.8125rem; padding: 0.15rem 0.55rem; min-block-size: 1.75rem; }
+    /* Tracks (2026-12-15): same "blank = whole album" field as Database Tools. */
+    #p-tracks-hint { margin: 0; font-size: 0.875rem; color: var(--text-muted); }
+    .p-table .p-col-tracks { width: 7rem; }
     .p-table .p-col-remove { width: 2.75rem; text-align: center; }
     .p-remove {
         all: unset;
@@ -424,16 +427,18 @@
     <!-- RIGHT: THE CREDITS. No repeated tool icon/heading (John's header
          pattern); the region keeps a name for screen-reader navigation. -->
     <section class="p-right" aria-label="Album personnel credits">
-        <p id="p-mapping-count">0 credits ready to save</p><div style="height:1px!important; width:1px!important; overflow:clip;" ><a href="#submit_buttons">Skip to Commit buttons</a></div>
+        <p id="p-mapping-count">0 credits ready to save</p>
+        <p id="p-tracks-hint">Leave Tracks blank for the whole album, or list track numbers, such as 1, 3, 5.</p><div style="height:1px!important; width:1px!important; overflow:clip;" ><a href="#submit_buttons">Skip to Commit buttons</a></div>
 
         <div class="p-mapping-outer">
             <div id="p-mapping-viewport" class="mf-hide-native-scrollbar">
                 <table class="p-table">
-                    <caption class="mf-visually-hidden">Credits ready to save. Edit a name or role, or remove a credit, before saving.</caption>
+                    <caption class="mf-visually-hidden">Credits ready to save. Edit a name, role or tracks, or remove a credit, before saving.</caption>
                     <thead>
                         <tr>
                             <th scope="col" id="p-th-name" aria-sort="none"><button type="button" class="p-sort" data-sort="name">Name <span class="p-sort-arrow" aria-hidden="true">↕</span></button></th>
                             <th scope="col" id="p-th-role" aria-sort="none"><button type="button" class="p-sort" data-sort="role">Role <span class="p-sort-arrow" aria-hidden="true">↕</span></button></th>
+                            <th scope="col" class="p-col-tracks">Tracks</th>
                             <th scope="col" class="p-col-remove"><span class="mf-visually-hidden">Remove</span></th>
                         </tr>
                     </thead>

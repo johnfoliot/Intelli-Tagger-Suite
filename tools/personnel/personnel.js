@@ -71,6 +71,7 @@ window.intellitagger.personnel = {
             if (Number.isNaN(idx)) return;
             if (e.target.matches('.p-map-name')) this.updateMappingField(idx, 'name', e.target.value);
             if (e.target.matches('.p-map-role')) this.updateMappingField(idx, 'role', e.target.value);
+            if (e.target.matches('.p-map-tracks')) this.updateTrackScope(idx, e.target.value);
         });
         body.addEventListener('change', (e) => {
             const idx = Number(e.target.closest('tr')?.dataset.idx);
@@ -330,14 +331,15 @@ window.intellitagger.personnel = {
         this.$('p-search-results-body').replaceChildren(...rows);
     },
 
-    // Staging-level dedup (name + exact role), mirroring edge_store's key,
-    // so a double-add never leaves a duplicated row to delete by hand.
+    // Staging-level dedup (name + exact role + tracks), mirroring
+    // edge_store's key, so a double-add never leaves a duplicated row to
+    // delete by hand, and the same role on a different track isn't dropped.
     _mergeCandidates: function(existing, incoming) {
-        const key = (name, role) => `${(name || '').trim().toLowerCase()}::${(role || '').trim().toLowerCase()}`;
-        const seen = new Set(existing.map(p => key(p.name, p.role)));
+        const key = (p) => [p.name, p.role, this._trackScope(p)].map(s => (s || '').trim().toLowerCase()).join('::');
+        const seen = new Set(existing.map(key));
         const merged = existing.slice();
         for (const c of (incoming || [])) {
-            const k = key(c.name, c.role);
+            const k = key(c);
             if (seen.has(k)) continue;
             seen.add(k);
             merged.push(c);
@@ -429,13 +431,26 @@ window.intellitagger.personnel = {
                 meta.append(v);
             }
         }
-        const scope = row.evidence_scope === 'track' && row.evidence_detail ? `Track ${row.evidence_detail}`
-                    : (row.evidence_scope === 'album' ? 'Album-wide' : '');
+        // Which tracks the credit is for now lives in the editable Tracks
+        // field (2026-12-15), so it's no longer repeated in this line.
         const tier = row.verification_tier ? `Verified: ${row.verification_tier.charAt(0).toUpperCase()}${row.verification_tier.slice(1)}` : '';
         const facts = [row.provenance || 'Intelli-Tagger Studio (Manual)',
-                       row.confidence !== undefined ? `confidence ${row.confidence}` : '', scope, tier].filter(Boolean).join(' · ');
+                       row.confidence !== undefined ? `confidence ${row.confidence}` : '', tier].filter(Boolean).join(' · ');
         meta.append(el('span', '', facts));
         roleTd.append(meta);
+
+        // Tracks (2026-12-15): blank = the whole album, or track numbers
+        // ("1, 3, 5"), the same field Database Tools' album credits have.
+        const tracksTd = el('td', 'p-col-tracks');
+        const tracks = el('input', 'p-cell-input p-map-tracks');
+        tracks.type = 'text';
+        tracks.value = this._trackScope(row);
+        tracks.spellcheck = false;
+        tracks.setAttribute('autocomplete', 'off');
+        tracks.setAttribute('autocorrect', 'off');
+        tracks.setAttribute('aria-label', `Tracks, credit ${idx + 1}`);
+        tracks.setAttribute('aria-describedby', 'p-tracks-hint');
+        tracksTd.append(tracks);
 
         const rmTd = el('td', 'p-col-remove');
         const rm = el('button', 'p-remove');
@@ -444,8 +459,33 @@ window.intellitagger.personnel = {
         rm.append(Object.assign(el('span', '', '✕'), { ariaHidden: 'true' }));
         rmTd.append(rm);
 
-        tr.append(nameTd, roleTd, rmTd);
+        tr.append(nameTd, roleTd, tracksTd, rmTd);
         return tr;
+    },
+
+    /** The Tracks field's text for a credit: its track(s), or blank for the whole album. */
+    _trackScope: function(row) {
+        if (row.track_scope !== undefined) return row.track_scope;
+        return row.evidence_scope === 'track' && row.evidence_detail ? String(row.evidence_detail) : '';
+    },
+
+    /**
+     * An edited Tracks field becomes the credit's scope: blank = the whole
+     * album, anything else = those tracks. `track_scope` is only set once
+     * the field is edited, so an untouched free-text row still lets the
+     * server read a "(track 3)" written into its role.
+     */
+    updateTrackScope: function(idx, value) {
+        const row = this.state.mapping[idx];
+        if (!row) return;
+        const v = value.trim();
+        const before = this._trackScope(row);
+        row.track_scope = v;
+        row.evidence_scope = v ? 'track' : 'album';
+        row.evidence_detail = v || null;
+        // An MB recording id was matched to the ORIGINAL track; once the
+        // track changes it would point at the wrong recording.
+        if (v !== before) row.mb_recording_id = null;
     },
 
     updateMappingField: function(idx, field, value) {
