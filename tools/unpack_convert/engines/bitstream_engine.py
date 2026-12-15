@@ -18,6 +18,33 @@ EXTENSIONS_TO_CONVERT = {'.flac', '.ape', '.wav', '.m4a', '.wma', '.ogg', '.aiff
 ID3_WHITELIST = {'TIT2', 'TPE1', 'TALB', 'TRCK', 'TYER', 'TDRC', 'TCON', 'TPOS'}
 REMEDIATION_LOG = DATA_DIR / "repair" / "remediation_queue.log"
 
+# Disc-track file names ("2-05 Daddy Blues.mp3", "10-03 Till Then.mp3").
+# Real bug (John, 2026-12-15, Hank Thompson 1946-1964 box set): track
+# numbers used to be read as "the number at the start of the name", so
+# "2-05" read as track 2. Every file on a disc then looked like the same
+# track, deduplication kept one and skipped the rest, and that one was
+# renamed "202 - ... - 05 Title". The disc part is capped at 2 digits so
+# a year ("1985-01 ...") is never mistaken for a disc number.
+_DISC_TRACK_RE = re.compile(r'^(\d{1,2})-(\d{1,3})(?=[\s\.\-_]|$)')
+_LEADING_NUM_RE = re.compile(r'^(\d+)')
+
+
+def _track_number(name):
+    """The track number a file name claims, or None. "2-05 Title" -> 5."""
+    m = _DISC_TRACK_RE.match(name)
+    if m:
+        return int(m.group(2))
+    m = _LEADING_NUM_RE.match(name)
+    return int(m.group(1)) if m else None
+
+
+def _strip_track_prefix(stem):
+    """The stem without its leading track (or disc-track) number."""
+    m = _DISC_TRACK_RE.match(stem) or _LEADING_NUM_RE.match(stem)
+    if m:
+        stem = stem[m.end():]
+    return stem.lstrip(' .-_').strip()
+
 
 def _queue_for_repair(file_path, reason):
     """Appends a file to data/repair/remediation_queue.log for tools/repair to rebuild."""
@@ -92,8 +119,9 @@ def process_targets(root, artist, album, category, report_data, disc_num=1, tota
 
     # 2. SORTING
     def _strict_track_key(path):
-        match = re.match(r'^(\d+)', path.name)
-        track_num = int(match.group(1)) if match else 999
+        track_num = _track_number(path.name)
+        if track_num is None:
+            track_num = 999
         ext_priority = 0 if path.suffix.lower() != '.mp3' else 1
         return (track_num, ext_priority, path.name)
 
@@ -103,8 +131,7 @@ def process_targets(root, artist, album, category, report_data, disc_num=1, tota
     final_targets = []
     seen_tracks = set()
     for f_p in all_files:
-        match = re.match(r'^(\d+)', f_p.name)
-        track_id = int(match.group(1)) if match else None
+        track_id = _track_number(f_p.name)
         if track_id is not None:
             if track_id in seen_tracks: continue
             seen_tracks.add(track_id)
@@ -121,8 +148,7 @@ def process_targets(root, artist, album, category, report_data, disc_num=1, tota
 
     # 4. EXECUTION LOOP
     for idx, f_p in enumerate(final_targets, 1):
-        match = re.match(r'^(\d+)', f_p.name)
-        claimed_track = int(match.group(1)) if match else None
+        claimed_track = _track_number(f_p.name)
 
         original_stem = f_p.stem
         parts = original_stem.split(" - ")
@@ -131,7 +157,7 @@ def process_targets(root, artist, album, category, report_data, disc_num=1, tota
         elif len(parts) == 2:
             extracted_title = parts[1].strip()
         else:
-            extracted_title = re.sub(r'^\d+[\s\.\-_]*', '', original_stem).strip()
+            extracted_title = _strip_track_prefix(original_stem)
 
         mp3_path = None
 
