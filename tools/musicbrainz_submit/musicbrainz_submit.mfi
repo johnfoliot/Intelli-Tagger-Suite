@@ -156,12 +156,26 @@
     .mbs-body { padding: 0.75rem 0.9rem; }
     .mbs-intro { margin: 0; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; max-width: 46rem; }
     .mbs-intro + .mbs-intro { margin-top: 0.6rem; }
-    /* Your MusicBrainz stats (2026-12-16): one line per figure, no gaps. */
-    .mbs-stats { margin-top: 1.25rem; max-width: 46rem; }
-    .mbs-stats h3 { margin: 0 0 0.35rem; font-size: 0.9375rem; color: var(--mf-gold); }
-    .mbs-stats dl, .mbs-stats p { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: var(--text-primary); }
-    .mbs-stats dt, .mbs-stats dd { display: inline; margin: 0; }
-    .mbs-stats dt { color: var(--text-muted); }
+    /* Your MusicBrainz stats (2026-12-16): one line per figure, no gaps; a
+       long value wraps under itself, not under its label (with large text it
+       moves under the label when there's no room beside it). The rank badge
+       sits beside the list and drops below it when there isn't room
+       (large text). Accent fill + its text colour: each theme's own pair. */
+    .mbs-stats { margin-top: 1.25rem; }
+    .mbs-stats h3 { margin: 0 0 0.6rem; font-size: 0.9375rem; color: var(--mf-gold); }
+    .mbs-stats-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+    .mbs-stats dl, .mbs-stats-error { flex: 1 1 20rem; margin: 0 0 0 1rem; font-size: 0.9375rem; line-height: 1.45; color: var(--text-primary); }
+    .mbs-stats dl > div { display: flex; flex-wrap: wrap; column-gap: 0.3em; }
+    .mbs-stats dt { flex: 0 1 auto; color: var(--text-muted); }
+    .mbs-stats dd { flex: 1 1 0; margin: 0; }
+    .mbs-stats dd.is-long { min-inline-size: 8rem; }   /* never squeezed into a sliver beside its label */
+    .mbs-rank {
+        flex: 0 0 auto; box-sizing: border-box; inline-size: min(13.5rem, 100%); margin: 0; padding: 1rem;
+        background: var(--accent-fill); color: var(--on-accent-fill);
+        text-align: center; font-size: 1.0625rem; line-height: 1.25;
+    }
+    .mbs-rank span { display: block; }
+    .mbs-rank .mbs-rank-figure { margin: 0.6rem 0 0.4rem; font-size: 2.75rem; font-weight: 700; line-height: 1; }
     #mbs-check-log:empty { display: none; }
     #mbs-check-log { margin-bottom: 0.6rem; }
 
@@ -347,8 +361,11 @@
                 <!-- Filled by loadStats() from the user's public MusicBrainz profile;
                      stays hidden when no MusicBrainz user name is set in Settings. -->
                 <section class="mbs-stats" id="mbs-stats" aria-labelledby="mbs-stats-h" hidden>
-                    <h3 id="mbs-stats-h">MusicBrainz Stats</h3>
-                    <dl id="mbs-stats-list"></dl>
+                    <h3 id="mbs-stats-h">Your MusicBrainz Stats</h3>
+                    <div class="mbs-stats-row">
+                        <dl id="mbs-stats-list"></dl>
+                        <p class="mbs-rank" id="mbs-rank" hidden></p>
+                    </div>
                 </section>
             </div>
        </div>

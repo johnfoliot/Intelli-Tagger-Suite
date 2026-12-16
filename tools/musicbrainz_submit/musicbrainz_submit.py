@@ -47,6 +47,7 @@ import difflib
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import secrets
@@ -1277,6 +1278,15 @@ def run_logic(action, tools_dir, env_path):
 
 STATS_CACHE_SECONDS = 600
 _stats_cache = {}       # user name -> (time read, result)
+SITE_CACHE_SECONDS = 6 * 3600     # MusicBrainz updates its site statistics daily
+_site_cache = {}        # {"at": time read, "editors": int, "applied": int}
+
+# "Your contributions place you in the top N%" (John, 2026-12-16).
+# MusicBrainz publishes no rank below its top 25, so this is a guaranteed
+# limit, not an estimate: if everyone ranked above you has at least your
+# applied edits, there can be at most (all applied edits / yours) of them.
+# Divided by the number of editors who have ever edited, that is the worst
+# your percentage can be; the real one is better. Rounded UP, never down.
 
 
 class _StatsTables(HTMLParser):
@@ -1314,6 +1324,41 @@ class _StatsTables(HTMLParser):
                 self.tables[rows[0][0]] = [tuple(r[:2]) for r in rows[1:] if len(r) == 2]
 
 
+def _site_totals():
+    """{"editors": accounts that have edited, "applied": all applied edits}
+    from musicbrainz.org/statistics, or None if it can't be read."""
+    if _site_cache and time.time() - _site_cache["at"] < SITE_CACHE_SECONDS:
+        return _site_cache
+    from common import mb_client
+    try:
+        page = mb_client.get("https://musicbrainz.org/statistics", headers={"Accept": "text/html"}, timeout=20).text
+    except Exception as e:
+        print(f"[musicbrainz_submit] site statistics couldn't be read: {e}")
+        return None
+
+    def figure(label):
+        m = re.search(r">\s*" + re.escape(label) + r"\s*</th>\s*<td>\s*([\d,]+)", page)
+        return int(m.group(1).replace(",", "")) if m else None
+
+    editors, applied = figure("who edit:"), figure("Applied:")
+    if not editors or not applied:
+        print("[musicbrainz_submit] site statistics page didn't have the expected figures")
+        return None
+    _site_cache.update(at=time.time(), editors=editors, applied=applied)
+    return _site_cache
+
+
+def _top_percent(mine):
+    """The worst your "top N%" can be (see above), rounded up to 0.1, or None."""
+    site = _site_totals()
+    if not site or mine <= 0:
+        return None
+    pct = site["applied"] / mine / site["editors"] * 100
+    if pct >= 100:
+        return None
+    return math.ceil(pct * 10) / 10
+
+
 def _stats():
     """The user's MusicBrainz edit and added-entity counts, or {"user": ""}
     when no user name is set. Read at most every 10 minutes."""
@@ -1338,8 +1383,12 @@ def _stats():
     added = parser.tables.get("Added entities") or []
     if not edits:
         return jsonify({"status": "error", "message": "MusicBrainz's profile page didn't list any edit statistics."}), 502
+    try:
+        mine = int(edits.get("Total applied", "0").replace(",", ""))
+    except ValueError:
+        mine = 0
     result = {"status": "success", "user": name, "read_at": datetime.now().isoformat(timespec="seconds"),
-              "edits": edits, "added": added}
+              "edits": edits, "added": added, "top_percent": _top_percent(mine)}
     _stats_cache[name] = (time.time(), result)
     return jsonify(result)
 

@@ -118,8 +118,9 @@ window.intellitagger.musicbrainz_submit = {
         if (!d.error && !d.user) { box.hidden = true; return; }
         const heading = document.getElementById('mbs-stats-h');
         if (d.error) {
-            heading.textContent = 'MusicBrainz Stats';
+            heading.textContent = 'Your MusicBrainz Stats';
             const p = document.createElement('p');
+            p.className = 'mbs-stats-error';
             p.textContent = `Your MusicBrainz stats couldn't be read: ${d.error}`;
             list.replaceWith(p);
             p.id = 'mbs-stats-list';
@@ -127,7 +128,7 @@ window.intellitagger.musicbrainz_submit = {
             return;
         }
         const when = d.read_at ? new Date(d.read_at) : new Date();
-        heading.textContent = `MusicBrainz Stats: ${when.toLocaleDateString(undefined, { dateStyle: 'long' })}`;
+        heading.textContent = `Your MusicBrainz Stats: ${when.toLocaleDateString(undefined, { dateStyle: 'long' })}`;
         const e = d.edits || {};
         const n = (v) => v || '0';
         const plural = (count, one, many) => `${count} ${count === '1' ? one : many}`;
@@ -139,11 +140,11 @@ window.intellitagger.musicbrainz_submit = {
             return plural(v, one, many);
         }).join(', ');
         const rows = [
+            ['Last 24 hours', n(e['Last 24 hours'])],
             ['Total edits', `${n(e['Total'])} (${n(e['Accepted'])} accepted, ${n(e['Auto-edits'])} auto-edits)`],
             ['Applied', n(e['Total applied'])],
             ['Open', n(e['Open'])],
             ['Voted down / failed / cancelled', `${n(e['Voted down'])} / ${n(e['Failed'])} / ${n(e['Cancelled'])}`],
-            ['Last 24 hours', n(e['Last 24 hours'])],
         ];
         if (added) rows.push(['Added', added]);
         const dl = document.createElement('dl');
@@ -154,10 +155,23 @@ window.intellitagger.musicbrainz_submit = {
             dt.textContent = `${label}: `;
             const dd = document.createElement('dd');
             dd.textContent = value;
+            if (value.length > 16) dd.className = 'is-long';
             row.append(dt, dd);
             dl.append(row);
         }
         list.replaceWith(dl);
+        // The rank badge: the worst the user's place can be (the server's
+        // _top_percent explains why). Shown only when it could be worked out.
+        const rank = document.getElementById('mbs-rank');
+        if (rank) {
+            const pct = d.top_percent;
+            rank.hidden = typeof pct !== 'number';
+            if (!rank.hidden) {
+                const line = (text, cls) => Object.assign(document.createElement('span'), { textContent: text, className: cls || '' });
+                const figure = `${pct.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
+                rank.replaceChildren(line('Your Contributions Place You In The Top '), line(figure, 'mbs-rank-figure'), line(' Of MusicBrainz Editors'));
+            }
+        }
         box.hidden = false;
     },
 
