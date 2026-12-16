@@ -16,7 +16,7 @@ the same number in deploy/updates.json on GitHub's main branch.
 """
 import re
 
-APP_VERSION = "2.01.5"   # 2026-12-15 (Album Personnel: per-track credits). Style set by John, 2026-12-05. Read as 2.1.5 when compared (a leading zero is dropped), so published numbers must keep this style.
+APP_VERSION = "2.01.6"   # 2026-12-16 (MusicBrainz Submit: your MusicBrainz stats). Style set by John, 2026-12-05. Read as 2.1.6 when compared (a leading zero is dropped), so published numbers must keep this style.
 
 # The project's public home. It is the contact address in every request
 # Intelli-Tagger Studio makes to an outside service (see user_agent below).
