@@ -89,12 +89,76 @@ window.intellitagger.musicbrainz_submit = {
         $('mbs-check').addEventListener('click', () => this.runCheck());
         $('mbs-skip').addEventListener('click', () => this.toggleSkip());
         this.loadAlbums();
+        this.loadStats();
         // Left while a MusicBrainz window was open: carry on with it here.
         if (this.batch) {
             if (this.batch.last) this.showBatch(this.batch.last);
             clearTimeout(this.batch.timer);
             this.pollBatch();
         }
+    },
+
+    // --- YOUR MUSICBRAINZ STATS -------------------------------------------
+
+    /** The user's own MusicBrainz numbers under the opening text (John,
+     *  2026-12-16), read from their public profile. Hidden when no user name
+     *  is set in Settings, and once an album is open (the panel's text is
+     *  replaced). Not announced: it's reference information, not a result. */
+    loadStats: async function () {
+        const box = document.getElementById('mbs-stats');
+        if (!box) return;
+        let d;
+        try {
+            d = await this.post('stats');
+        } catch (e) {
+            d = { error: e.message };
+        }
+        const list = document.getElementById('mbs-stats-list');
+        if (!list || !box.isConnected) return;
+        if (!d.error && !d.user) { box.hidden = true; return; }
+        const heading = document.getElementById('mbs-stats-h');
+        if (d.error) {
+            heading.textContent = 'MusicBrainz Stats';
+            const p = document.createElement('p');
+            p.textContent = `Your MusicBrainz stats couldn't be read: ${d.error}`;
+            list.replaceWith(p);
+            p.id = 'mbs-stats-list';
+            box.hidden = false;
+            return;
+        }
+        const when = d.read_at ? new Date(d.read_at) : new Date();
+        heading.textContent = `MusicBrainz Stats: ${when.toLocaleDateString(undefined, { dateStyle: 'long' })}`;
+        const e = d.edits || {};
+        const n = (v) => v || '0';
+        const plural = (count, one, many) => `${count} ${count === '1' ? one : many}`;
+        const kinds = { 'Artist': ['artist', 'artists'], 'Cover art': ['cover art', 'cover art'], 'Label': ['label', 'labels'],
+                        'Release': ['release', 'releases'], 'Release group': ['release group', 'release groups'],
+                        'Recording': ['recording', 'recordings'], 'Work': ['song', 'songs'] };
+        const added = (d.added || []).map(([k, v]) => {
+            const [one, many] = kinds[k] || [k.toLowerCase(), k.toLowerCase()];
+            return plural(v, one, many);
+        }).join(', ');
+        const rows = [
+            ['Total edits', `${n(e['Total'])} (${n(e['Accepted'])} accepted, ${n(e['Auto-edits'])} auto-edits)`],
+            ['Applied', n(e['Total applied'])],
+            ['Open', n(e['Open'])],
+            ['Voted down / failed / cancelled', `${n(e['Voted down'])} / ${n(e['Failed'])} / ${n(e['Cancelled'])}`],
+            ['Last 24 hours', n(e['Last 24 hours'])],
+        ];
+        if (added) rows.push(['Added', added]);
+        const dl = document.createElement('dl');
+        dl.id = 'mbs-stats-list';
+        for (const [label, value] of rows) {
+            const row = document.createElement('div');
+            const dt = document.createElement('dt');
+            dt.textContent = `${label}: `;
+            const dd = document.createElement('dd');
+            dd.textContent = value;
+            row.append(dt, dd);
+            dl.append(row);
+        }
+        list.replaceWith(dl);
+        box.hidden = false;
     },
 
     // --- ALBUM LIST ---------------------------------------------------------

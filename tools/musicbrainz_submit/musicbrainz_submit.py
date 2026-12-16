@@ -55,7 +55,9 @@ import threading
 import time
 import unicodedata
 from datetime import datetime
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import quote
 
 from flask import Response, current_app, jsonify, request, stream_with_context
 
@@ -1256,12 +1258,90 @@ def run_logic(action, tools_dir, env_path):
     actions = {
         "albums": _albums, "album": _album, "check": _check, "set_credit": _set_credit,
         "set_artist": _set_artist, "set_song": _set_song, "skip_album": _skip_album, "batch": _batch,
-        "batch_status": _batch_status, "batch_done": _batch_done,
+        "batch_status": _batch_status, "batch_done": _batch_done, "stats": _stats,
     }
     fn = actions.get(action)
     if not fn:
         return jsonify({"status": "error", "message": f"Unknown action: {action}"}), 400
     return fn()
+
+
+# --- [ YOUR MUSICBRAINZ STATS ] ---------------------------------------------
+# (John, 2026-12-16) The panel's opening text ends with the user's own
+# MusicBrainz numbers: edits and added entities, read from their public
+# profile page (musicbrainz.org/user/<name>). The edit list itself needs a
+# login, the profile doesn't. The user name is MB_USERNAME in Settings; with
+# none, nothing is shown. The web service has no editor statistics, so this
+# reads the page's "statistics" tables, through mb_client so it keeps to
+# MusicBrainz's shared pace.
+
+STATS_CACHE_SECONDS = 600
+_stats_cache = {}       # user name -> (time read, result)
+
+
+class _StatsTables(HTMLParser):
+    """{table heading: [(row label, value), ...]} for each table.statistics."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tables, self._table, self._cell, self._row, self._text = {}, None, None, [], ""
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table" and "statistics" in (dict(attrs).get("class") or "").split():
+            self._table = []
+        elif self._table is not None and tag in ("th", "td"):
+            self._cell, self._text = tag, ""
+        elif self._table is not None and tag == "tr":
+            self._row = []
+
+    def handle_data(self, data):
+        if self._cell:
+            self._text += data
+
+    def handle_endtag(self, tag):
+        if self._table is None:
+            return
+        if tag in ("th", "td") and self._cell:
+            self._row.append(" ".join(self._text.split()))
+            self._cell = None
+        elif tag == "tr" and self._row:
+            self._table.append(self._row)
+            self._row = []
+        elif tag == "table":
+            rows = self._table
+            self._table = None
+            if rows and rows[0]:
+                self.tables[rows[0][0]] = [tuple(r[:2]) for r in rows[1:] if len(r) == 2]
+
+
+def _stats():
+    """The user's MusicBrainz edit and added-entity counts, or {"user": ""}
+    when no user name is set. Read at most every 10 minutes."""
+    name = (os.getenv("MB_USERNAME") or "").strip()
+    if not name:
+        return jsonify({"status": "success", "user": ""})
+    hit = _stats_cache.get(name)
+    if hit and time.time() - hit[0] < STATS_CACHE_SECONDS:
+        return jsonify(hit[1])
+    from common import mb_client
+    try:
+        res = mb_client.get(f"https://musicbrainz.org/user/{quote(name, safe='')}",
+                            headers={"Accept": "text/html"}, timeout=20)
+        parser = _StatsTables()
+        parser.feed(res.text)
+    except Exception as e:
+        status = getattr(getattr(e, "response", None), "status_code", None)
+        why = (f"MusicBrainz has no user called \u201c{name}\u201d. Check the name in Settings."
+               if status == 404 else f"MusicBrainz couldn't be reached ({e}).")
+        return jsonify({"status": "error", "message": why}), 502
+    edits = dict(parser.tables.get("Edits") or [])
+    added = parser.tables.get("Added entities") or []
+    if not edits:
+        return jsonify({"status": "error", "message": "MusicBrainz's profile page didn't list any edit statistics."}), 502
+    result = {"status": "success", "user": name, "read_at": datetime.now().isoformat(timespec="seconds"),
+              "edits": edits, "added": added}
+    _stats_cache[name] = (time.time(), result)
+    return jsonify(result)
 
 
 # --- [ ALBUM LIST ] ---------------------------------------------------------

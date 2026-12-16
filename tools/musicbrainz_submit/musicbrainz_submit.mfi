@@ -156,6 +156,12 @@
     .mbs-body { padding: 0.75rem 0.9rem; }
     .mbs-intro { margin: 0; color: var(--text-muted); font-size: 0.9375rem; line-height: 1.45; max-width: 46rem; }
     .mbs-intro + .mbs-intro { margin-top: 0.6rem; }
+    /* Your MusicBrainz stats (2026-12-16): one line per figure, no gaps. */
+    .mbs-stats { margin-top: 1.25rem; max-width: 46rem; }
+    .mbs-stats h3 { margin: 0 0 0.35rem; font-size: 0.9375rem; color: var(--mf-gold); }
+    .mbs-stats dl, .mbs-stats p { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: var(--text-primary); }
+    .mbs-stats dt, .mbs-stats dd { display: inline; margin: 0; }
+    .mbs-stats dt { color: var(--text-muted); }
     #mbs-check-log:empty { display: none; }
     #mbs-check-log { margin-bottom: 0.6rem; }
 
@@ -338,6 +344,12 @@
             <div id="mbs-body" class="mbs-body">
                 <p class="mbs-intro">These albums have credits that Discogs, AllMusic or Wikipedia list (or that you added, or checked against a source) but MusicBrainz doesn't have yet.</p>
                 <p class="mbs-intro">Choose an album. Intelli-Tagger Studio checks MusicBrainz first, so nothing it already has is sent again. Deselect anything you don't want to send, then open MusicBrainz: Intelli-Tagger Studio adds the selected credits and the edit note there, and you choose "Enter edit".</p>
+                <!-- Filled by loadStats() from the user's public MusicBrainz profile;
+                     stays hidden when no MusicBrainz user name is set in Settings. -->
+                <section class="mbs-stats" id="mbs-stats" aria-labelledby="mbs-stats-h" hidden>
+                    <h3 id="mbs-stats-h">MusicBrainz Stats</h3>
+                    <dl id="mbs-stats-list"></dl>
+                </section>
             </div>
        </div>
             <div class="mbs-foot" id="mbs-foot" hidden>

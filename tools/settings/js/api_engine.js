@@ -23,7 +23,8 @@
                 ['BASIC', 'Basic: album folders at the top level'],
                 ['STANDARD', 'Standard: Artist, then Album'],
                 ['ENHANCED', 'Enhanced: Category, then Artist, then Album']] },
-            { key: 'USER_EMAIL', label: 'Your email address (for MusicBrainz)', kind: 'text', type: 'email', hint: 'Sent to MusicBrainz with each lookup, as they ask, so they can contact you about heavy use.' }
+            { key: 'USER_EMAIL', label: 'Your email address (for MusicBrainz)', kind: 'text', type: 'email', hint: 'Sent to MusicBrainz with each lookup, as they ask, so they can contact you about heavy use.' },
+            { key: 'MB_USERNAME', label: 'Your MusicBrainz user name', kind: 'text', hint: 'MusicBrainz Submit shows your edit statistics from your public MusicBrainz profile. Leave empty to not show them.' }
         ]},
         { legend: 'Unpack & Convert', fields: [
             { key: 'MF_UNPACKER_CONSENT', label: 'Unpack & Convert may delete original archives and old metadata', kind: 'consent', hint: 'Turn this off to be asked again the next time you use Unpack & Convert.' },
